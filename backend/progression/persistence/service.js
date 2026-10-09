@@ -105,12 +105,22 @@ async function advanceLiveEvent({ eventId, policyIdentity, context = {}, session
 
   const personal = projection.personal[event.beneficiaryId];
   if (!personal) throw new Error(`PROGRESSION_LIVE_PERSONAL_PROJECTION_NOT_FOUND:${event.beneficiaryId}`);
-  await repository.storeProjection({ scope: 'personal', subjectId: event.beneficiaryId, projectionContext: projection.projectionContext, checkpoint: personal }, { session, rebuiltAt, preserveExisting: true });
+  // Keep the immutable as-of-event decision, but do not publish a newly delivered
+  // historical event's partial checkpoint over a more complete current ledger.
+  // Existing as-of checkpoints identify duplicates and retain their original
+  // timestamp/identity; late first delivery (or lost checkpoints) uses replay.
+  const lateDelivery = inputs.events.some(value => value.ingestedAt > event.ingestedAt);
+  const priorCheckpoint = lateDelivery && await repository.getProjection('personal', event.beneficiaryId, projection.projectionContext.projectionContextId);
+  const currentProjection = lateDelivery && !priorCheckpoint
+    ? (await calculateProjection({ policyIdentity, context, session })).projection
+    : projection;
+  const preserveExisting = currentProjection === projection;
+  await repository.storeProjection({ scope: 'personal', subjectId: event.beneficiaryId, projectionContext: currentProjection.projectionContext, checkpoint: currentProjection.personal[event.beneficiaryId] }, { session, rebuiltAt, preserveExisting });
 
   const factionId = event.affiliations.beneficiary.state === 'affiliated' ? event.affiliations.beneficiary.factionId : null;
   const faction = factionId ? projection.faction[factionId] : null;
   if (decision.contributionResult.faction !== 0 && (!factionId || !faction)) throw new Error('PROGRESSION_LIVE_FACTION_PROJECTION_NOT_FOUND');
-  if (faction) await repository.storeProjection({ scope: 'faction', subjectId: factionId, projectionContext: projection.projectionContext, checkpoint: faction }, { session, rebuiltAt, preserveExisting: true });
+  if (faction) await repository.storeProjection({ scope: 'faction', subjectId: factionId, projectionContext: currentProjection.projectionContext, checkpoint: currentProjection.faction[factionId] }, { session, rebuiltAt, preserveExisting });
 
   return {
     eventId,

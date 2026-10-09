@@ -43,7 +43,13 @@ function qualifyLedger(events, policy, context = {}) {
   if (!isCanonicalTimestamp(cutoff) || !isCanonicalTimestamp(watermark) || !isCanonicalTimestamp(evaluatedAt)) throw new TypeError('qualification generation timestamps must be canonical UTC ISO-8601');
   const ledger = appendLogicalLedger(events).filter(event => event.ingestedAt <= watermark);
   const evidenceState = resolveEffectiveEvidence(Object.values(context.evidenceByRef || {}), { cutoff });
-  const evidenceProducers = context.evidenceProducers || Object.fromEntries(Object.keys(artifact.evidenceContractVersions).map(type => [type, ['release-3a-simulator']]));
+  // Producer authority comes from the verified immutable policy, never from an
+  // event's claims. Per-event eligibility below still enforces the narrower list.
+  const evidenceProducers = context.evidenceProducers || Object.fromEntries(
+    Object.keys(artifact.evidenceContractVersions).map(type => [type,
+      [...new Set(Object.values(artifact.evidenceEligibility).flatMap(entry => entry.authorities?.[type] || []))]
+    ])
+  );
   const graph = resolveEffectiveEventGraph(ledger, { ...context, cutoff, watermark, correctionGraphGeneration });
   const replayContext = projectionContext({ ledgerCutoff: cutoff, watermark, evaluationGeneration: generation, evidenceGeneration, correctionGraphGeneration, policyId: artifact.policyId, policyVersion: artifact.version, policyArtifactDigest: artifact.artifactDigest, evidenceContextDigest: evidenceState.digest, correctionGraphDigest: graph.correctionGraphDigest, orderingVersion: ORDERING_VERSION });
   const inactive = new Set(graph.inactiveEventIds);

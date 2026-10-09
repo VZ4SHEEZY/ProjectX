@@ -225,3 +225,29 @@ test('complete staging matrix preserves aggregation, isolation, stable retries, 
   assert.equal(health.processingLatencyMs.average >= 0, true);
   assert.equal(health.processingLatencyMs.max >= health.processingLatencyMs.last, true);
 });
+
+test('a worker crash on the final attempt releases the stale lock without exceeding the retry budget', async () => {
+  const item = await Outbox.findOne().lean();
+  const count = await ActivityEvent.countDocuments();
+  await Outbox.updateOne({ _id: item._id }, { $set: { status: 'processing', attempts: 8, lockedAt: new Date(0), availableAt: new Date(0) } });
+  const result = await processNext({ now: new Date('2099-01-01'), maxAttempts: 8, policyIdentity: identity, processingScope: { mode: 'bounded', eventIds: [item.eventId] } });
+  assert.equal(result, null);
+  const recovered = await Outbox.findById(item._id).lean();
+  assert.equal(recovered.status, 'failed');
+  assert.equal(recovered.lockedAt, null);
+  assert.equal(recovered.attempts, 8);
+  assert.match(recovered.lastError, /stale worker lease recovered/);
+  assert.equal(await ActivityEvent.countDocuments(), count);
+});
+
+test('an expired worker lease below the retry limit recovers with exactly-once effects', async () => {
+  const item = await Outbox.findOne().lean();
+  const before = [await ActivityEvent.countDocuments(), await Decision.countDocuments(), await Contribution.countDocuments()];
+  await Outbox.updateOne({ _id: item._id }, { $set: { status: 'processing', attempts: 1, lockedAt: new Date(0), availableAt: new Date(0) } });
+  const result = await processNext({ now: new Date('2099-01-02'), maxAttempts: 8, policyIdentity: identity, processingScope: { mode: 'bounded', eventIds: [item.eventId] } });
+  assert.equal(result.status, 'processed');
+  const recovered = await Outbox.findById(item._id).lean();
+  assert.equal(recovered.attempts, 2);
+  assert.equal(recovered.lockedAt, null);
+  assert.deepEqual([await ActivityEvent.countDocuments(), await Decision.countDocuments(), await Contribution.countDocuments()], before);
+});

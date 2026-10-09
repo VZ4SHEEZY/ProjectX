@@ -49,7 +49,7 @@ async function processClaimed({ now = new Date(), maxAttempts = DEFAULT_MAX_ATTE
   const bounded = scopeQuery(processingScope);
   const stale = new Date(now.getTime() - LOCK_TIMEOUT_MS);
   const recovery = await ProgressionOutbox.updateMany(
-    { ...bounded, status: 'processing', lockedAt: { $lt: stale }, attempts: { $lt: maxAttempts } },
+    { ...bounded, status: 'processing', lockedAt: { $lt: stale } },
     { $set: { status: 'failed', lockedAt: null, availableAt: now, lastError: 'stale worker lease recovered' } }
   );
   workerState.staleLocksRecovered += recovery.modifiedCount || 0;
