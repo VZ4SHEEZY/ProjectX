@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const { protect, optionalAuth } = require('../middleware/auth');
+const publicMediaUpload = require('../middleware/publicMediaUpload');
 const { uploadToGridFS, downloadFromGridFS, getFileInfo, deleteFromGridFS } = require('../utils/gridfs');
 const Post = require('../models/Post');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
@@ -9,7 +10,8 @@ const { canViewPost } = require('../services/accessPolicy');
 const mongoose = require('mongoose');
 
 async function authorizeStoredPost(req, res, mediaUrl) {
-  const post = await Post.findOne({ mediaUrl }).populate('author', '_id profilePrivacy isPrivate faction');
+  res.setHeader('Cache-Control', 'private, no-store');
+  const post = await Post.findOne({ mediaUrl }).populate('author', '_id profilePrivacy isPrivate faction isActive');
   if (!post) { res.status(404).json({ success: false, message: 'Media not found' }); return false; }
   if (!(await canViewPost(req.user, post, post.author)).allowed) { res.status(403).json({ success: false, message: 'Media access denied' }); return false; }
   return true;
@@ -39,7 +41,7 @@ const generateThumbnailFilename = (videoFileId) => {
 // @route   POST /api/upload/video-gridfs
 // @desc    Upload video to GridFS
 // @access  Private
-router.post('/video-gridfs', protect, upload.single('video'), async (req, res) => {
+router.post('/video-gridfs', protect, upload.single('video'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file provided' });
@@ -147,8 +149,10 @@ router.get('/video/:fileId', optionalAuth, async (req, res) => {
 // @route   GET /api/upload/thumbnail/:fileId
 // @desc    Get thumbnail placeholder
 // @access  Public
-router.get('/thumbnail/:fileId', async (req, res) => {
+router.get('/thumbnail/:fileId', optionalAuth, async (req, res) => {
   try {
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.fileId)) return res.status(400).json({ success: false, message: 'Invalid file ID' });
+    if (!await authorizeStoredPost(req, res, `/api/upload/video/${req.params.fileId}`)) return;
     // For now, return a placeholder gradient image
     // In production, extract actual frame from video using ffmpeg
     const svgPlaceholder = `
@@ -190,7 +194,7 @@ router.delete('/video/:fileId', protect, async (req, res) => {
 
     // Get file info to verify ownership (optional but recommended)
     const fileInfo = await getFileInfo(objectId);
-    if (fileInfo.metadata?.userId !== req.user._id.toString()) {
+    if (String(fileInfo.metadata?.userId) !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: 'Unauthorized' });
     }
 
@@ -210,7 +214,7 @@ router.delete('/video/:fileId', protect, async (req, res) => {
 // @route   POST /api/upload/image-gridfs
 // @desc    Upload image to GridFS
 // @access  Private
-router.post('/image-gridfs', protect, upload.single('image'), async (req, res) => {
+router.post('/image-gridfs', protect, upload.single('image'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file provided' });

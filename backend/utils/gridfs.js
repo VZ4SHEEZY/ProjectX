@@ -36,7 +36,8 @@ const uploadToGridFS = (buffer, filename, metadata = {}) => {
       }
     });
 
-    uploadStream.on('finish', (doc) => {
+    uploadStream.on('finish', () => {
+      const doc = uploadStream.gridFSFile;
       resolve({
         fileId: doc._id,
         filename: doc.filename,
@@ -69,30 +70,17 @@ const downloadFromGridFS = (fileId) => {
 };
 
 // Get file info from GridFS
-const getFileInfo = (fileId) => {
-  return new Promise((resolve, reject) => {
-    if (!gridFSBucket) {
-      return reject(new Error('GridFS not initialized. MongoDB connection may have failed.'));
-    }
-    gridFSBucket.find({ _id: fileId }).toArray((err, files) => {
-      if (err) reject(err);
-      else if (files.length === 0) reject(new Error('File not found'));
-      else resolve(files[0]);
-    });
-  });
+const getFileInfo = async (fileId) => {
+  if (!gridFSBucket) throw new Error('GridFS bucket not initialized. MongoDB connection may have failed.');
+  const files = await gridFSBucket.find({ _id: fileId }).toArray();
+  if (!files.length) throw new Error('File not found');
+  return files[0];
 };
 
 // Delete file from GridFS
-const deleteFromGridFS = (fileId) => {
-  return new Promise((resolve, reject) => {
-    if (!gridFSBucket) {
-      return reject(new Error('GridFS not initialized. MongoDB connection may have failed.'));
-    }
-    gridFSBucket.delete(fileId, (err) => {
-      if (err) reject(err);
-      else resolve();
-    });
-  });
+const deleteFromGridFS = async (fileId) => {
+  if (!gridFSBucket) throw new Error('GridFS bucket not initialized. MongoDB connection may have failed.');
+  await gridFSBucket.delete(fileId);
 };
 
 // Helper to check if GridFS is initialized

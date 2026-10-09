@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 const { protect } = require('../middleware/auth');
+const publicMediaUpload = require('../middleware/publicMediaUpload');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 const User = require('../models/User');
 const Post = require('../models/Post');
@@ -46,7 +47,7 @@ const uploadToCloudinary = (buffer, options) => {
 };
 
 // @route   POST /api/upload/image
-router.post('/image', protect, imageUpload.single('image'), async (req, res) => {
+router.post('/image', protect, imageUpload.single('image'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
     const result = await uploadToCloudinary(req.file.buffer, {
@@ -62,7 +63,7 @@ router.post('/image', protect, imageUpload.single('image'), async (req, res) => 
 });
 
 // @route   POST /api/upload/video
-router.post('/video', protect, videoUpload.single('video'), async (req, res) => {
+router.post('/video', protect, videoUpload.single('video'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
     
@@ -124,7 +125,7 @@ router.post('/video', protect, videoUpload.single('video'), async (req, res) => 
 });
 
 // @route   POST /api/upload/audio
-router.post('/audio', protect, audioUpload.single('audio'), async (req, res) => {
+router.post('/audio', protect, audioUpload.single('audio'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
     const result = await uploadToCloudinary(req.file.buffer, {
@@ -139,7 +140,7 @@ router.post('/audio', protect, audioUpload.single('audio'), async (req, res) => 
 });
 
 // @route   POST /api/upload/avatar
-router.post('/avatar', protect, avatarUpload.single('avatar'), async (req, res) => {
+router.post('/avatar', protect, avatarUpload.single('avatar'), publicMediaUpload, async (req, res) => {
   let result;
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
@@ -170,7 +171,7 @@ router.post('/avatar', protect, avatarUpload.single('avatar'), async (req, res) 
 });
 
 // @route   POST /api/upload/banner
-router.post('/banner', protect, imageUpload.single('banner'), async (req, res) => {
+router.post('/banner', protect, imageUpload.single('banner'), publicMediaUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
     const result = await uploadToCloudinary(req.file.buffer, {
