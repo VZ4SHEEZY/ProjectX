@@ -1,3 +1,4 @@
+import { useMediaUrl } from './SecureMedia';
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, Play, Pause, Send, Trash2, Volume2 } from 'lucide-react';
 import { voiceAPI } from '../services/voice';
@@ -163,6 +164,7 @@ export const VoiceMessagePlayer: React.FC<VoiceMessagePlayerProps> = ({
   waveform = [],
   isListened = false
 }) => {
+  const authorizedAudioUrl = useMediaUrl(audioUrl);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -202,7 +204,7 @@ export const VoiceMessagePlayer: React.FC<VoiceMessagePlayerProps> = ({
     <div className={`flex items-center gap-3 p-3 rounded-2xl ${
       isListened ? 'bg-gray-800' : 'bg-purple-600/20'
     }`}>
-      <audio ref={audioRef} src={audioUrl} className="hidden" />
+      <audio ref={audioRef} src={authorizedAudioUrl} className="hidden" />
       
       <button
         onClick={togglePlay}

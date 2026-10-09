@@ -12,9 +12,14 @@ process.env.JWT_SECRET = 'media-storage-route-test-secret';
 
 const mediaStorage = require('../services/mediaStorage');
 const originalUploadStream = cloudinary.uploader.upload_stream;
+const Asset = require('../models/MediaAsset');
+const originalCreate = Asset.create;
 const originalDestroy = cloudinary.uploader.destroy;
 
+test.beforeEach(() => { cloudinary.uploader.destroy = async () => ({ result: 'not found' }); });
+
 test.afterEach(() => {
+  Asset.create = originalCreate;
   cloudinary.uploader.upload_stream = originalUploadStream;
   cloudinary.uploader.destroy = originalDestroy;
 });
@@ -33,7 +38,7 @@ test('voice storage surfaces provider upload failures without returning a URL', 
       originalName: 'voice.webm',
       ownerId: '507f1f77bcf86cd799439011'
     }),
-    /provider unavailable/
+    /MEDIA_UPLOAD_FAILED/
   );
 });
 
@@ -49,6 +54,7 @@ test('voice storage returns only durable provider identifiers on success', async
     return stream;
   };
 
+  Asset.create = async fields => ({ ...fields, _id: '507f191e810c19729de860ef' });
   const result = await mediaStorage.storeVoiceAudio({
     buffer: Buffer.from('audio'),
     mimeType: 'audio/webm',
@@ -56,14 +62,14 @@ test('voice storage returns only durable provider identifiers on success', async
     ownerId: '507f1f77bcf86cd799439011'
   });
 
-  assert.equal(result.url, 'https://media.example/voice.webm');
-  assert.equal(result.storageKey, 'cyberdope/voice/voice');
+  assert.equal(result.url, '/api/upload/assets/507f191e810c19729de860ef');
+  assert.equal(result.storageKey, '507f191e810c19729de860ef');
   assert.equal(result.url.startsWith('/uploads/'), false);
 });
 
-test('voice deletion rejects provider failures so metadata is not silently orphaned', async () => {
+test('legacy voice deletion refuses unapproved provider operations', async () => {
   cloudinary.uploader.destroy = async () => ({ result: 'failed' });
-  await assert.rejects(mediaStorage.deleteVoiceAudio('cyberdope/voice/voice'), /deletion failed/);
+  await assert.rejects(mediaStorage.deleteVoiceAudio('cyberdope/voice/voice'), /approved inventory\/revocation/);
 });
 
 test('voice send returns the existing error contract when durable storage fails', async () => {

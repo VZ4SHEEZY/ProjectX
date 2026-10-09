@@ -1,3 +1,4 @@
+import { SecureImage, SecureVideo, useMediaUrl } from './SecureMedia';
 
 import ReportContent from './ReportContent';
 import React, { useRef, useState, useEffect, useCallback } from 'react';
@@ -25,7 +26,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [videoSrc, setVideoSrc] = useState<string>(video.thumbnailUrl || video.url || ''); // Start with blurred thumbnail
+  const [videoSrc, setVideoSrc] = useState<string>(video.mediaUrl || video.url || ''); // Start with blurred thumbnail
   const [isMuted, setIsMuted] = useState(false); // Start unmuted for sound
   const [showControls, setShowControls] = useState(true);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -45,6 +46,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Strict NSFW Logic
   const canViewNSFW = !video.isNSFW || (video.isNSFW && userAgeVerified);
 
+  useEffect(() => setVideoSrc(video.mediaUrl || video.url || ''), [video.mediaUrl, video.url]);
   // Load high-quality video when it starts playing
   useEffect(() => {
     if (isPlaying && videoSrc !== video.mediaUrl && video.mediaUrl) {
@@ -52,6 +54,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setVideoSrc(video.mediaUrl);
     }
   }, [isPlaying, videoSrc, video.mediaUrl]);
+
+  const authorizedSource = useMediaUrl(videoSrc);
+  const authorizedPoster = useMediaUrl(video.thumbnailUrl);
 
   // Play/Pause based on active state
   useEffect(() => {
@@ -252,8 +257,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {/* Video Element with Lazy-Load High-Quality on Play */}
       {videoSrc || video.url ? <video
         ref={videoRef}
-        src={videoSrc || video.url}
-        poster={video.thumbnailUrl}
+        src={authorizedSource}
+        poster={authorizedPoster}
         loop
         playsInline
         autoPlay={isActive}
@@ -332,7 +337,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                         <div className="relative">
                             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-[#39FF14] overflow-hidden">
-                                <img src={video.user.avatar} alt="user" className="w-full h-full object-cover" />
+                                <SecureImage src={video.user.avatar} alt="user" className="w-full h-full object-cover" />
                             </div>
                             <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-[#39FF14] rounded-full flex items-center justify-center">
                                 <Check size={8} className="text-black sm:w-2.5 sm:h-2.5" />
@@ -387,7 +392,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     {/* Profile Avatar with Follow */}
                     <div className="relative mb-1 sm:mb-2">
                         <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full border-2 border-white overflow-hidden">
-                            <img src={video.user.avatar} alt="user" className="w-full h-full object-cover" />
+                            <SecureImage src={video.user.avatar} alt="user" className="w-full h-full object-cover" />
                         </div>
                         <button onClick={handleFollow} aria-label={isFollowing ? 'Unfollow creator' : 'Follow creator'} className="absolute -bottom-1.5 sm:-bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 bg-[#FF00FF] rounded-full flex items-center justify-center hover:scale-110 transition-transform">
                             <span className="text-white text-base sm:text-lg leading-none">{isFollowing ? '✓' : '+'}</span>
@@ -454,7 +459,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     {/* Spinning Record */}
                     <div className="relative mt-1 sm:mt-2">
                         <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black border-2 border-gray-700 overflow-hidden ${isPlaying ? 'animate-[spin_3s_linear_infinite]' : ''}`}>
-                            <img src={video.user.avatar} alt="" className="w-full h-full object-cover opacity-70" />
+                            <SecureImage src={video.user.avatar} alt="" className="w-full h-full object-cover opacity-70" />
                         </div>
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-black border border-gray-600" />

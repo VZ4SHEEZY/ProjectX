@@ -14,6 +14,10 @@ async function authorizeStoredPost(req, res, mediaUrl) {
   const post = await Post.findOne({ mediaUrl }).populate('author', '_id profilePrivacy isPrivate faction isActive');
   if (!post) { res.status(404).json({ success: false, message: 'Media not found' }); return false; }
   if (!(await canViewPost(req.user, post, post.author)).allowed) { res.status(403).json({ success: false, message: 'Media access denied' }); return false; }
+  try {
+    const file = await getFileInfo(new mongoose.Types.ObjectId(mediaUrl.split('/').pop()));
+    if (String(file.metadata?.userId) !== String(post.author._id)) { res.status(403).json({ success: false, message: 'Media access denied' }); return false; }
+  } catch { res.status(404).json({ success: false, message: 'Media not found' }); return false; }
   return true;
 }
 
@@ -42,6 +46,7 @@ const generateThumbnailFilename = (videoFileId) => {
 // @desc    Upload video to GridFS
 // @access  Private
 router.post('/video-gridfs', protect, upload.single('video'), publicMediaUpload, async (req, res) => {
+  let uploaded, committed = false;
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file provided' });
@@ -58,6 +63,7 @@ router.post('/video-gridfs', protect, upload.single('video'), publicMediaUpload,
       size: req.file.size
     });
 
+    uploaded = videoResult;
     // Create a simple thumbnail (just a placeholder for now)
     // In production, you'd extract frame from video using ffmpeg
     const thumbnailUrl = `/api/upload/thumbnail/${videoResult.fileId}`;
@@ -87,6 +93,7 @@ router.post('/video-gridfs', protect, upload.single('video'), publicMediaUpload,
       return created;
     });
 
+    committed = true;
     // Populate author
     await post.populate('author', 'username avatar walletAddress isVerified');
 
@@ -103,8 +110,9 @@ router.post('/video-gridfs', protect, upload.single('video'), publicMediaUpload,
       message: 'Video uploaded successfully'
     });
   } catch (error) {
+    if (uploaded && !committed) { try { await deleteFromGridFS(uploaded.fileId); } catch {} }
     console.error('Video upload error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 
@@ -124,25 +132,24 @@ router.get('/video/:fileId', optionalAuth, async (req, res) => {
     const objectId = new mongoose.Types.ObjectId(fileId);
     const fileInfo = await getFileInfo(objectId);
 
-    // Set headers for video streaming
+    const size = fileInfo.length;
+    let start = 0, end = size - 1;
+    if (req.headers.range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+      if (!match || (!match[1] && !match[2])) return res.status(416).set('Content-Range', `bytes */${size}`).end();
+      if (!match[1]) start = Math.max(0, size - Number(match[2]));
+      else { start = Number(match[1]); if (match[2]) end = Math.min(Number(match[2]), end); }
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= size) return res.status(416).set('Content-Range', `bytes */${size}`).end();
+      res.status(206).set('Content-Range', `bytes ${start}-${end}/${size}`);
+    }
     res.setHeader('Content-Type', fileInfo.metadata?.mimeType || 'video/mp4');
-    res.setHeader('Content-Length', fileInfo.length);
+    res.setHeader('Content-Length', end - start + 1);
     res.setHeader('Accept-Ranges', 'bytes');
-
-    // Stream the file
-    const downloadStream = require('../utils/gridfs').getGridFSBucket().openDownloadStream(
-      objectId
-    );
-
-    downloadStream.on('error', (err) => {
-      console.error('Download error:', err);
-      res.status(404).json({ success: false, message: 'File not found' });
-    });
-
-    downloadStream.pipe(res);
+    const stream = require('../utils/gridfs').getGridFSBucket().openDownloadStream(objectId, { start, end: end + 1 });
+    stream.on('error', () => res.destroy()); res.on('close', () => stream.destroy()); stream.pipe(res);
   } catch (error) {
     console.error('Video retrieval error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 
@@ -153,6 +160,7 @@ router.get('/thumbnail/:fileId', optionalAuth, async (req, res) => {
   try {
     if (!/^[0-9a-fA-F]{24}$/.test(req.params.fileId)) return res.status(400).json({ success: false, message: 'Invalid file ID' });
     if (!await authorizeStoredPost(req, res, `/api/upload/video/${req.params.fileId}`)) return;
+    await getFileInfo(new mongoose.Types.ObjectId(req.params.fileId));
     // For now, return a placeholder gradient image
     // In production, extract actual frame from video using ffmpeg
     const svgPlaceholder = `
@@ -174,14 +182,14 @@ router.get('/thumbnail/:fileId', optionalAuth, async (req, res) => {
     res.setHeader('Content-Type', 'image/svg+xml');
     res.send(svgPlaceholder);
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 
 // @route   DELETE /api/upload/video/:fileId
 // @desc    Delete video from GridFS
 // @access  Private
-router.delete('/video/:fileId', protect, async (req, res) => {
+router.delete('/:mediaType(video|image)/:fileId', protect, async (req, res) => {
   try {
     const { fileId } = req.params;
 
@@ -202,12 +210,12 @@ router.delete('/video/:fileId', protect, async (req, res) => {
     await deleteFromGridFS(objectId);
 
     // Delete associated post
-    await Post.findOneAndDelete({ mediaUrl: `/api/upload/video/${fileId}` });
+    await Post.findOneAndDelete({ mediaUrl: `/api/upload/${req.params.mediaType}/${fileId}` });
 
     res.json({ success: true, message: 'Video deleted successfully' });
   } catch (error) {
     console.error('Delete error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 
@@ -215,6 +223,7 @@ router.delete('/video/:fileId', protect, async (req, res) => {
 // @desc    Upload image to GridFS
 // @access  Private
 router.post('/image-gridfs', protect, upload.single('image'), publicMediaUpload, async (req, res) => {
+  let uploaded, committed = false;
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file provided' });
@@ -229,6 +238,7 @@ router.post('/image-gridfs', protect, upload.single('image'), publicMediaUpload,
       size: req.file.size
     });
 
+    uploaded = imageResult;
     const { title, description, isNSFW } = req.body;
 
     // Create post document
@@ -247,6 +257,7 @@ router.post('/image-gridfs', protect, upload.single('image'), publicMediaUpload,
       return created;
     });
 
+    committed = true;
     await post.populate('author', 'username avatar walletAddress isVerified');
 
     res.status(201).json({
@@ -260,8 +271,9 @@ router.post('/image-gridfs', protect, upload.single('image'), publicMediaUpload,
       }
     });
   } catch (error) {
+    if (uploaded && !committed) { try { await deleteFromGridFS(uploaded.fileId); } catch {} }
     console.error('Image upload error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 
@@ -293,7 +305,7 @@ router.get('/image/:fileId', optionalAuth, async (req, res) => {
     downloadStream.pipe(res);
   } catch (error) {
     console.error('Image retrieval error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.message === 'File not found' ? 404 : 503).json({ success: false, message: 'Media unavailable' });
   }
 });
 

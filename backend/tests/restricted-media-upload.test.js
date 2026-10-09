@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const request = require('supertest');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const cloudinary = require('cloudinary').v2;
+process.env.CLOUDINARY_CLOUD_NAME = 'test'; process.env.CLOUDINARY_API_KEY = 'test'; process.env.CLOUDINARY_API_SECRET = 'test';
 process.env.JWT_SECRET = 'restricted-media-disposable-test-secret';
 const User = require('../models/User');
 const Post = require('../models/Post');

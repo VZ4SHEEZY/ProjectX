@@ -1,3 +1,4 @@
+import { SecureImage, SecureVideo, useMediaUrl } from './SecureMedia';
 import React, { useState, useEffect, useRef } from 'react';
 import { User, ProfileTheme } from '../types';
 import GlitchButton from './GlitchButton';
@@ -220,6 +221,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
     fontFamily: 'mono',
     accentColor: '#39FF14'
   });
+  const authorizedBackground = useMediaUrl(localTheme.backgroundImage);
   const [bio, setBio] = useState(user.bio);
   const [showSparkles, setShowSparkles] = useState(true);
 
@@ -359,7 +361,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
         {localTheme.backgroundImage && (
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700"
-            style={{ backgroundImage: `url('${localTheme.backgroundImage}')` }}
+            style={{ backgroundImage: `url('${authorizedBackground || ''}')` }}
           />
         )}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(57,255,20,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,20,0.03)_1px,transparent_1px)] [background-size:32px_32px]" />
@@ -453,7 +455,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
           <div className="space-y-4">
             <div className="bg-black/80 backdrop-blur-md border-2 border-[#39FF14] p-4 relative group">
               <div className="relative">
-                <img
+                <SecureImage
                   src={user.avatar}
                   alt="Avatar"
                   className="w-full aspect-square object-cover border-2 border-[#39FF14] grayscale group-hover:grayscale-0 transition-all duration-300"
@@ -519,7 +521,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
                       })}
                       className="relative group cursor-pointer overflow-hidden border-2 border-[#39FF14]/50 hover:border-[#39FF14] transition-all duration-300 aspect-square"
                     >
-                      {post.thumbnailUrl || post.mediaUrl ? <img
+                      {post.thumbnailUrl || post.mediaUrl ? <SecureImage
                         src={post.thumbnailUrl || post.mediaUrl}
                         alt={post.title || post.description || 'Post'}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
@@ -599,7 +601,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
               ✕
             </button>
             <div className="border-2 border-[#39FF14] overflow-hidden">
-              <video
+              <SecureVideo
                 src={selectedPost.mediaUrl}
                 controls
                 autoPlay

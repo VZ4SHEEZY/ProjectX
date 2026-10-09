@@ -29,7 +29,16 @@ api.interceptors.request.use(
 
 // Response interceptor - handle errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const normalize = (value: any): any => {
+      if (typeof value === 'string' && value.startsWith('/api/upload/')) return new URL(value, API_BASE_URL).toString();
+      if (Array.isArray(value)) return value.map(normalize);
+      if (value && typeof value === 'object' && !(value instanceof Blob)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, normalize(child)]));
+      return value;
+    };
+    response.data = normalize(response.data);
+    return response;
+  },
   (error: AxiosError) => {
     if (error.response?.status === 401) {
       try {

@@ -6,6 +6,7 @@ const request = require('supertest');
 const { PassThrough } = require('node:stream');
 const cloudinary = require('cloudinary').v2;
 
+process.env.CLOUDINARY_CLOUD_NAME = 'test'; process.env.CLOUDINARY_API_KEY = 'test'; process.env.CLOUDINARY_API_SECRET = 'test';
 process.env.JWT_SECRET = 'release-readiness-test-secret';
 const User = require('../models/User');
 const VoiceMessage = require('../models/VoiceMessage');
@@ -15,7 +16,8 @@ const yotiRouter = require('../routes/verify-yoti');
 
 const userId = '507f1f77bcf86cd799439011';
 const auth = { Authorization: `Bearer ${jwt.sign({ userId }, process.env.JWT_SECRET)}` };
-const originals = {
+const Asset = require('../models/MediaAsset');
+const originals = { createAsset: Asset.create,
   findUser: User.findById,
   findVoice: VoiceMessage.findById,
   upload: cloudinary.uploader.upload_stream,
@@ -28,6 +30,7 @@ app.use('/api/voice', voiceRouter);
 app.use('/api/verify/yoti', yotiRouter);
 
 test.afterEach(() => {
+  Asset.create = originals.createAsset;
   User.findById = originals.findUser;
   VoiceMessage.findById = originals.findVoice;
   cloudinary.uploader.upload_stream = originals.upload;
@@ -56,7 +59,7 @@ test('voice transcription returns unavailable and never writes canned text', asy
   assert.equal(saved, false);
 });
 
-test('avatar upload validates type, persists managed key, and deletes replaced avatar', async () => {
+test('avatar upload validates type and stores a protected identifier without touching legacy assets', async () => {
   const user = { _id: userId, isActive: true, avatar: 'old', avatarPublicId: 'cyberdope/avatars/old', save: async () => {} };
   User.findById = () => queryFor(user);
   cloudinary.uploader.upload_stream = (options, callback) => {
@@ -64,12 +67,14 @@ test('avatar upload validates type, persists managed key, and deletes replaced a
     stream.on('finish', () => callback(null, { secure_url: 'https://res.cloudinary.com/test/new.webp', public_id: 'cyberdope/avatars/new' }));
     return stream;
   };
+  Asset.create = async fields => ({ ...fields, _id: '507f191e810c19729de860ef' });
   const deleted = [];
   cloudinary.uploader.destroy = async key => { deleted.push(key); return { result: 'ok' }; };
   const response = await request(app).post('/api/upload/avatar').set(auth).attach('avatar', Buffer.from('image'), { filename: 'avatar.png', contentType: 'image/png' });
   assert.equal(response.status, 200);
-  assert.equal(user.avatarPublicId, 'cyberdope/avatars/new');
-  assert.deepEqual(deleted, ['cyberdope/avatars/old']);
+  assert.equal(user.avatarPublicId, '507f191e810c19729de860ef');
+  assert.deepEqual(deleted, []);
+  assert.match(user.avatar, /^\/api\/upload\/assets\//);
 
   const invalid = await request(app).post('/api/upload/avatar').set(auth).attach('avatar', Buffer.from('bad'), { filename: 'avatar.gif', contentType: 'image/gif' });
   assert.equal(invalid.status, 400);

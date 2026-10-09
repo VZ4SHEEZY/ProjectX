@@ -1,3 +1,4 @@
+import { SecureImage } from './SecureMedia';
 import React, { useMemo } from 'react';
 import VideoPlayer from './VideoPlayer';
 import { Video, User } from '../types';
@@ -75,7 +76,7 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
             className="flex items-center gap-3 mb-3 cursor-pointer" 
             onClick={() => onCreatorClick?.(video.user?.username || '')}
           >
-            <img
+            <SecureImage
               src={video.user?.avatar}
               alt="creator"
               className="w-12 h-12 rounded-full border border-[#39FF14] hover:opacity-80 transition-opacity"
@@ -119,7 +120,7 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
                   onClick={() => onVideoSelect?.(v)}
                   className="aspect-video bg-gray-800 rounded border border-gray-700 cursor-pointer hover:border-[#39FF14] transition-colors overflow-hidden group"
                 >
-                  <img
+                  <SecureImage
                     src={v.thumbnail || v.user?.avatar}
                     alt="video"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform"

@@ -389,13 +389,15 @@ router.post('/', protect, async (req, res) => {
       });
     }
 
+    const storedMediaUrl = require('../services/managedMedia').canonicalPath(mediaUrl);
     const post = await withProgressionOutbox(async ({ session, enqueue }) => {
       const [created] = await Post.create([{
-        author: req.user._id, content, type: type || 'text', mediaUrl, thumbnail,
+        author: req.user._id, content, type: type || 'text', mediaUrl: storedMediaUrl, thumbnail,
         visibility: visibility || 'public', price, isNSFW: isNSFW || false,
         isSensitive: isSensitive || false, tags: tags || [], location, duration,
         status: 'published', faction: req.user.faction
       }], { session });
+      await require('../services/managedMedia').bind(storedMediaUrl, req.user._id, created._id, session);
       await enqueue({
         principal: 'user', eventType: 'creation.published', activityClass: 'CREATE',
         actorId: req.user._id, beneficiaryId: req.user._id, occurredAt: created.createdAt,
@@ -430,7 +432,7 @@ router.post('/', protect, async (req, res) => {
       data: publicPostProjection(post)
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(error.status || 500).json({
       success: false,
       message: 'Server error',
       error: error.message
@@ -521,6 +523,7 @@ router.delete('/:id', protect, async (req, res) => {
       await auditPlatformAction(req.user, 'delete_post', { targetType: 'post', targetId: post._id }, { session });
     });
     else await post.deleteOne();
+    await require('../services/managedMedia').removeForPost(post);
 
     res.json({
       success: true,

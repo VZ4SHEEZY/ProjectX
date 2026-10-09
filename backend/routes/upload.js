@@ -8,6 +8,8 @@ const { withProgressionOutbox } = require('../progression/runtime/outbox');
 const User = require('../models/User');
 const Post = require('../models/Post');
 const observability = require('../services/observability');
+const managed = require('../services/managedMedia');
+router.use(require('./managed-media'));
 
 const failUpload = (req, error, mediaType) => {
   observability.increment('uploadFailures');
@@ -36,15 +38,7 @@ const videoUpload = uploader(['video/mp4', 'video/webm', 'video/quicktime'], 100
 const audioUpload = uploader(['audio/mpeg', 'audio/wav', 'audio/ogg'], 25 * 1024 * 1024);
 
 // Helper: upload buffer to Cloudinary
-const uploadToCloudinary = (buffer, options) => {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
-      if (error) reject(error);
-      else resolve(result);
-    });
-    stream.end(buffer);
-  });
-};
+const uploadToCloudinary = (buffer, options, req, kind) => managed.upload(buffer, options, req.user._id, kind);
 
 // @route   POST /api/upload/image
 router.post('/image', protect, imageUpload.single('image'), publicMediaUpload, async (req, res) => {
@@ -54,16 +48,17 @@ router.post('/image', protect, imageUpload.single('image'), publicMediaUpload, a
       folder: 'cyberdope/images',
       resource_type: 'image',
       transformation: [{ quality: 'auto', fetch_format: 'auto' }]
-    });
-    res.json({ success: true, data: { url: result.secure_url, publicId: result.public_id, width: result.width, height: result.height } });
+    }, req, 'image');
+    res.json({ success: true, data: { url: result.secure_url, publicId: String(result.asset._id), width: result.width, height: result.height } });
   } catch (error) {
     failUpload(req, error, 'image');
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, code: error.code || 'MEDIA_UPLOAD_FAILED', message: 'Media upload failed.' });
   }
 });
 
 // @route   POST /api/upload/video
 router.post('/video', protect, videoUpload.single('video'), publicMediaUpload, async (req, res) => {
+  let stored, committed = false;
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
     
@@ -71,10 +66,11 @@ router.post('/video', protect, videoUpload.single('video'), publicMediaUpload, a
     const result = await uploadToCloudinary(req.file.buffer, {
       folder: 'cyberdope/videos',
       resource_type: 'video',
-    });
+    }, req, 'video');
     
     // Generate thumbnail
-    const thumbnailUrl = result.secure_url.replace('/upload/', '/upload/so_0,w_400,h_600,c_fill/').replace(/\.\w+$/, '.jpg');
+    stored = result;
+    const thumbnailUrl = result.secure_url + '/thumbnail';
     
     // Get user details for faction
     const user = await User.findById(req.user._id);
@@ -98,12 +94,14 @@ router.post('/video', protect, videoUpload.single('video'), publicMediaUpload, a
       isPublished: true,
       status: 'published'
       }], { session });
+      await managed.bind(result.secure_url, req.user._id, created._id, session);
       await enqueue({ principal: 'user', eventType: 'creation.published', activityClass: 'CREATE', actorId: req.user._id, beneficiaryId: req.user._id,
         occurredAt: created.createdAt, subject: { type: 'user', id: String(req.user._id) }, object: { type: 'post', id: String(created._id) },
         source: { objectType: 'post', objectId: created._id, transition: 'created', version: '1' } });
       return created;
     });
     
+    committed = true;
     // Populate author details
     await post.populate('author', 'username avatar walletAddress isVerified');
     
@@ -112,15 +110,16 @@ router.post('/video', protect, videoUpload.single('video'), publicMediaUpload, a
       data: { 
         url: result.secure_url, 
         thumbnailUrl, 
-        publicId: result.public_id, 
+        publicId: String(result.asset._id),
         duration: result.duration,
         post
       },
       message: 'Video uploaded and posted successfully'
     });
   } catch (error) {
+    if (stored && !committed) { try { await managed.remove(stored.asset); } catch {} }
     failUpload(req, error, 'video');
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, code: error.code || 'MEDIA_UPLOAD_FAILED', message: 'Media upload failed.' });
   }
 });
 
@@ -131,11 +130,11 @@ router.post('/audio', protect, audioUpload.single('audio'), publicMediaUpload, a
     const result = await uploadToCloudinary(req.file.buffer, {
       folder: 'cyberdope/audio',
       resource_type: 'video', // Cloudinary uses 'video' for audio
-    });
-    res.json({ success: true, data: { url: result.secure_url, publicId: result.public_id, duration: result.duration } });
+    }, req, 'audio');
+    res.json({ success: true, data: { url: result.secure_url, publicId: String(result.asset._id), duration: result.duration } });
   } catch (error) {
     failUpload(req, error, 'audio');
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, code: error.code || 'MEDIA_UPLOAD_FAILED', message: 'Media upload failed.' });
   }
 });
 
@@ -150,40 +149,42 @@ router.post('/avatar', protect, avatarUpload.single('avatar'), publicMediaUpload
       folder: 'cyberdope/avatars',
       resource_type: 'image',
       transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face', quality: 'auto' }]
-    });
+    }, req, 'avatar');
     // Save to user profile
     const previousPublicId = user.avatarPublicId;
     user.avatar = result.secure_url;
-    user.avatarPublicId = result.public_id;
+    user.avatarPublicId = String(result.asset._id);
     await user.save();
-    if (previousPublicId?.startsWith('cyberdope/avatars/')) {
-      try { await cloudinary.uploader.destroy(previousPublicId, { resource_type: 'image', invalidate: true }); }
+    if (/^[a-f0-9]{24}$/.test(previousPublicId || '')) {
+      try { const old = await require('../models/MediaAsset').findOne({ _id: previousPublicId, owner: req.user._id }).select('+publicId'); if (old) await managed.remove(old); }
       catch (cleanupError) { observability.recordError('avatar_replacement_cleanup_failure', cleanupError, { requestId: req.id }); }
     }
-    res.json({ success: true, data: { url: result.secure_url, publicId: result.public_id } });
+    res.json({ success: true, data: { url: result.secure_url, publicId: String(result.asset._id) } });
   } catch (error) {
     if (result?.public_id) {
-      try { await cloudinary.uploader.destroy(result.public_id, { resource_type: 'image', invalidate: true }); } catch {}
+      try { await managed.remove(result.asset); } catch {}
     }
     failUpload(req, error, 'avatar');
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, code: error.code || 'MEDIA_UPLOAD_FAILED', message: 'Media upload failed.' });
   }
 });
 
 // @route   POST /api/upload/banner
 router.post('/banner', protect, imageUpload.single('banner'), publicMediaUpload, async (req, res) => {
+  let result;
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file provided' });
-    const result = await uploadToCloudinary(req.file.buffer, {
+    result = await uploadToCloudinary(req.file.buffer, {
       folder: 'cyberdope/banners',
       resource_type: 'image',
       transformation: [{ width: 1500, height: 500, crop: 'fill', quality: 'auto' }]
-    });
+    }, req, 'banner');
     await User.findByIdAndUpdate(req.user._id, { banner: result.secure_url });
-    res.json({ success: true, data: { url: result.secure_url, publicId: result.public_id } });
+    res.json({ success: true, data: { url: result.secure_url, publicId: String(result.asset._id) } });
   } catch (error) {
+    if (result?.asset) { try { await managed.remove(result.asset); } catch {} }
     failUpload(req, error, 'banner');
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, code: error.code || 'MEDIA_UPLOAD_FAILED', message: 'Media upload failed.' });
   }
 });
 
