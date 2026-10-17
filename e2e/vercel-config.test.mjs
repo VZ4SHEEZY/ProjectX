@@ -34,11 +34,12 @@ test('production binding and CSP include production and exclude staging', () => 
   assert.throws(() => frontendDeployment({ ...productionEnv, VITE_API_URL: `${deploymentOrigins.STAGING_API_ORIGIN}/api` }), /must target the production API/);
 });
 
-test('preview binding and CSP permit staging API and socket while retaining required production origins', () => {
+test('preview binding and CSP permit only the isolated staging backend', () => {
   const deployment = frontendDeployment(stagingEnv);
   assert.equal(deployment.apiOrigin, deploymentOrigins.STAGING_API_ORIGIN);
   assert.equal(deployment.socketOrigin, deploymentOrigins.STAGING_API_ORIGIN);
-  for (const origin of [deploymentOrigins.PRODUCTION_API_ORIGIN, deploymentOrigins.STAGING_API_ORIGIN, 'wss://cyberdope-api-staging.onrender.com']) assert.ok(deployment.csp.includes(origin), origin);
+  for (const origin of [deploymentOrigins.STAGING_API_ORIGIN, 'wss://cyberdope-api-staging.onrender.com']) assert.ok(deployment.csp.includes(origin), origin);
+  assert.doesNotMatch(deployment.csp, /(?:https|wss):\/\/cyberdope-api\.onrender\.com/);
 });
 
 test('dedicated Release A staging is exact-origin bound and cannot target production or shared Outrider staging', () => {
@@ -71,5 +72,33 @@ test('the release branch cannot auto-deploy to shared Git-linked projects', () =
     const config = createVercelConfig({ appRoot });
     assert.equal(config.git.deploymentEnabled['feature/cyberdope-current'], false);
     assert.equal(config.git.deploymentEnabled.master, undefined);
+  }
+});
+
+
+test('all staging deployment targets exclude production and other staging backends', () => {
+  for (const env of [stagingEnv, stableStagingEnv, { ...stableStagingEnv, VERCEL_ENV: 'preview' }, releaseAStagingEnv]) {
+    for (const appRoot of [false, true]) {
+      const csp = createVercelConfig({ env, appRoot }).headers[0].headers[0].value;
+      const connect = csp.split(';').find(directive => directive.trim().startsWith('connect-src')).trim().split(/\s+/).slice(1);
+      assert.ok(connect.includes(new URL(env.VITE_API_URL).origin));
+      assert.ok(connect.includes(new URL(env.VITE_SOCKET_URL).origin.replace('https:', 'wss:')));
+      assert.ok(!connect.includes(deploymentOrigins.PRODUCTION_API_ORIGIN));
+      assert.ok(!connect.includes('wss://cyberdope-api.onrender.com'));
+      assert.ok(!connect.includes(env === releaseAStagingEnv ? deploymentOrigins.STAGING_API_ORIGIN : deploymentOrigins.RELEASE_A_STAGING_API_ORIGIN));
+      assert.ok(connect.includes('https://sepolia.base.org'));
+    }
+  }
+});
+
+test('preview and stable staging fail closed on missing or production API/socket settings', () => {
+  for (const env of [stagingEnv, stableStagingEnv]) {
+    for (const overrides of [
+      { VITE_API_URL: undefined, VITE_SOCKET_URL: undefined },
+      { VITE_API_URL: deploymentOrigins.PRODUCTION_API_ORIGIN+'/api' },
+      { VITE_SOCKET_URL: deploymentOrigins.PRODUCTION_API_ORIGIN },
+      { VITE_API_URL: 'https://other.example.invalid/api' },
+      { VITE_SOCKET_URL: 'https://other.example.invalid' }
+    ]) assert.throws(() => frontendDeployment({ ...env, ...overrides }), /must target the staging API/);
   }
 });

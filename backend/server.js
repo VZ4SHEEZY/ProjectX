@@ -66,9 +66,8 @@ app.use('/uploads', express.static('uploads'));
 // MongoDB Connection
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000
-    });
+    const conn = await mongoose.connect(process.env.MONGODB_URI,
+      require('./config/runtimeDatabase').runtimeMongoOptions());
     console.log(`MongoDB Connected: ${conn.connection.host}`);
     
     // Initialize GridFS after connection

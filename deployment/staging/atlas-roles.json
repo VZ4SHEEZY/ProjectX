@@ -1,0 +1,280 @@
+{
+  "kind": "review-only-atlas-role-specification",
+  "version": 1,
+  "apply": false,
+  "status": "BLOCKED_PENDING_CLOUD_REVIEW",
+  "target": {
+    "atlasProjectId": null,
+    "clusterName": null,
+    "clusterSrvHost": "cluster0.7rszmkk.mongodb.net",
+    "database": "cyberdope_staging"
+  },
+  "principals": {
+    "api": {
+      "newDistinctCredentialRequired": true,
+      "roles": [
+        "cyberdopeStagingApi"
+      ],
+      "optionalObserverRole": "cyberdopeStagingObserver"
+    },
+    "worker": {
+      "newDistinctCredentialRequired": true,
+      "roles": [
+        "cyberdopeStagingProgressionWorker"
+      ],
+      "mustRemainSuspended": true
+    }
+  },
+  "requirements": {
+    "stagingClusterScopeRequired": true,
+    "precreatedCollectionsAndIndexesRequired": true,
+    "apiAutoCreateAndAutoIndexMustBeDisabledBeforeStrictRoleUse": true,
+    "dedicatedWorkerAlreadyDisablesSchemaAutomation": true,
+    "noInheritedBroadRoles": true,
+    "noProductionOrOtherDatabasePrivileges": true,
+    "noPolicyOrImmutableResultRewrite": true,
+    "noLiveApplicationRecordsUsedForValidation": true,
+    "apiStrictBootstrapImplementedForNodeEnv": "staging"
+  },
+  "roles": [
+    {
+      "roleName": "cyberdopeStagingApi",
+      "inheritedRoles": [],
+      "actions": [
+        {
+          "action": "FIND",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "accessrules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "accountcapabilities", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "announcements", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "auditlogs", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "blocks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "comments", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "contentviews", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "creators", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factionmemberships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.chunks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.files", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "followrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "follows", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "groups", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mediaassets", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "messages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mutes", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "notifications", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "platformroles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "posts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilelayouts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilemodules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profiles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_outbox", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_projections", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "stories", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "streams", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "tips", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "topfriends", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "users", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "voicemessages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "walletchallenges", "cluster": false}
+          ]
+        },
+        {
+          "action": "INSERT",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "accessrules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "accountcapabilities", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "announcements", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "auditlogs", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "blocks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "comments", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "contentviews", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "creators", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factionmemberships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.chunks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.files", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "followrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "follows", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "groups", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mediaassets", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "messages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mutes", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "notifications", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "platformroles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "posts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilelayouts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilemodules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profiles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_outbox", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "stories", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "streams", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "tips", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "topfriends", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "users", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "voicemessages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "walletchallenges", "cluster": false}
+          ]
+        },
+        {
+          "action": "UPDATE",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "accessrules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "accountcapabilities", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "announcements", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "blocks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "comments", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "contentviews", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "creators", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factionmemberships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.chunks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.files", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "followrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "follows", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "groups", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mediaassets", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "messages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mutes", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "notifications", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "platformroles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "posts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilelayouts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilemodules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profiles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "stories", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "streams", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "tips", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "topfriends", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "users", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "voicemessages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "walletchallenges", "cluster": false}
+          ]
+        },
+        {
+          "action": "REMOVE",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "accessrules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "accountcapabilities", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "announcements", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "blocks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "comments", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "contentviews", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "creators", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factionmemberships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "factions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.chunks", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.files", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "followrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "follows", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendrequests", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "friendships", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "groups", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mediaassets", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "messages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "mutes", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "notifications", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "platformroles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "posts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilelayouts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profilemodules", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "profiles", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "stories", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "streams", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "topfriends", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "users", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "voicemessages", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "walletchallenges", "cluster": false}
+          ]
+        },
+        {
+          "action": "LIST_INDEXES",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "files.files", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "files.chunks", "cluster": false}
+          ]
+        }
+      ]
+    },
+    {
+      "roleName": "cyberdopeStagingProgressionWorker",
+      "inheritedRoles": [],
+      "actions": [
+        {
+          "action": "FIND",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "progression_activity_events", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_contribution_results", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_evidence", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_operations", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_outbox", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_pipeline_leases", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_policy_artifacts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_projections", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_qualification_decisions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "users", "cluster": false}
+          ]
+        },
+        {
+          "action": "INSERT",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "progression_activity_events", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_contribution_results", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_evidence", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_pipeline_leases", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_projections", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_qualification_decisions", "cluster": false}
+          ]
+        },
+        {
+          "action": "UPDATE",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "progression_outbox", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_pipeline_leases", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "progression_projections", "cluster": false}
+          ]
+        },
+        {
+          "action": "REMOVE",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "progression_pipeline_leases", "cluster": false}
+          ]
+        }
+      ]
+    },
+    {
+      "roleName": "cyberdopeStagingObserver",
+      "inheritedRoles": [],
+      "actions": [
+        {
+          "action": "FIND",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "outrider_agent_executions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_agents", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_artifacts", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_conversations", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_glass_audits", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_observer_sessions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_proposals", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_world_events", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_world_spaces", "cluster": false}
+          ]
+        },
+        {
+          "action": "INSERT",
+          "resources": [
+            {"db": "cyberdope_staging", "collection": "outrider_conversations", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_observer_sessions", "cluster": false},
+            {"db": "cyberdope_staging", "collection": "outrider_world_events", "cluster": false}
+          ]
+        }
+      ]
+    }
+  ]
+}

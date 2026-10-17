@@ -16,7 +16,7 @@ function socketOrigin(origin) {
 
 export function frontendDeployment(env = process.env) {
   const releaseAStaging = env.CYBERDOPE_RELEASE_A_STAGING === 'true';
-  const staging = env.VITE_DEPLOYMENT_ENV === 'staging';
+  const staging = env.VITE_DEPLOYMENT_ENV === 'staging' || (env.VERCEL_ENV === 'preview' && !releaseAStaging);
   const production = env.VERCEL_ENV !== 'preview' && !releaseAStaging && !staging;
   const apiOrigin = originOf(env.VITE_API_URL || `${PRODUCTION_API_ORIGIN}/api`, 'VITE_API_URL');
   const socketOriginBinding = originOf(env.VITE_SOCKET_URL || apiOrigin, 'VITE_SOCKET_URL');
@@ -33,8 +33,6 @@ export function frontendDeployment(env = process.env) {
   }
 
   const connectOrigins = new Set([
-    PRODUCTION_API_ORIGIN,
-    socketOrigin(PRODUCTION_API_ORIGIN),
     apiOrigin,
     socketOrigin(apiOrigin),
     socketOriginBinding,

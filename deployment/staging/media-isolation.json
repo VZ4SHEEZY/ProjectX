@@ -1,0 +1,92 @@
+{
+  "kind": "review-only-staging-media-configuration",
+  "version": 1,
+  "apply": false,
+  "status": "BLOCKED_PENDING_PROVIDER_AND_GROUP_ATTESTATION",
+  "targets": {
+    "apiServiceId": "srv-dahgb0vqj5pc73ajc9sg",
+    "workerServiceId": "srv-dahh9bek1f9s73f9qoog",
+    "vercelProjectId": null,
+    "frontendAlias": "cyberdope-staging.vercel.app",
+    "mongodbSrvHost": "cluster0.7rszmkk.mongodb.net",
+    "database": "cyberdope_staging",
+    "gridfsBucket": "files"
+  },
+  "frontendBuildEnvironment": {
+    "VITE_DEPLOYMENT_ENV": "staging",
+    "VITE_API_URL": "https://cyberdope-api-staging.onrender.com/api",
+    "VITE_SOCKET_URL": "https://cyberdope-api-staging.onrender.com"
+  },
+  "apiEnvironment": {
+    "NODE_ENV": "staging",
+    "FRONTEND_URL": "https://cyberdope-staging.vercel.app",
+    "PROGRESSION_OPERATIONS_ENABLED": "false",
+    "PROGRESSION_SHADOW_WORKER_ENABLED": "false",
+    "PROGRESSION_LIVE_PIPELINE_ENABLED": "false",
+    "PROGRESSION_REBUILD_SCHEDULER_ENABLED": "false",
+    "PAYMENT_EXECUTION_ENABLED": "false",
+    "QA_E2E_ENABLED": "false",
+    "OUTRIDER_RUNTIME_ENABLED": "false"
+  },
+  "secretBindings": {
+    "apiOnly": {
+      "MONGODB_URI": "secret-ref:cyberdope/staging/api-mongodb-uri",
+      "JWT_SECRET": "secret-ref:cyberdope/staging/jwt-secret",
+      "CLOUDINARY_CLOUD_NAME": "secret-ref:cyberdope/staging/cloudinary/cloud-name",
+      "CLOUDINARY_API_KEY": "secret-ref:cyberdope/staging/cloudinary/api-key",
+      "CLOUDINARY_API_SECRET": "secret-ref:cyberdope/staging/cloudinary/api-secret"
+    },
+    "workerOnly": {
+      "MONGODB_URI": "secret-ref:cyberdope/staging/worker-mongodb-uri"
+    }
+  },
+  "provider": {
+    "name": "cloudinary",
+    "approvedStagingCloudName": null,
+    "mustBeDistinctFromProductionCloud": true,
+    "mustUseSeparateScopedCredentials": true,
+    "clientDelivery": "application-proxy-only",
+    "missingCredentialsBehavior": "503-unavailable-no-public-fallback",
+    "workerReceivesStorageCredentials": false,
+    "frontendReceivesStorageCredentials": false,
+    "noAccountCreationOrCostsAuthorized": true,
+    "deliveryType": "authenticated",
+    "resourceTypes": [
+      "image",
+      "video"
+    ],
+    "forbiddenCloudNames": [
+      "dil7610ac"
+    ]
+  },
+  "constraints": {
+    "restrictedMediaEnabled": false,
+    "realMoneyEnabled": false,
+    "workerActivationAuthorized": false,
+    "legacyMediaAccessAuthorized": false,
+    "providerWritesAuthorized": false,
+    "localStaticUploadsApprovedForPersistence": false,
+    "gridfsIsAutomaticFallback": false,
+    "inheritedGroupAttestationRequired": true
+  },
+  "approvedTestScope": {
+    "ownerUserId": null,
+    "otherUserId": null,
+    "newControlledAssetIds": [],
+    "allowOnlyNewTestAssetCleanup": true
+  },
+  "workerEnvironment": {
+    "PROGRESSION_OPERATIONS_ENABLED": "false",
+    "PROGRESSION_SHADOW_WORKER_ENABLED": "false",
+    "PROGRESSION_LIVE_PIPELINE_ENABLED": "false",
+    "PROGRESSION_REBUILD_SCHEDULER_ENABLED": "false",
+    "PROGRESSION_PROCESSING_MODE": "bounded",
+    "PROGRESSION_BOUNDED_EVENT_IDS": "",
+    "PROGRESSION_WORKER_CONCURRENCY": "1",
+    "PROGRESSION_WORKER_BATCH_SIZE": "6",
+    "PROGRESSION_WORKER_MAX_ATTEMPTS": "2",
+    "PROGRESSION_POLICY_ID": "cyberdope-release-3-progression",
+    "PROGRESSION_POLICY_VERSION": "2026-09-release-3-v1",
+    "PROGRESSION_POLICY_ARTIFACT_DIGEST": "sha256:b752ca969438383504a483227c0fd7f9a9b9bb69819b8bed4cbad8d86874d08b"
+  }
+}
