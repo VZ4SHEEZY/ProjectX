@@ -80,8 +80,10 @@ async function main() {
   const tipper = new ethers.Wallet(env.TEST_TIPPER_PRIVATE_KEY, new ethers.JsonRpcProvider(env.BASE_SEPOLIA_RPC_URL, 84532, { staticNetwork: true }));
   const creator = new ethers.Wallet(env.TEST_CREATOR_PRIVATE_KEY);
 
-  const login = await api('POST', '/api/auth/login', { body: { email: loginUser.email || `${loginUser.username}@example.invalid`, password } });
-  if (login.status !== 200) login.json = (await api('POST', '/api/auth/login', { body: { username: loginUser.username, password } })).json;
+  let login = await api('POST', '/api/auth/login', { body: { username: loginUser.username, password } });
+  if (login.status !== 200) {
+    login = await api('POST', '/api/auth/login', { body: { email: loginUser.email || `${loginUser.username}@example.invalid`, password } });
+  }
   const token = login.json.token;
   if (!token) throw new Error('staging login failed');
 
