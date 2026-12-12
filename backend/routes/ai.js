@@ -2,15 +2,28 @@ const express = require('express');
 const router = express.Router();
 const Anthropic = require('@anthropic-ai/sdk');
 const { protect: auth } = require('../middleware/auth');
+const { assertAiRequestNonFinancial, PaymentPolicyError } = require('../services/paymentPolicy');
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+const aiFinancialGuard = (req, res, next) => {
+  try {
+    assertAiRequestNonFinancial(req);
+    return next();
+  } catch (error) {
+    const status = error instanceof PaymentPolicyError ? 403 : 400;
+    return res.status(status).json({ error: error.message || 'Request blocked' });
+  }
+};
+
+router.use(auth, aiFinancialGuard);
 const MODEL = 'claude-opus-4-6';
 
 const getText = (response) =>
   response.content.find((b) => b.type === 'text')?.text?.trim() || '';
 
 // Generate post caption/content
-router.post('/generate-caption', auth, async (req, res) => {
+router.post('/generate-caption', async (req, res) => {
   try {
     const { topic, mood, style } = req.body;
     const response = await client.messages.create({
@@ -31,7 +44,7 @@ router.post('/generate-caption', auth, async (req, res) => {
 });
 
 // Generate bio
-router.post('/generate-bio', auth, async (req, res) => {
+router.post('/generate-bio', async (req, res) => {
   try {
     const { persona, interests, faction } = req.body;
     const response = await client.messages.create({
@@ -52,7 +65,7 @@ router.post('/generate-bio', auth, async (req, res) => {
 });
 
 // Generate image description/alt text
-router.post('/generate-image-description', auth, async (req, res) => {
+router.post('/generate-image-description', async (req, res) => {
   try {
     const { imageUrl, style } = req.body;
     const response = await client.messages.create({
@@ -81,12 +94,12 @@ router.post('/generate-image-description', auth, async (req, res) => {
 });
 
 // Image generation — not supported by Claude API
-router.post('/generate-image', auth, async (req, res) => {
+router.post('/generate-image', async (req, res) => {
   res.status(501).json({ error: 'Image generation is not supported. Use a dedicated image generation service.' });
 });
 
 // AI Chat Assistant
-router.post('/chat-assistant', auth, async (req, res) => {
+router.post('/chat-assistant', async (req, res) => {
   try {
     const { message } = req.body;
     const response = await client.messages.create({
@@ -104,7 +117,7 @@ router.post('/chat-assistant', auth, async (req, res) => {
 });
 
 // Generate comment reply suggestions
-router.post('/suggest-replies', auth, async (req, res) => {
+router.post('/suggest-replies', async (req, res) => {
   try {
     const { comment, tone = 'friendly' } = req.body;
     const response = await client.messages.create({
@@ -125,7 +138,7 @@ router.post('/suggest-replies', auth, async (req, res) => {
 });
 
 // Content moderation
-router.post('/moderate', auth, async (req, res) => {
+router.post('/moderate', async (req, res) => {
   try {
     const { content } = req.body;
     const response = await client.messages.create({

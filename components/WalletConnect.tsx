@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Wallet, ExternalLink, Copy, Check, LogOut, Coins } from 'lucide-react';
 import { walletAPI } from '../services/wallet';
+import TipSenderHistory from './TipSenderHistory';
 
 interface WalletConnectProps {
   onConnect?: (address: string) => void;
@@ -263,6 +264,11 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ onConnect, onDisco
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="px-4 pb-2">
+            <p className="text-[10px] text-amber-400/90">Base Sepolia testnet — balances shown for review only.</p>
+            <TipSenderHistory />
           </div>
 
           {/* Actions */}

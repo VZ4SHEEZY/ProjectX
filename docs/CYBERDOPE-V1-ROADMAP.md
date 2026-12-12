@@ -354,4 +354,33 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 
 ---
 
-*Generated during infrastructure-to-product transition planning. No production or application behavior was changed; hosted smoke and isolation checks are read-only except disposable QA accounts.*
+---
+
+## 11. Development packages (execution log)
+
+| Package | Status | Notes |
+|---------|--------|-------|
+| Staging demonstration (`cyberdope_v1_demo`) | ✅ Shipped `6f380c5` | QA `POST /api/qa/demo`, 10 videos + 6 images, `qa_review52_primary` preserved |
+| **Web3 monetization (V1)** | ⚠️ Code shipped; **staging TipRouter env pending operator** | Financial audit chain, payment policy, sender history UI, docs — see below |
+
+### Web3 monetization package (2026-12-12)
+
+**Delivered in repo:**
+
+- Hash-chained `FinancialAuditEntry` + admin `GET /api/tips/audit/verify`
+- Daily tip limits + `PAYMENT_EMERGENCY_FREEZE`; AI routes block financial automation
+- Demo creators all `isCreator: true`; `TipSenderHistory` in wallet dropdown
+- `docs/MONETIZATION-AND-REWARDS.md`, `docs/security/FINANCIAL-CONTROLS.md`, `docs/STAGING-WEB3-MONETIZATION.md`
+- Tests: `backend/tests/financial-audit.test.js`; hosted `e2e/hosted-staging-monetization.spec.ts`
+
+**Remaining (operator / credentials — not code):**
+
+1. Dedicated `BASE_SEPOLIA_RPC_URL` + deploy TipRouter (`npm run contracts:deploy:base-sepolia`)
+2. Set staging Render env per `deployment/staging/web3-monetization-target.json`; redeploy API
+3. One live testnet tip + optional `EXTERNAL_E2E=1` wallet file
+
+**Next development package (recommended):** **V1 core polish (Phase 1)** — own-profile story (Profile V2 vs ProfileGrid), feed error hardening, DM socket polish — after staging tips demo is green.
+
+---
+
+*Generated during infrastructure-to-product transition planning. Staging Web3 ops require operator secrets; production untouched.*

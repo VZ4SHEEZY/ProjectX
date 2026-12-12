@@ -5,7 +5,10 @@ const { protect } = require('../middleware/auth');
 const User = require('../models/User');
 const Tip = require('../models/Tip');
 const tipService = require('../services/tip');
+const { appendFinancialAuditEntry, actorObjectId, verifyFinancialAuditChain } = require('../services/financialAudit');
+const { PaymentPolicyError, assertTipperDailyLimits, isEmergencyFreeze } = require('../services/paymentPolicy');
 const { canViewProfile, canViewPost } = require('../services/accessPolicy');
+const { requireAdmin } = require('../middleware/admin');
 const Post = require('../models/Post');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 
@@ -30,7 +33,16 @@ async function confirmTip(tip, txHash) {
   let result;
   try { result = await tipService.verifyTipTransaction({ sender: tip.senderWallet, creator: tip.creatorWallet, router: tip.routerAddress, amountUnits: tip.amountUnits }, txHash); }
   catch (error) {
-    if (error.code === 'TIP_REVERTED') { tip.txHash = txHash.toLowerCase(); tip.txStatus = 'failed'; tip.failureReason = 'Transaction reverted on Base Sepolia'; tip.failedAt = new Date(); await tip.save(); }
+    if (error.code === 'TIP_REVERTED') {
+      tip.txHash = txHash.toLowerCase(); tip.txStatus = 'failed'; tip.failureReason = 'Transaction reverted on Base Sepolia'; tip.failedAt = new Date(); await tip.save();
+      await appendFinancialAuditEntry({
+        eventType: 'tip.intent.failed',
+        actorId: actorObjectId(tip.sender),
+        tipId: tip._id,
+        chainId: tip.chainId,
+        payload: { reason: tip.failureReason, txHash: tip.txHash, amountUnits: tip.amountUnits },
+      }).catch(() => {});
+    }
     throw error;
   }
   const normalizedHash = txHash.toLowerCase();
@@ -60,6 +72,19 @@ async function confirmTip(tip, txHash) {
       });
       return current;
     });
+    await appendFinancialAuditEntry({
+      eventType: 'tip.intent.confirmed',
+      actorId: actorObjectId(tip.sender),
+      tipId: tip._id,
+      chainId: tip.chainId,
+      payload: {
+        txHash: normalizedHash,
+        amount: tip.amount,
+        amountUnits: tip.amountUnits,
+        creatorId: String(tip.creator),
+        blockNumber: result.blockNumber,
+      },
+    }).catch(() => {});
   }
   return { result, tip };
 }
@@ -84,7 +109,10 @@ router.post('/intents', protect, async (req, res) => {
       if (!post || String(post.author?._id) !== String(creator._id) || !(await canViewPost(tipper, post)).allowed) return res.status(403).json({ error: 'Content is unavailable' });
     }
     const sender = walletFor(tipper); const recipient = walletFor(creator);
+    if (!sender) return res.status(400).json({ error: 'Connect and verify a wallet before tipping' });
+    if (!recipient) return res.status(400).json({ error: 'Creator has no verified wallet' });
     const intent = tipService.createIntent({ sender, creator: recipient, amount: req.body.amount });
+    await assertTipperDailyLimits(tipper._id, intent.amountUnits);
     const creatorUnits = (BigInt(intent.amountUnits) * 8000n) / 10000n;
     const tip = await Tip.create({
       sender: tipper._id, creator: creator._id, post: req.body.postId || null,
@@ -95,9 +123,24 @@ router.post('/intents', protect, async (req, res) => {
       senderWallet: intent.sender, creatorWallet: intent.creator, expiresAt: new Date(Date.now() + INTENT_TTL_MS), txStatus: 'pending'
     });
     const allowance = await tipService.getAllowance(intent.sender);
+    await appendFinancialAuditEntry({
+      eventType: 'tip.intent.created',
+      actorId: actorObjectId(tipper._id),
+      tipId: tip._id,
+      chainId: tip.chainId,
+      payload: {
+        amount: tip.amount,
+        amountUnits: tip.amountUnits,
+        creatorId: String(creator._id),
+        senderWallet: tip.senderWallet,
+        creatorWallet: tip.creatorWallet,
+      },
+    }).catch(() => {});
     return res.status(201).json({ success: true, intent: tip, allowance: allowance.toString(), approvalRequired: allowance !== BigInt(intent.amountUnits) });
   } catch (error) {
-    const status = error.name === 'PaymentConfigurationError' ? 503 : error.code === 11000 ? 409 : 400;
+    const status = error.name === 'PaymentConfigurationError' ? 503
+      : error instanceof PaymentPolicyError ? 429
+        : error.code === 11000 ? 409 : 400;
     return res.status(status).json({ error: error.message || 'Unable to prepare tip' });
   }
 });
@@ -149,8 +192,26 @@ router.get('/user', protect, async (req, res) => {
 router.get('/contract/status', async (_req, res) => {
   try {
     if (tipService.executionRequested) await tipService.verifyConfiguration();
-    return res.json({ success: true, contract: tipService.getStatus() });
+    const contract = tipService.getStatus();
+    return res.json({
+      success: true,
+      contract: {
+        ...contract,
+        emergencyFreeze: isEmergencyFreeze(),
+        testnetOnly: true,
+        cryptoProfile: process.env.FINANCIAL_AUDIT_CRYPTO_PROFILE || 'sha256-v1',
+      },
+    });
   } catch (error) { return res.status(503).json({ success: false, contract: tipService.getStatus(), error: error.message }); }
+});
+
+router.get('/audit/verify', protect, requireAdmin, async (_req, res) => {
+  try {
+    const chain = await verifyFinancialAuditChain();
+    return res.json({ success: true, chain });
+  } catch (error) {
+    return res.status(500).json({ error: error.message || 'Audit verification failed' });
+  }
 });
 
 module.exports = router;

@@ -174,8 +174,8 @@ async function seedStagingDemoDataset(options = {}) {
       faction: factionName,
       avatar: avatarFor(username),
       isAgeVerified: true,
-      isCreator: i % 4 === 0,
-      creatorStatus: i % 4 === 0 ? 'approved' : 'none',
+      isCreator: true,
+      creatorStatus: 'approved',
       isStagingDemo: true,
       stagingDemoDataset: datasetId,
     });

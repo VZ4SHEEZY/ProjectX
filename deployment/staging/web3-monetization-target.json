@@ -1,0 +1,20 @@
+{
+  "apply": false,
+  "serviceId": "srv-dahgb0vqj5pc73ajc9sg",
+  "note": "Operator enables Base Sepolia tipping on staging only. See docs/STAGING-WEB3-MONETIZATION.md.",
+  "requiredEnv": [
+    "BASE_SEPOLIA_RPC_URL",
+    "TIP_ROUTER_CONTRACT_ADDRESS",
+    "TIP_ROUTER_CODE_HASH",
+    "TIP_ROUTER_TREASURY_ADDRESS",
+    "USDC_SEPOLIA_ADDRESS",
+    "TIP_WEBHOOK_SECRET",
+    "PAYMENT_EXECUTION_ENABLED",
+    "PAYMENT_EMERGENCY_FREEZE"
+  ],
+  "stagingDefaults": {
+    "USDC_SEPOLIA_ADDRESS": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "PAYMENT_EXECUTION_ENABLED": "false",
+    "PAYMENT_EMERGENCY_FREEZE": "false"
+  }
+}

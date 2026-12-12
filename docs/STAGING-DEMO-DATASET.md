@@ -8,7 +8,7 @@
 |------|--------|
 | Dataset id | `cyberdope_v1_demo` |
 | Users | 20 personas (`demo_<faction>_<slug>`), one per canonical faction |
-| Flags | `isStagingDemo: true`, `stagingDemoDataset: cyberdope_v1_demo` (not `isQaAccount`) |
+| Flags | `isStagingDemo: true`, `stagingDemoDataset: cyberdope_v1_demo` (not `isQaAccount`); all personas **`isCreator: true`** for testnet tip demos |
 | Posts | Public-domain sample **videos** (Google sample bucket) + **images** (picsum) |
 | Engagement | Real `Follow`, `likedBy`, and `Comment` rows only — **views stay 0** |
 | Profiles | Profile V2 modules, themes, faction membership |
