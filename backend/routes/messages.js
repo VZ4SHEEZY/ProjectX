@@ -5,6 +5,7 @@ const User = require('../models/User');
 const { protect } = require('../middleware/auth');
 const mongoose = require('mongoose');
 const { canDirectMessage, isBlockedEitherWay } = require('../services/relationshipPolicy');
+const { createNotification } = require('./notifications');
 
 // Return real conversation summaries instead of a suggested-user list.
 router.get('/', protect, async (req, res) => {
@@ -96,7 +97,19 @@ router.post('/', protect, async (req, res) => {
     await message.populate('sender', 'username avatar');
     await message.populate('recipient', 'username avatar');
 
-    req.app.get('io')?.to(`user:${recipientId}`).emit('message', message);
+    const io = req.app.get('io');
+    io?.to(`user:${recipientId}`).emit('message', message);
+    const preview = content.trim().slice(0, 120);
+    await createNotification(
+      recipientId,
+      req.user._id,
+      'message',
+      {
+        message: `${req.user.displayName || req.user.username}: ${preview}`,
+        metadata: { senderId: String(req.user._id) },
+      },
+      io
+    );
 
     res.json({
       success: true,

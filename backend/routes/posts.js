@@ -566,7 +566,12 @@ router.post('/:id/like', protect, async (req, res) => {
         source: { objectType: 'post_reaction', objectId: `${current._id}:${req.user._id}`, transition, version: String(current.__v) } });
       return current;
     });
-    if (!isLiked && post.author.toString() !== req.user._id.toString()) await createNotification(post.author, req.user._id, 'like', { post: post._id, message: `${req.user.displayName || req.user.username} liked your post` });
+    if (!isLiked && post.author.toString() !== req.user._id.toString()) {
+      await createNotification(post.author, req.user._id, 'like', {
+        post: post._id,
+        message: `${req.user.displayName || req.user.username} liked your post`,
+      }, req.app.get('io'));
+    }
 
     res.json({
       success: true,

@@ -196,7 +196,11 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         }
         
         if (requestId !== feedRequestId.current) return;
-        const posts = response.data?.data || [];
+        const rawPosts = response?.data?.data;
+        if (rawPosts !== undefined && !Array.isArray(rawPosts)) {
+          throw new Error('Feed response payload is malformed');
+        }
+        const posts = Array.isArray(rawPosts) ? rawPosts : [];
         const mapped = posts.map(mapPostToVideo);
         setApiVideos(current => {
           const combined = replace ? mapped : [...current, ...mapped];

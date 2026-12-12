@@ -361,7 +361,8 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 | Package | Status | Notes |
 |---------|--------|-------|
 | Staging demonstration (`cyberdope_v1_demo`) | ✅ Shipped `6f380c5` | QA `POST /api/qa/demo`, 10 videos + 6 images, `qa_review52_primary` preserved |
-| **Web3 monetization (V1)** | ⚠️ Code shipped; **staging TipRouter env pending operator** | Financial audit chain, payment policy, sender history UI, docs — see below |
+| **Web3 monetization (V1)** | ✅ Staging validated 2026-12-12 | Recovered Aug 24 TipRouter + Alchemy RPC; live 0.01 USDC E2E on staging; execution **staging-only** |
+| **V1 core polish (Phase 1)** | ✅ MVP shipped 2026-12-12 | Notifications (follow/DM + socket), unread badges, own-profile V2 modules, feed/socket polish — see §8 Phase 1 |
 
 ### Web3 monetization package (2026-12-12)
 
@@ -373,20 +374,14 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 - `docs/MONETIZATION-AND-REWARDS.md`, `docs/security/FINANCIAL-CONTROLS.md`, `docs/STAGING-WEB3-MONETIZATION.md`
 - Tests: `backend/tests/financial-audit.test.js`; hosted `e2e/hosted-staging-monetization.spec.ts`
 
-**Remaining (operator / credentials — not code):**
-
-1. Fund disposable wallets — `docs/STAGING-FAUCET-OPERATOR.md` (CDP free tier recommended)
-2. `npm run staging:web3:deploy` → `apply-render-staging-web3-env.js` (verify before `PAYMENT_EXECUTION_ENABLED=true`)
-3. `npm run staging:web3:e2e` + admin `GET /api/tips/audit/verify`
-
-**RPC (staging):** `https://base-sepolia-rpc.publicnode.com` (free, not `sepolia.base.org`)
+**Staging attestation (2026-12-12):** Reused contract `0x75166fff…`, dedicated Alchemy RPC from recovered `.secrets/base-sepolia.env`, `npm run staging:web3:e2e` confirmed tx on chain 84532; tipper retains testnet USDC for follow-on runs.
 
 **Permanent V1 workstreams (do not defer):**
 
 - **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
 - **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
 
-**Next development package:** **V1 core polish (Phase 1)** — blocked on green testnet tip; then own-profile unification, feed error hardening, DM socket polish (`docs/CYBERDOPE-V1-ROADMAP.md` §8 Phase 1).
+**Next development package:** Continue **V1 core polish (Phase 1)** — notification delivery MVP, deeper own-profile V2 module parity (`docs/CYBERDOPE-V1-ROADMAP.md` §8 Phase 1).
 
 ---
 

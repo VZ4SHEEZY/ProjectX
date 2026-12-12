@@ -108,21 +108,38 @@ const DMChat: React.FC<DMChatProps> = ({
     
     if (!inputText.trim() || !recipientId) return;
 
+    const text = inputText.trim();
+  const optimisticId = `optimistic-${Date.now()}`;
+    const optimistic: Message = {
+      _id: optimisticId,
+      sender: { _id: currentUser._id || '', username: currentUser.name, avatar: currentUser.avatar },
+      recipient: { _id: recipientId, username: recipientName, avatar: '' },
+      content: text,
+      read: true,
+      screenshotAlert: false,
+      isVanishing: true,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      createdAt: new Date(),
+    };
+    setMessages(current => [...current, optimistic]);
+    setInputText('');
     setIsSending(true);
     try {
       const response = await messageAPI.sendMessage(
         recipientId,
-        inputText,
+        text,
         undefined,
-        true // isVanishing = true by default
+        true
       );
 
       if (response.data?.success) {
-        setMessages((current) => [...current, response.data.data]);
-        setInputText('');
+        setMessages(current => current.map(m => (m._id === optimisticId ? response.data.data : m)));
+        window.dispatchEvent(new Event('messagesUpdated'));
       }
     } catch (error) {
       console.error('Failed to send message:', error);
+      setMessages(current => current.filter(m => m._id !== optimisticId));
+      setInputText(text);
       alert('Failed to send message');
     } finally {
       setIsSending(false);

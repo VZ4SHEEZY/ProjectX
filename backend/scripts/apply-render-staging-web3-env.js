@@ -9,7 +9,9 @@ const crypto = require('crypto');
 
 const SERVICE = 'srv-dahgb0vqj5pc73ajc9sg';
 const RENDER_KEY = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/render-api-key'), 'utf8').trim();
-const DEPLOY_ENV = path.join(process.env.HOME, '.local/state/cybot/staging-credentials/base-sepolia-deploy.env');
+const REPO_SECRETS = path.join(__dirname, '../../.secrets/base-sepolia.env');
+const DEFAULT_DEPLOY = path.join(process.env.HOME, '.local/state/cybot/staging-credentials/base-sepolia-deploy.env');
+const DEPLOY_ENV = process.env.STAGING_DEPLOY_ENV || (fs.existsSync(REPO_SECRETS) ? REPO_SECRETS : DEFAULT_DEPLOY);
 const DEPLOY_JSON = process.env.STAGING_TIPROUTER_JSON
   || path.join(process.env.HOME, '.local/state/cybot/staging-credentials/tiprouter-deployment.json');
 

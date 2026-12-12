@@ -7,7 +7,9 @@ import ProfileDesignModal from './ProfileDesignModal';
 import EditProfileModal from './EditProfileModal';
 import { renderWidget, ProfileWidgetColumn } from './ProfileWidgetRenderer';
 import { Copy, Wallet, Edit, Save, PaintBucket, Layers, Crown, Eye, EyeOff, Sparkles, MessageSquare, UserPlus, Heart, Eye as EyeIcon, Zap, Music } from 'lucide-react';
-import { authAPI, userAPI, postAPI } from '../services/api';
+import { authAPI, userAPI, postAPI, profileAPI } from '../services/api';
+import ProfileV2Modules, { ProfileV2Module } from './ProfileV2Modules';
+import { factionVisualClass, profileThemeStyle, resolveProfileTheme, type ProfileThemeTokens } from '../profileV2Themes';
 import VideoModal from './VideoModal';
 import ProgressionPanel from './ProgressionPanel';
 
@@ -224,6 +226,9 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
   const authorizedBackground = useMediaUrl(localTheme.backgroundImage);
   const [bio, setBio] = useState(user.bio);
   const [showSparkles, setShowSparkles] = useState(true);
+  const [v2Modules, setV2Modules] = useState<ProfileV2Module[]>([]);
+  const [v2Owner, setV2Owner] = useState<Record<string, unknown> | null>(null);
+  const [v2Layout, setV2Layout] = useState<Record<string, unknown> | null>(null);
 
   const handleFollow = async () => {
     try {
@@ -283,12 +288,23 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
           setBio(data.user.bio || user.bio);
           if (data.user.theme) setLocalTheme(data.user.theme);
         }
+        const mine = await profileAPI.getMine();
+        const payload = mine.data?.data || {};
+        setV2Modules(payload.modules || []);
+        setV2Layout(payload.layout || null);
+        setV2Owner({
+          ...user,
+          ...(payload.profile || {}),
+          ...(payload.owner || {}),
+          id: user.id,
+          _id: user.id,
+        });
       } catch (err) {
         // silently fail, use props
       }
     };
-    fetchProfile();
-  }, []);
+    void fetchProfile();
+  }, [user.id]);
 
   // Load user's posts
   useEffect(() => {
@@ -425,6 +441,16 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
           >
             <Edit size={14} /> EDIT PROFILE
           </button>
+          {onUsernameClick && user.id && (
+            <button
+              type="button"
+              onClick={() => onUsernameClick(user.id)}
+              className="h-9 px-4 border border-cyan-500/60 text-cyan-300 rounded font-bold text-xs hover:bg-cyan-500/10 transition-all flex items-center gap-1"
+              data-testid="own-profile-public-v2"
+            >
+              <Eye size={14} /> PUBLIC PROFILE (V2)
+            </button>
+          )}
           {user.isCreator && onEditSubscriptionTiers && <button onClick={onEditSubscriptionTiers} className="h-9 px-4 bg-[#FF00FF]/10 border border-[#FF00FF] text-[#FF00FF] rounded font-bold text-xs hover:bg-[#FF00FF]/20 transition-all flex items-center gap-1"><Crown size={14} /> EDIT TIERS</button>}
           {user.isAdmin === true && (
             <button 
@@ -449,6 +475,24 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
         ${isEditing ? 'shadow-[0_0_30px_rgba(57,255,20,0.1)] border-dashed border-2 border-[#39FF14]/40 rounded-lg p-2 md:p-4' : ''}
         opacity-100 scale-100
       `}>
+        {v2Modules.length > 0 && v2Owner && (() => {
+          const faction = String(v2Owner.faction || user.faction);
+          const layout = v2Layout as { factionStarterTheme?: 'full' | 'partial' | 'off'; theme?: Record<string, unknown> } | null;
+          const resolvedTheme = resolveProfileTheme(
+            faction,
+            layout?.factionStarterTheme || 'full',
+            { ...(layout?.theme || {}), ...(localTheme as Partial<ProfileThemeTokens>) },
+          );
+          return (
+          <div
+            className={`mb-8 profile-v2-page rounded-lg overflow-hidden border border-[#39FF14]/30 ${factionVisualClass(faction)}`}
+            style={profileThemeStyle(resolvedTheme)}
+            data-testid="own-profile-v2-modules"
+          >
+            <ProfileV2Modules modules={v2Modules} userId={user.id} owner={v2Owner} posts={userPosts} preview />
+          </div>
+          );
+        })()}
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
 
           {/* LEFT COLUMN */}

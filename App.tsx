@@ -1,7 +1,7 @@
 
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import AuthPage from './components/AuthPage';
-import { authAPI, userAPI } from './services/api';
+import { authAPI, userAPI, messageAPI } from './services/api';
 import { API_BASE_URL, OUTRIDER_ENABLED } from './config';
 import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
 
@@ -118,6 +118,7 @@ const App: React.FC = () => {
   const [isGroupsOpen, setIsGroupsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   
   // Wallet state (managed by WalletConnect component)
   const [walletAddress, setWalletAddress] = useState<string>('');
@@ -195,20 +196,33 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!user) return;
 
-    const fetchUnreadCount = async () => {
+    const refreshUnreadCounts = async () => {
       try {
-        const response = await userAPI.getUnreadCount();
-        if (response.data?.success) {
-          setUnreadNotifications(response.data.unreadCount);
+        const [notificationRes, messageRes] = await Promise.all([
+          userAPI.getUnreadCount(),
+          messageAPI.getUnreadMessageCount(),
+        ]);
+        if (notificationRes.data?.success) {
+          setUnreadNotifications(notificationRes.data.unreadCount);
+        }
+        if (messageRes.data?.success) {
+          setUnreadMessages(messageRes.data.unreadCount);
         }
       } catch (error) {
-        console.error('Failed to fetch unread count:', error);
+        console.error('Failed to fetch unread counts:', error);
       }
     };
 
-    fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 30000); // Check every 30 seconds
-    return () => clearInterval(interval);
+    void refreshUnreadCounts();
+    const onCountsUpdated = () => { void refreshUnreadCounts(); };
+    window.addEventListener('notificationsUpdated', onCountsUpdated);
+    window.addEventListener('messagesUpdated', onCountsUpdated);
+    const interval = setInterval(refreshUnreadCounts, 30000);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('notificationsUpdated', onCountsUpdated);
+      window.removeEventListener('messagesUpdated', onCountsUpdated);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -219,9 +233,19 @@ const App: React.FC = () => {
       if (cancelled) return;
       service = socketService;
       socketService.connect(user.id);
+      socketService.onNotification(() => {
+        window.dispatchEvent(new Event('notificationsUpdated'));
+      });
+      socketService.onMessage((payload: { recipient?: { _id?: string } }) => {
+        if (payload?.recipient?._id === user.id) {
+          window.dispatchEvent(new Event('messagesUpdated'));
+        }
+      });
     });
     return () => {
       cancelled = true;
+      service?.offNotification();
+      service?.offMessage();
       service?.disconnect();
     };
   }, [user?.id]);
@@ -468,6 +492,7 @@ const App: React.FC = () => {
             onClick={() => navigateTo('messages')}
             icon={Mail}
             label="MESSAGES"
+            badge={unreadMessages}
           />
           <NavButton 
             active={currentView === 'profile'}
@@ -769,6 +794,7 @@ const App: React.FC = () => {
           onClick={() => navigateTo('messages')}
           icon={Mail}
           label="MESSAGES"
+          badge={unreadMessages}
         />
 
         {/* PROFILE */}
@@ -986,16 +1012,17 @@ interface NavButtonProps {
   icon: React.ElementType;
   label: string;
   accent?: string;
+  badge?: number;
 }
 
-const NavButton: React.FC<NavButtonProps> = ({ active, onClick, icon: Icon, label, accent = 'var(--primary-color,#39FF14)' }) => {
+const NavButton: React.FC<NavButtonProps> = ({ active, onClick, icon: Icon, label, accent = 'var(--primary-color,#39FF14)', badge = 0 }) => {
   return (
     <button
       onClick={onClick}
       aria-label={label}
       title={label}
       className={`
-        flex items-center gap-2 px-3 py-2 rounded-md text-xs font-bold tracking-wider transition-all duration-200
+        relative flex items-center gap-2 px-3 py-2 rounded-md text-xs font-bold tracking-wider transition-all duration-200
         ${active 
           ? 'bg-white/10 text-white' 
           : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
@@ -1007,6 +1034,11 @@ const NavButton: React.FC<NavButtonProps> = ({ active, onClick, icon: Icon, labe
       }}
     >
       <Icon size={16} />
+      {badge > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF00FF] text-black text-[9px] font-bold flex items-center justify-center">
+          {badge > 9 ? '9+' : badge}
+        </span>
+      )}
       <span className="hidden 2xl:inline">{label}</span>
     </button>
   );
@@ -1019,19 +1051,25 @@ interface MobileNavButtonProps {
   icon: React.ElementType;
   label: string;
   accent?: string;
+  badge?: number;
 }
 
-const MobileNavButton: React.FC<MobileNavButtonProps> = ({ active, onClick, icon: Icon, label, accent = 'var(--primary-color,#39FF14)' }) => {
+const MobileNavButton: React.FC<MobileNavButtonProps> = ({ active, onClick, icon: Icon, label, accent = 'var(--primary-color,#39FF14)', badge = 0 }) => {
   return (
     <button
       onClick={onClick}
       className={`
-        flex flex-col items-center justify-center gap-0.5 h-full transition-all duration-200 btn-touch
+        relative flex flex-col items-center justify-center gap-0.5 h-full transition-all duration-200 btn-touch
         ${active ? 'text-white' : 'text-gray-500'}
       `}
       style={{ color: active ? accent : undefined }}
     >
       <Icon size={20} className={active ? 'fill-current' : ''} style={{ fill: active ? `${accent}30` : 'transparent' }} />
+      {badge > 0 && (
+        <span className="absolute top-1 right-2 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#FF00FF] text-black text-[8px] font-bold flex items-center justify-center">
+          {badge > 9 ? '9+' : badge}
+        </span>
+      )}
       <span className="text-[7px] font-bold tracking-wider">{label}</span>
     </button>
   );

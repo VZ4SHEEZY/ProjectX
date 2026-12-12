@@ -269,7 +269,8 @@ router.post('/:id/follow', protect, async (req, res) => {
         updatedUserToFollow._id,
         req.user._id,
         'follow',
-        { message: `${currentUser.username} followed you` }
+        { message: `${currentUser.username} followed you` },
+        req.app.get('io')
       );
     }
 

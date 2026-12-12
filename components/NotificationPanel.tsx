@@ -4,7 +4,7 @@ import { userAPI } from '../services/api';
 
 interface Notification {
   _id: string;
-  type: 'follow' | 'like' | 'comment' | 'reply' | 'mention' | 'faction_win' | 'rank_up' | 'top_post' | 'message';
+  type: 'follow' | 'like' | 'comment' | 'reply' | 'mention' | 'faction_win' | 'faction_update' | 'rank_up' | 'top_post' | 'message';
   actor?: {
     _id: string;
     username: string;
@@ -41,6 +41,12 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
     if (isOpen) {
       loadNotifications();
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const refresh = () => { if (isOpen) void loadNotifications(); };
+    window.addEventListener('notificationsUpdated', refresh);
+    return () => window.removeEventListener('notificationsUpdated', refresh);
   }, [isOpen]);
 
   const loadNotifications = async () => {

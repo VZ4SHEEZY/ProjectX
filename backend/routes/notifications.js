@@ -130,7 +130,7 @@ router.delete('/', protect, async (req, res) => {
 // ============================================================
 
 // Create notification (called when posting, following, etc)
-async function createNotification(recipientId, actorId, type, options = {}) {
+async function createNotification(recipientId, actorId, type, options = {}, io = null) {
   try {
     // Don't notify users of their own actions
     if (recipientId.toString() === actorId.toString()) {
@@ -148,7 +148,14 @@ async function createNotification(recipientId, actorId, type, options = {}) {
     });
 
     await notification.save();
-    return notification.populate(['actor', 'post']);
+    const populated = await Notification.findById(notification._id)
+      .populate('actor', 'username avatar isVerified')
+      .populate('post', 'mediaUrl title')
+      .lean();
+    if (io && populated) {
+      io.to(`user:${recipientId}`).emit('notification', { notification: populated });
+    }
+    return populated;
   } catch (error) {
     console.error('Create notification error:', error);
     return null;

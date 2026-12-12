@@ -91,6 +91,10 @@ test('moderators can review and remove reports but cannot suspend accounts or ov
   assert.equal((await User.findById(user._id)).isCreatorVerified, false);
 });
 test('verified payment finality produces a confirmed receipt once, rejects replay, and totals all receipts', async () => {
+  const prevExec = process.env.PAYMENT_EXECUTION_ENABLED;
+  const prevFreeze = process.env.PAYMENT_EMERGENCY_FREEZE;
+  process.env.PAYMENT_EXECUTION_ENABLED = 'true';
+  process.env.PAYMENT_EMERGENCY_FREEZE = 'false';
   const { ethers } = require('ethers');
   const { TipService } = require('../services/tip');
   const address = n => `0x${String(n).padStart(40, '0')}`;
@@ -119,7 +123,13 @@ test('verified payment finality produces a confirmed receipt once, rejects repla
     await Tip.insertMany(Array.from({ length: 100 }, (_, i) => ({ ...template, idempotencyKey: `fixture-${i}` })));
     const earnings = await request(app).get('/api/creator/earnings').set(auth(creator)); assert.equal(earnings.status, 200, JSON.stringify(earnings.body));
     assert.equal(earnings.body.stats.totalTips, 101); assert.equal(ethers.parseUnits(earnings.body.stats.totalEarnings, 6), 80800000n); assert.equal(earnings.body.recentTips.length, 100);
-  } finally { Object.assign(tipService, originals); }
+  } finally {
+    Object.assign(tipService, originals);
+    if (prevExec === undefined) delete process.env.PAYMENT_EXECUTION_ENABLED;
+    else process.env.PAYMENT_EXECUTION_ENABLED = prevExec;
+    if (prevFreeze === undefined) delete process.env.PAYMENT_EMERGENCY_FREEZE;
+    else process.env.PAYMENT_EMERGENCY_FREEZE = prevFreeze;
+  }
 });
 test('reports never leak through public feeds, direct post responses or creator discovery', async () => {
   const owner = await makeUser('owner', { isCreator: true }); const reporter = await makeUser('reporter');

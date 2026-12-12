@@ -17,6 +17,10 @@ class SocketService {
     this.socket = io(SOCKET_URL, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
+      reconnection: true,
+      reconnectionAttempts: 12,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 8000,
       auth: { token: localStorage.getItem('cdToken') },
     });
 
@@ -24,12 +28,19 @@ class SocketService {
       console.log('Socket connected:', this.socket?.id);
     });
 
-    this.socket.on('disconnect', () => {
-      console.log('Socket disconnected');
+    this.socket.on('disconnect', (reason) => {
+      console.log('Socket disconnected', reason);
+      if (reason === 'io server disconnect') {
+        this.socket?.connect();
+      }
     });
 
     this.socket.on('connect_error', (error) => {
       console.error('Socket error:', error);
+    });
+
+    this.socket.io.on('reconnect_attempt', (attempt) => {
+      if (attempt > 1) console.log('Socket reconnect attempt', attempt);
     });
 
     return this.socket;

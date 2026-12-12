@@ -110,8 +110,8 @@ router.post('/posts/:postId/comments', protect, async (req, res) => {
         if (parentComment.author.toString() !== req.user._id.toString()) {
           await createNotification(parentComment.author, req.user._id, 'reply', {
             post: post._id, comment: comment._id,
-            message: `${req.user.displayName || req.user.username} replied to your comment`
-          });
+            message: `${req.user.displayName || req.user.username} replied to your comment`,
+          }, req.app.get('io'));
         }
       }
     } else {
@@ -119,8 +119,8 @@ router.post('/posts/:postId/comments', protect, async (req, res) => {
       if (post.author.toString() !== req.user._id.toString()) {
         await createNotification(post.author, req.user._id, 'comment', {
           post: post._id, comment: comment._id,
-          message: `${req.user.displayName || req.user.username} commented on your post`
-        });
+          message: `${req.user.displayName || req.user.username} commented on your post`,
+        }, req.app.get('io'));
       }
     }
 
