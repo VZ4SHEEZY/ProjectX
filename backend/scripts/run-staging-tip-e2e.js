@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * End-to-end testnet tip against hosted staging API + Base Sepolia.
+ * Reads disposable credentials from operator-local files only.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { ethers } = require('ethers');
+
+const STAGING_API = process.env.STAGING_API_URL || 'https://cyberdope-api-staging.onrender.com';
+const CRED_DIR = path.join(process.env.HOME, '.local/state/cybot/staging-credentials');
+const DEPLOY_ENV = path.join(CRED_DIR, 'base-sepolia-deploy.env');
+const REVIEW_JSON = path.join(CRED_DIR, 'review52-20261211.json');
+
+const USDC_ABI = [
+  'function approve(address spender,uint256 amount) returns (bool)',
+  'function allowance(address owner,address spender) view returns (uint256)',
+];
+const ROUTER_ABI = ['function sendTip(address creator,uint256 amount)'];
+
+function loadEnv(file) {
+  return Object.fromEntries(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map(line => {
+    const i = line.indexOf('=');
+    return [line.slice(0, i), line.slice(i + 1)];
+  }));
+}
+
+async function api(method, pathPart, { token, body, headers } = {}) {
+  const res = await fetch(`${STAGING_API}${pathPart}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch { json = { raw: text.slice(0, 200) }; }
+  return { status: res.status, json };
+}
+
+async function siweConnect(token, tipperWallet, origin = 'https://cyberdope-staging.vercel.app') {
+  const nonceRes = await api('POST', '/api/wallet/nonce', {
+    body: { walletAddress: tipperWallet.address },
+    headers: { Origin: origin },
+  });
+  const { message, challengeId } = nonceRes.json;
+  const signature = await tipperWallet.signMessage(message);
+  const connect = await api('POST', '/api/wallet/connect', {
+    token,
+    body: { walletAddress: tipperWallet.address, signature, challengeId },
+  });
+  if (connect.status >= 400) throw new Error(`wallet connect failed ${connect.status}`);
+}
+
+async function setCreatorWallet(creatorUserId, creatorAddress, mongoUri) {
+  const mongoose = require('mongoose');
+  await mongoose.connect(mongoUri);
+  try {
+    await mongoose.connection.collection('users').updateOne(
+      { _id: new mongoose.Types.ObjectId(creatorUserId) },
+      { $set: { externalWalletAddress: creatorAddress, walletAddress: creatorAddress } },
+    );
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+async function main() {
+  const env = loadEnv(DEPLOY_ENV);
+  const review = JSON.parse(fs.readFileSync(REVIEW_JSON, 'utf8'));
+  const loginUser = review.users?.find(u => u.username === 'qa_review52_primary') || { username: 'qa_review52_primary' };
+  const password = review.password;
+  if (!password) throw new Error('review password missing in credentials json');
+
+  const tipper = new ethers.Wallet(env.TEST_TIPPER_PRIVATE_KEY, new ethers.JsonRpcProvider(env.BASE_SEPOLIA_RPC_URL, 84532, { staticNetwork: true }));
+  const creator = new ethers.Wallet(env.TEST_CREATOR_PRIVATE_KEY);
+
+  const login = await api('POST', '/api/auth/login', { body: { email: loginUser.email || `${loginUser.username}@example.invalid`, password } });
+  if (login.status !== 200) login.json = (await api('POST', '/api/auth/login', { body: { username: loginUser.username, password } })).json;
+  const token = login.json.token;
+  if (!token) throw new Error('staging login failed');
+
+  const demoCreators = (await api('GET', '/api/users?search=demo_neonwra')).json;
+  let creatorUser = demoCreators?.data?.[0] || demoCreators?.[0];
+  if (!creatorUser) {
+    const demo = await api('GET', '/api/posts?page=1&limit=1');
+    creatorUser = demo.json?.data?.[0]?.author;
+  }
+  if (!creatorUser?._id) throw new Error('no demo creator found');
+
+  const mongoUri = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/mongodb-atlas-uri'), 'utf8').trim();
+  await setCreatorWallet(creatorUser._id, creator.address, mongoUri);
+  await siweConnect(token, tipper);
+
+  const idem = crypto.randomUUID();
+  const intentRes = await api('POST', '/api/tips/intents', {
+    token,
+    body: { creatorId: creatorUser._id, amount: '0.01' },
+    headers: { 'Idempotency-Key': idem },
+  });
+  if (intentRes.status !== 201) throw new Error(`intent failed ${intentRes.status} ${JSON.stringify(intentRes.json)}`);
+  const intent = intentRes.json.intent;
+
+  const usdc = new ethers.Contract(intent.tokenAddress, USDC_ABI, tipper);
+  const router = new ethers.Contract(intent.routerAddress, ROUTER_ABI, tipper);
+  const allowance = await usdc.allowance(tipper.address, intent.routerAddress);
+  if (allowance < BigInt(intent.amountUnits)) {
+    const approveTx = await usdc.approve(intent.routerAddress, BigInt(intent.amountUnits));
+    await approveTx.wait(2);
+  }
+  const tipTx = await router.sendTip(intent.creatorWallet, BigInt(intent.amountUnits));
+  const tipReceipt = await tipTx.wait(3);
+
+  let confirm = await api('POST', `/api/tips/intents/${intent._id}/confirm`, { token, body: { txHash: tipReceipt.hash } });
+  for (let i = 0; i < 8 && confirm.status === 202; i += 1) {
+    await new Promise(r => setTimeout(r, 5000));
+    confirm = await api('POST', `/api/tips/intents/${intent._id}/confirm`, { token, body: { txHash: tipReceipt.hash } });
+  }
+
+  const senderHistory = await api('GET', '/api/tips/user', { token });
+  const creatorEarnings = await api('GET', '/api/creator/earnings', { token: (await api('POST', '/api/auth/login', { body: { username: creatorUser.username, password: `demo-seed-cyberdope_v1_demo` } })).json.token }).catch(() => ({ status: 0 }));
+
+  console.log(JSON.stringify({
+    ok: confirm.status === 200,
+    txHash: tipReceipt.hash,
+    confirmStatus: confirm.status,
+    tip: confirm.json?.tip,
+    senderTipsCount: senderHistory.json?.tips?.length,
+    contractStatus: (await api('GET', '/api/tips/contract/status')).json?.contract,
+  }, null, 2));
+}
+
+main().catch(err => { console.error(err.message); process.exitCode = 1; });

@@ -375,11 +375,18 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 
 **Remaining (operator / credentials — not code):**
 
-1. Dedicated `BASE_SEPOLIA_RPC_URL` + deploy TipRouter (`npm run contracts:deploy:base-sepolia`)
-2. Set staging Render env per `deployment/staging/web3-monetization-target.json`; redeploy API
-3. One live testnet tip + optional `EXTERNAL_E2E=1` wallet file
+1. Fund disposable wallets — `docs/STAGING-FAUCET-OPERATOR.md` (CDP free tier recommended)
+2. `npm run staging:web3:deploy` → `apply-render-staging-web3-env.js` (verify before `PAYMENT_EXECUTION_ENABLED=true`)
+3. `npm run staging:web3:e2e` + admin `GET /api/tips/audit/verify`
 
-**Next development package (recommended):** **V1 core polish (Phase 1)** — own-profile story (Profile V2 vs ProfileGrid), feed error hardening, DM socket polish — after staging tips demo is green.
+**RPC (staging):** `https://base-sepolia-rpc.publicnode.com` (free, not `sepolia.base.org`)
+
+**Permanent V1 workstreams (do not defer):**
+
+- **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
+- **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
+
+**Next development package:** **V1 core polish (Phase 1)** — blocked on green testnet tip; then own-profile unification, feed error hardening, DM socket polish (`docs/CYBERDOPE-V1-ROADMAP.md` §8 Phase 1).
 
 ---
 
