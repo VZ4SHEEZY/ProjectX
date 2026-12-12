@@ -22,7 +22,11 @@ const validateEnv = (env = process.env) => {
 const allowedOrigins = (env = process.env) => [
   'http://localhost:5173',
   'http://localhost:3000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:15173',
   'https://project-x-sage-nine.vercel.app',
+  'https://cyberdope-staging.vercel.app',
   ...(env.FRONTEND_URL || '').split(',').map((origin) => origin.trim())
 ].filter(Boolean);
 

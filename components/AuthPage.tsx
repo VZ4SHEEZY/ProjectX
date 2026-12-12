@@ -267,7 +267,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-black/60 border border-gray-700 text-[#39FF14] font-bold font-mono py-3 px-4 focus:outline-none focus:border-[#39FF14] focus:shadow-[0_0_15px_rgba(57,255,20,0.2)] transition-all placeholder-gray-800"
-                placeholder="your@email.com"
+                placeholder="email or username"
                 disabled={status !== 'idle' && status !== 'error'}
               />
             </div>

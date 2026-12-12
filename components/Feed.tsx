@@ -244,15 +244,16 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
 
   // Navigate to specific video
   const navigateToVideo = useCallback((index: number) => {
-    if (containerRef.current && index >= 0 && index < visibleVideos.length) {
-      setIsTransitioning(true);
+    if (index < 0 || index >= visibleVideos.length) return;
+    setIsTransitioning(true);
+    if (containerRef.current) {
       containerRef.current.scrollTo({
         top: index * containerRef.current.clientHeight,
         behavior: 'smooth'
       });
-      setActiveIndex(index);
-      setTimeout(() => setIsTransitioning(false), 500);
     }
+    setActiveIndex(index);
+    setTimeout(() => setIsTransitioning(false), containerRef.current ? 500 : 300);
   }, [visibleVideos.length]);
 
   const goToPrev = useCallback(() => {
@@ -384,6 +385,8 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         video={visibleVideos[activeIndex]}
         currentUser={currentUser}
         allVideos={visibleVideos}
+        activeIndex={activeIndex}
+        feedLabel={activeTab}
         onTipClick={onTipClick}
         onCommentClick={onCommentClick}
         hasMore={hasMore}
@@ -391,13 +394,13 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         onLoadMore={() => loadFeed(page + 1, false)}
         onRefresh={() => loadFeed(1, true)}
         onCreatorClick={onCreatorClick}
+        onPrev={goToPrev}
+        onNext={goToNext}
+        canGoPrev={activeIndex > 0}
+        canGoNext={activeIndex < visibleVideos.length - 1 || hasMore}
         onVideoSelect={(selectedVideo) => {
           const index = visibleVideos.findIndex(v => v.id === selectedVideo.id);
-          if (index !== -1) {
-            setActiveIndex(index);
-            setIsTransitioning(true);
-            setTimeout(() => setIsTransitioning(false), 300);
-          }
+          if (index !== -1) navigateToVideo(index);
         }}
       />
     );

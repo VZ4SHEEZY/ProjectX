@@ -1,4 +1,4 @@
-import { test, expect, login, runtime, userFor } from './fixtures';
+import { test, expect, login, runtime, userFor, LOGIN_IDENTIFIER_PLACEHOLDER, LOGIN_PASSWORD_PLACEHOLDER } from './fixtures';
 
 test('login persists through refresh, deep links work, and logout clears session', async ({ monitoredPage: page }) => {
   const { data } = await login(page);
@@ -34,8 +34,8 @@ test('invalid and expired sessions fail closed', async ({ monitoredPage: page })
 test('signup validates errors and creates a disposable account in the isolated database', async ({ monitoredPage: page }, testInfo) => {
   const data = await runtime(); const suffix = `${data.runId}${testInfo.project.name.startsWith('mobile') ? 'm' : 'd'}`;
   await page.goto('/'); await page.getByRole('button', { name: 'INITIALIZE' }).click();
-  await page.getByPlaceholder(/letters, numbers/i).fill(`member_${suffix}`); await page.getByPlaceholder('your@email.com').fill(`member_${suffix}@example.invalid`);
-  await page.getByPlaceholder('••••••••').fill('ephemeral-password');
+  await page.getByPlaceholder(/letters, numbers/i).fill(`member_${suffix}`); await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(`member_${suffix}@example.invalid`);
+  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill('ephemeral-password');
   await page.getByLabel('Faction choice').selectOption('Unaffiliated');
   await page.getByRole('button', { name: 'CREATE NODE' }).click();
   await expect(page.getByText('ACCESS GRANTED')).toBeVisible({ timeout: 10_000 });

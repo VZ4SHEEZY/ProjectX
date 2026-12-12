@@ -1,5 +1,9 @@
 # CyberDope V1 - Development Handoff Guide
 
+## Development workflow
+
+See **[docs/DEVELOPMENT-WORKFLOW.md](docs/DEVELOPMENT-WORKFLOW.md)** and **[AGENTS.md](AGENTS.md)** for verification, login, preview, staging promotion, and required end-of-task reporting.
+
 ## Quick Status
 
 **Project:** TikTok + MySpace + Web3 social platform  

@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import AuthPage from './components/AuthPage';
 import { authAPI, userAPI } from './services/api';
 import { API_BASE_URL, OUTRIDER_ENABLED } from './config';
+import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
 import WalletConnect from './components/WalletConnect';
@@ -132,8 +133,8 @@ const App: React.FC = () => {
     const restore = async () => {
       setIsLoading(true);
       setSessionRestoreFailed(false);
-      const token = localStorage.getItem('cdToken');
-      const storedUser = localStorage.getItem('cdUser');
+      const token = storageGetItem('cdToken');
+      const storedUser = storageGetItem('cdUser');
 
       if (!token || !storedUser) {
         // No credentials at all — go to auth
@@ -155,13 +156,13 @@ const App: React.FC = () => {
         if (res.ok) {
           const data = await res.json();
           const freshUser = data.user || JSON.parse(storedUser);
-          localStorage.setItem('cdUser', JSON.stringify(freshUser));
+          storageSetItem('cdUser', JSON.stringify(freshUser));
           setUser(mapApiUser(freshUser));
           setOnboardingStep('app');
         } else if ([401, 403].includes(res.status)) {
           // Token invalid or expired — wipe and send to auth
-          localStorage.removeItem('cdToken');
-          localStorage.removeItem('cdUser');
+          storageRemoveItem('cdToken');
+          storageRemoveItem('cdUser');
         } else {
           setSessionRestoreFailed(true);
         }
@@ -227,7 +228,7 @@ const App: React.FC = () => {
 
   // 1. Auth Success -> Handle Routing based on user status
   const handleLoginSuccess = (isNewUser: boolean) => {
-    const storedUser = localStorage.getItem('cdUser');
+    const storedUser = storageGetItem('cdUser');
     if (storedUser) {
       try {
         setUser(mapApiUser(JSON.parse(storedUser)));
@@ -262,11 +263,11 @@ const App: React.FC = () => {
     if (user) {
       const updated = { ...user, ...updates };
       setUser(updated);
-      const storedUser = localStorage.getItem('cdUser');
+      const storedUser = storageGetItem('cdUser');
       if (storedUser) {
         try {
           const u = JSON.parse(storedUser);
-          localStorage.setItem('cdUser', JSON.stringify({ ...u, ...updates }));
+          storageSetItem('cdUser', JSON.stringify({ ...u, ...updates }));
         } catch (e) {}
       }
     }
@@ -276,12 +277,12 @@ const App: React.FC = () => {
   const handleVerificationUpdate = (status: boolean) => {
     if (user) {
       setUser({ ...user, isAgeVerified: status });
-      const storedUser = localStorage.getItem('cdUser');
+      const storedUser = storageGetItem('cdUser');
       if (storedUser) {
         try {
           const u = JSON.parse(storedUser);
           u.isAgeVerified = status;
-          localStorage.setItem('cdUser', JSON.stringify(u));
+          storageSetItem('cdUser', JSON.stringify(u));
         } catch (e) {}
       }
     }
@@ -294,8 +295,8 @@ const App: React.FC = () => {
     } catch {
       // Local logout must still complete if the server is unavailable.
     } finally {
-      localStorage.removeItem('cdToken');
-      localStorage.removeItem('cdUser');
+      storageRemoveItem('cdToken');
+      storageRemoveItem('cdUser');
       setIsTipModalOpen(false);
       setActiveCreatorId('');
       setUser(null);
@@ -515,23 +516,23 @@ const App: React.FC = () => {
           <WalletConnect 
             onConnect={(address) => {
               setWalletAddress(address);
-              const storedUser = localStorage.getItem('cdUser');
+              const storedUser = storageGetItem('cdUser');
               if (storedUser) {
                 try {
                   const u = JSON.parse(storedUser);
                   u.walletAddress = address;
-                  localStorage.setItem('cdUser', JSON.stringify(u));
+                  storageSetItem('cdUser', JSON.stringify(u));
                 } catch (e) {}
               }
             }}
             onDisconnect={() => {
               setWalletAddress('');
-              const storedUser = localStorage.getItem('cdUser');
+              const storedUser = storageGetItem('cdUser');
               if (storedUser) {
                 try {
                   const u = JSON.parse(storedUser);
                   delete u.walletAddress;
-                  localStorage.setItem('cdUser', JSON.stringify(u));
+                  storageSetItem('cdUser', JSON.stringify(u));
                 } catch (e) {}
               }
             }}
@@ -667,7 +668,7 @@ const App: React.FC = () => {
           />
         )}
         {currentView === 'creators' && <CreatorDiscovery onProfile={handleViewUserProfile}/>}
-        {currentView === 'creator' && <CreatorStudio user={user} onActivated={async () => { const response = await authAPI.getMe(); const nextUser = mapApiUser(response.data.user); setUser(nextUser); localStorage.setItem('cdUser', JSON.stringify(nextUser)); }} onCreate={() => setIsPostComposerOpen(true)} onProfileStudio={() => setIsThemeEditorOpen(true)} onTiers={() => setIsSubscriptionTiersOpen(true)} onDiscover={() => navigateTo('creators')} />}
+        {currentView === 'creator' && <CreatorStudio user={user} onActivated={async () => { const response = await authAPI.getMe(); const nextUser = mapApiUser(response.data.user); setUser(nextUser); storageSetItem('cdUser', JSON.stringify(nextUser)); }} onCreate={() => setIsPostComposerOpen(true)} onProfileStudio={() => setIsThemeEditorOpen(true)} onTiers={() => setIsSubscriptionTiersOpen(true)} onDiscover={() => navigateTo('creators')} />}
         {currentView === 'outrider' && OUTRIDER_ENABLED && <OutriderGlass user={user} />}
         
         {/* PROFILE VIEW - with conditional Creator tab */}
@@ -889,11 +890,11 @@ const App: React.FC = () => {
           setAgePromptDismissed(true);
           setIsAgeVerificationOpen(false);
           // Refresh user data
-          const storedUser = localStorage.getItem('cdUser');
+          const storedUser = storageGetItem('cdUser');
           if (storedUser) {
             const updatedUser = JSON.parse(storedUser);
             updatedUser.isAgeVerified = true;
-            localStorage.setItem('cdUser', JSON.stringify(updatedUser));
+            storageSetItem('cdUser', JSON.stringify(updatedUser));
             setUser(mapApiUser(updatedUser));
           }
         }}

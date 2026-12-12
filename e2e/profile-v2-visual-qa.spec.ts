@@ -1,4 +1,4 @@
-import { test, expect, login, runtime } from './fixtures';
+import { test, expect, login, runtime, LOGIN_IDENTIFIER_PLACEHOLDER, LOGIN_PASSWORD_PLACEHOLDER } from './fixtures';
 import { mkdir, readFile } from 'node:fs/promises';
 
 test.skip(!process.env.VISUAL_QA, 'Run explicitly to create Release 2 certification artifacts');
@@ -13,8 +13,8 @@ async function loginAs(page:any, username:string) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByPlaceholder('your@email.com').fill(`${username}@example.invalid`);
-  await page.getByPlaceholder('••••••••').fill(data.password);
+  await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(`${username}@example.invalid`);
+  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(data.password);
   await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
   await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
 }
@@ -84,7 +84,7 @@ test('real Studio records show design, modules, access rules, and Top Friends ed
   await page.screenshot({ path: `${out}/top-friends-editor-remove-replace.png`, fullPage: true });
   await page.getByLabel('Close').click();
   await page.getByTitle('Logout').click();
-  await expect(page.getByPlaceholder('your@email.com')).toBeVisible();
+  await expect(page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER)).toBeVisible();
   await loginAs(page, data.access.username);
   await page.getByLabel('Open Profile Studio').click();
   await page.getByRole('button', { name: 'access', exact: true }).click();

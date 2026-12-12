@@ -1,10 +1,10 @@
-import { test, expect, login, runtime } from './fixtures';
+import { test, expect, login, runtime, LOGIN_IDENTIFIER_PLACEHOLDER, LOGIN_PASSWORD_PLACEHOLDER } from './fixtures';
 
 const loginAsCertificationUser = async (page:any, slug:string) => {
   const data=await runtime();
   await page.goto('/');
-  await page.getByPlaceholder('your@email.com').fill(`qa_${data.runId}_${slug}@example.invalid`);
-  await page.getByPlaceholder('••••••••').fill(data.password);
+  await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(`qa_${data.runId}_${slug}@example.invalid`);
+  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(data.password);
   await page.getByRole('button',{name:'ESTABLISH LINK'}).click();
   await expect(page.getByText('CYBER//DOPE',{exact:true}).first()).toBeVisible();
 };

@@ -11,6 +11,24 @@ const ProfileLayout = require('../models/ProfileLayout');
 const ProfileModule = require('../models/ProfileModule');
 
 const router = express.Router();
+const validator = require('validator');
+
+const isLoopbackPreview = () => {
+  const frontend = process.env.FRONTEND_URL || '';
+  return process.env.NODE_ENV === 'development' && frontend.includes('127.0.0.1');
+};
+
+const findUserForLogin = async (identifier) => {
+  const value = String(identifier || '').trim();
+  if (!value) return null;
+  if (value.includes('@')) {
+    if (!validator.isEmail(value)) return null;
+    const email = validator.normalizeEmail(value, { gmail_remove_dots: false }) || value.toLowerCase();
+    return User.findOne({ email }).select('+password');
+  }
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(value)) return null;
+  return User.findOne({ username: value.toLowerCase() }).select('+password');
+};
 
 // --- Zodiac + Faction Logic ---
 function getZodiacSign(dateStr) {
@@ -168,7 +186,7 @@ router.post('/register', [
 // @desc    Login user
 // @access  Public
 router.post('/login', [
-  body('email').isEmail().normalizeEmail(),
+  body('email').trim().notEmpty().withMessage('Email or username is required'),
   body('password').exists()
 ], async (req, res) => {
   try {
@@ -177,12 +195,16 @@ router.post('/login', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { email, password } = req.body;
+    const { email: loginIdentifier, password } = req.body;
 
-    // Find user with password
-    const user = await User.findOne({ email }).select('+password');
-    
+    const user = await findUserForLogin(loginIdentifier);
+
     if (!user) {
+      if (isLoopbackPreview()) {
+        return res.status(401).json({
+          error: 'No account in the local preview database matches that email or username. This preview uses the recovered QA acceptance dataset (not production accounts).',
+        });
+      }
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 

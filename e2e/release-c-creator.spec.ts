@@ -1,4 +1,4 @@
-import { test, expect, login, runtime } from './fixtures';
+import { test, expect, login, runtime, LOGIN_IDENTIFIER_PLACEHOLDER, LOGIN_PASSWORD_PLACEHOLDER } from './fixtures';
 test('Creator Studio activates the existing identity and survives refresh without fake analytics', async ({ monitoredPage: page }, testInfo) => {
   const data = await runtime();
   const name = `rc_${data.runId}_${testInfo.project.name.startsWith('mobile') ? 'm' : 'd'}`;
@@ -6,8 +6,8 @@ test('Creator Studio activates the existing identity and survives refresh withou
   const registration = await page.request.post(`${data.apiURL}/auth/register`, { data: { username: name, email, password, faction: 'Unaffiliated' } });
   expect(registration.status()).toBe(201);
   await page.goto('/');
-  await page.getByPlaceholder('your@email.com').fill(email);
-  await page.getByPlaceholder('••••••••').fill(password);
+  await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(email);
+  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(password);
   await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
   await expect(page.getByTitle('Notifications')).toBeVisible();
   const marker = `Release C browser content ${testInfo.project.name}`;

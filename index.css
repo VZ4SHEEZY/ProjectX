@@ -139,6 +139,195 @@ body::after {
   box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
 }
 
+/* Desktop discovery feed (65/35 layout) */
+.desktop-discovery-feed {
+  background-color: #030303;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(57, 255, 20, 0.08), transparent 42%),
+    radial-gradient(circle at 88% 100%, rgba(255, 0, 255, 0.06), transparent 38%),
+    linear-gradient(rgba(57, 255, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
+}
+
+.desktop-discovery-stage {
+  border: 1px solid rgba(57, 255, 20, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.9) inset,
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(57, 255, 20, 0.08);
+}
+
+.desktop-discovery-rail {
+  border: 1px solid rgba(57, 255, 20, 0.18);
+  background: linear-gradient(165deg, rgba(8, 12, 8, 0.92), rgba(3, 3, 3, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    -12px 0 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);
+  scrollbar-gutter: stable;
+}
+
+.desktop-discovery-kicker {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.28em;
+  font-size: 0.62rem;
+  line-height: 1.35;
+}
+
+.desktop-discovery-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  color: rgb(107 114 128);
+}
+
+.desktop-discovery-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.42);
+  padding: 0.25rem 0.5rem;
+}
+
+.desktop-discovery-btn {
+  border-radius: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.desktop-discovery-btn:focus {
+  outline: none;
+}
+
+.desktop-discovery-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(3, 3, 3, 0.95),
+    0 0 0 4px rgba(57, 255, 20, 0.55);
+}
+
+.desktop-discovery-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.desktop-discovery-btn--ghost {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+}
+
+.desktop-discovery-btn--ghost:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.desktop-discovery-btn--accent {
+  border: 1px solid rgba(57, 255, 20, 0.55);
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+}
+
+.desktop-discovery-btn--accent:hover:not(:disabled) {
+  background: rgba(57, 255, 20, 0.2);
+}
+
+.desktop-discovery-btn--solid {
+  border: 1px solid #39ff14;
+  background: #39ff14;
+  color: #000;
+}
+
+.desktop-discovery-btn--solid:hover:not(:disabled) {
+  background: rgba(57, 255, 20, 0.88);
+}
+
+.desktop-discovery-btn--outline-magenta {
+  border: 1px solid rgba(255, 0, 255, 0.65);
+  background: transparent;
+  color: #ff00ff;
+}
+
+.desktop-discovery-btn--outline-magenta:hover:not(:disabled) {
+  background: rgba(255, 0, 255, 0.1);
+}
+
+.desktop-discovery-btn--nav {
+  height: 2.5rem;
+  width: 2.5rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  letter-spacing: normal;
+}
+
+.desktop-discovery-btn--nav-enabled {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+}
+
+.desktop-discovery-btn--nav-enabled:hover:not(:disabled) {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+}
+
+.desktop-discovery-btn--nav-disabled {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.28);
+  color: rgb(75 85 99);
+}
+
+.desktop-discovery-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.desktop-discovery-thumb:hover {
+  border-color: rgba(57, 255, 20, 0.55);
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.15);
+}
+
+.desktop-discovery-profile {
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  margin: -0.25rem;
+  transition: box-shadow 0.18s ease;
+}
+
+.desktop-discovery-profile:focus {
+  outline: none;
+}
+
+.desktop-discovery-profile:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(3, 3, 3, 0.95),
+    0 0 0 4px rgba(57, 255, 20, 0.45);
+}
+
+.desktop-discovery-thumb:focus {
+  outline: none;
+}
+
+.desktop-discovery-thumb:focus-visible {
+  border-color: rgba(57, 255, 20, 0.7);
+  box-shadow:
+    0 0 0 2px rgba(3, 3, 3, 0.95),
+    0 0 0 4px rgba(57, 255, 20, 0.45);
+}
+
 /* 4. Glitch Animations */
 @keyframes glitch-anim-1 {
   0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 1px); }

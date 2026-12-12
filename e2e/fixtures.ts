@@ -6,11 +6,14 @@ export type Runtime = { runId: string; password: string; users: RuntimeUser[]; p
 export const runtime = async (): Promise<Runtime> => JSON.parse(await readFile(process.env.E2E_RUNTIME_FILE || '.e2e/runtime.json', 'utf8'));
 export const userFor = (data: Runtime, role: string) => data.users.find(user => user.role === role)!;
 
+export const LOGIN_IDENTIFIER_PLACEHOLDER = 'email or username';
+export const LOGIN_PASSWORD_PLACEHOLDER = '••••••••';
+
 export async function login(page: Page, role = 'primary') {
   const data = await runtime(); const user = userFor(data, role);
   await page.goto('/');
-  await page.getByPlaceholder('your@email.com').fill(user.email);
-  await page.getByPlaceholder('••••••••').fill(data.password);
+  await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(user.email);
+  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(data.password);
   await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
   await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 10_000 });
   return { data, user };
