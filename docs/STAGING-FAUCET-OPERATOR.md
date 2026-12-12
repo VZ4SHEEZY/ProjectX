@@ -48,5 +48,6 @@ PAYMENT_EXECUTION_ENABLED=false node backend/scripts/apply-render-staging-web3-e
 # verify GET /api/tips/contract/status configured:true, execution false
 
 PAYMENT_EXECUTION_ENABLED=true node backend/scripts/apply-render-staging-web3-env.js
-node backend/scripts/run-staging-tip-e2e.js
+npm run staging:web3:e2e
+npm run staging:web3:status
 ```

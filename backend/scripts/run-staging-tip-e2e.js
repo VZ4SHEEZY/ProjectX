@@ -95,7 +95,16 @@ async function main() {
   }
   if (!creatorUser?._id) throw new Error('no demo creator found');
 
-  const mongoUri = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/mongodb-atlas-uri'), 'utf8').trim();
+  const mongoUri = process.env.STAGING_MONGODB_URI || await (async () => {
+    const renderKey = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/render-api-key'), 'utf8').trim();
+    const res = await fetch('https://api.render.com/v1/services/srv-dahgb0vqj5pc73ajc9sg/env-vars?limit=100', {
+      headers: { Authorization: `Bearer ${renderKey}` },
+    });
+    const rows = await res.json();
+    const uri = rows.find(r => r.envVar.key === 'MONGODB_URI')?.envVar.value;
+    if (!uri || !uri.includes('cyberdope_staging')) throw new Error('Staging MONGODB_URI not attested from Render');
+    return uri;
+  })();
   await setCreatorWallet(creatorUser._id, creator.address, mongoUri);
   await siweConnect(token, tipper);
 
