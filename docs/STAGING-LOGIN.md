@@ -2,19 +2,28 @@
 
 Use **https://cyberdope-staging.vercel.app** only. Staging talks to **https://cyberdope-api-staging.onrender.com** and the **`cyberdope_staging`** Atlas database (`cluster0.7rszmkk.mongodb.net`). It is **not** production: do not use production usernames/passwords here.
 
-## Recommended: synthetic QA accounts
+## Recommended: disposable QA accounts (staging only)
 
-Staging is seeded with `isQaAccount: true` users (usernames like `qa_canonical_*`, `qa_*`). These exist only on staging and are safe for UI/regression review.
+Hosted staging enables the guarded QA control plane when `QA_E2E_ENABLED=true`. An operator can create fresh `isQaAccount: true` users (usernames like `qa_<runId>_primary`) via `POST /api/qa/seed` with the `x-qa-e2e-secret` header. Passwords are returned once in that response and are **not** stored in git.
 
-1. Open the staging frontend and use **LINK_IN**.
-2. Sign in with a **staging QA email or username** and the password your operator issued for the staging QA dataset (commonly the disposable E2E pattern: the isolated Playwright seed password documented in your operator runbook — **not** stored in this repo).
-3. If login fails with `Invalid credentials`, request a staging QA credential rotation from the operator; do **not** copy production users into staging.
+The database may also hold older **acceptance** users (for example `releasea_*`, `r3emtw2no7g_primary`) from prior operator runs. Those passwords are not documented here.
+
+### Sign in for UI review
+
+1. Open **https://cyberdope-staging.vercel.app/auth** and choose **LINK_IN**.
+2. Use the **email or username** field with a staging-only QA identity and its one-time password (operator runbook or the credentials file under `~/.local/state/cybot/staging-credentials/` on Bob — never commit passwords).
+3. Example shape after a `review52` seed: username `qa_review52_primary`, email `qa_review52_primary@example.invalid`.
+4. If login fails with `Invalid credentials`, ask the operator to rotate via QA seed again; do **not** use production accounts or passwords.
 
 ## Do not
 
 - Paste production `MONGODB_URI` or JWT into staging services.
 - Restore production backups into `cyberdope_staging`.
 - Use personal production accounts on staging unless an operator has explicitly created a **staging-only** mirror account (not part of this workflow).
+
+## Staging demonstration dataset
+
+For populated Discover/Explore review (fictional creators, not production data), see [STAGING-DEMO-DATASET.md](./STAGING-DEMO-DATASET.md). This does not replace your personal `qa_review52_*` review login.
 
 ## Local equivalents
 

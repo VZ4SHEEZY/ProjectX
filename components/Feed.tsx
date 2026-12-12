@@ -143,12 +143,19 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const isPlayableFeedMedia = (url: string) => {
+    if (!url) return false;
+    if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return true;
+    return url.includes('gtv-videos-bucket/sample/');
+  };
+
   const mapPostToVideo = (post: any): Video => ({
     id: post._id || post.id,
     url: post.mediaUrl || '',
     thumbnail: post.thumbnailUrl || post.thumbnail || '',
     description: post.description || post.title || '',
     likes: post.stats?.likes ?? post.likesCount ?? 0,
+    comments: post.stats?.comments ?? post.commentsCount ?? 0,
     views: post.stats?.views ?? post.views ?? 0,
     isSensitive: post.isSensitive || false,
     isNSFW: post.isNSFW || false,
@@ -221,6 +228,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
   const visibleVideos = useMemo(() => {
     return apiVideos.filter(video => {
       if (video.isNSFW && !currentUser.isAgeVerified) return false;
+      if (!isPlayableFeedMedia(video.url || '')) return false;
       return true;
     });
   }, [apiVideos, currentUser.isAgeVerified]);
@@ -348,18 +356,23 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
 
   const independentFactionFeed = activeTab === 'faction' && (!currentUser.faction || currentUser.faction === 'Unaffiliated');
   if (visibleVideos.length === 0) {
+      const hasNonPlayablePosts = !feedLoading && apiVideos.length > 0;
       return (
           <div className="w-full h-full flex items-center justify-center bg-black text-center p-8">
               <div className="border-2 border-[#39FF14] p-8 max-w-sm">
-                  <h2 className="text-[#39FF14] font-bold text-lg mb-3 tracking-wider">{independentFactionFeed ? 'INDEPENDENT BY CHOICE' : 'NO CONTENT YET'}</h2>
+                  <h2 className="text-[#39FF14] font-bold text-lg mb-3 tracking-wider">{independentFactionFeed ? 'INDEPENDENT BY CHOICE' : hasNonPlayablePosts ? 'NO VIDEO SIGNALS' : 'NO CONTENT YET'}</h2>
                   {feedError && (
                     <p className="text-red-400 text-[10px] font-mono mb-3 break-all">{feedError}</p>
                   )}
                   <p className="text-gray-400 text-xs font-mono mb-6 leading-relaxed">
-                      {independentFactionFeed ? 'Your personal progression and social connections stand on their own. Explore faction communities without joining one.' : 'The feed is empty. Be the first to post and shape the network.'}
+                      {independentFactionFeed
+                        ? 'Your personal progression and social connections stand on their own. Explore faction communities without joining one.'
+                        : hasNonPlayablePosts
+                          ? 'This tab prioritizes video transmissions. Browse Explore for images and mixed media.'
+                          : 'The feed is empty. Be the first to post and shape the network.'}
                   </p>
-                  <button onClick={feedError ? () => loadFeed(1, true) : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
-                      {feedError ? 'RETRY' : independentFactionFeed ? 'EXPLORE FACTIONS' : activeTab === 'following' ? 'DISCOVER PEOPLE' : 'CREATE POST'}
+                  <button onClick={feedError ? () => loadFeed(1, true) : hasNonPlayablePosts ? onDiscoverPeople : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
+                      {feedError ? 'RETRY' : hasNonPlayablePosts ? 'OPEN EXPLORE' : independentFactionFeed ? 'EXPLORE FACTIONS' : activeTab === 'following' ? 'DISCOVER PEOPLE' : 'CREATE POST'}
                   </button>
               </div>
           </div>

@@ -254,6 +254,25 @@ router.post('/seed', asyncHandler(async (req, res) => {
     await TopFriend.insertMany([...friendEntries].reverse().map((friend, position) => ({ owner: ownerId, friend: friend.user._id, position })));
   }
 
+  const smokeVideos = [
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+  ];
+  for (const [index, mediaUrl] of smokeVideos.entries()) {
+    await Post.create({
+      author: creator._id,
+      type: 'video',
+      status: 'published',
+      visibility: 'public',
+      title: `QA discover signal ${runId} #${index + 1}`,
+      description: `Disposable video post for feed smoke tests (${runId}).`,
+      mediaUrl,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800',
+      isNSFW: false,
+      createdAt: new Date(Date.now() + index),
+    });
+  }
+
   res.status(201).json({ runId, password, users: [primary, peer, creator].map(user => ({
     id: user._id.toString(), role: user.username.split('_').at(-1), username: user.username, email: user.email
   })), postId: post._id.toString(), certification: {
@@ -269,6 +288,22 @@ router.post('/seed', asyncHandler(async (req, res) => {
 router.delete('/accounts/:runId', asyncHandler(async (req, res) => {
   const runId = String(req.params.runId || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   res.json({ success: true, deletedUsers: await removeQaData(runId) });
+}));
+
+const { seedStagingDemoDataset, removeStagingDemoDataset, DATASET_ID } = require('../services/stagingDemoSeed');
+
+router.post('/demo', asyncHandler(async (req, res) => {
+  const datasetId = String(req.body.datasetId || DATASET_ID).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
+  const result = await seedStagingDemoDataset({
+    datasetId,
+    preserveReviewUsername: req.body.preserveReviewUsername,
+  });
+  res.status(201).json(result);
+}));
+
+router.delete('/demo/:datasetId', asyncHandler(async (req, res) => {
+  const datasetId = String(req.params.datasetId || DATASET_ID).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
+  res.json({ success: true, ...(await removeStagingDemoDataset(datasetId)) });
 }));
 
 module.exports = router;

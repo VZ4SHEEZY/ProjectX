@@ -14,7 +14,9 @@ async function maybeCaptureDesktop(page: import('@playwright/test').Page, name: 
 test('desktop discover feed renders frame, sidebar, and navigation', async ({ monitoredPage: page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith('desktop'), 'desktop-only discover layout smoke');
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await login(page);
+  await page.goto('/feed');
   const desktopFeed = page.getByTestId('desktop-discovery-feed');
   await expect(desktopFeed).toBeVisible({ timeout: 15_000 });
   await expect(desktopFeed.getByText('DISCOVERY CHANNEL')).toBeVisible();

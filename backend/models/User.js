@@ -173,6 +173,9 @@ const userSchema = new mongoose.Schema({
   isActive: { type: Boolean, default: true },
   // Set only by the isolated E2E control plane. Cleanup is restricted to this marker.
   isQaAccount: { type: Boolean, default: false, select: false, index: true },
+  // Fictional personas for hosted staging demonstrations (not production metrics).
+  isStagingDemo: { type: Boolean, default: false, select: false, index: true },
+  stagingDemoDataset: { type: String, default: '', select: false, index: true },
 
   // Session
   lastActive: { type: Date, default: Date.now },
