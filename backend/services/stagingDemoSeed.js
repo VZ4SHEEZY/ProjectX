@@ -10,7 +10,7 @@ const ProfileModule = require('../models/ProfileModule');
 const FactionMembership = require('../models/FactionMembership');
 const Announcement = require('../models/Announcement');
 const TopFriend = require('../models/TopFriend');
-const { findOrCreateFaction } = require('../routes/qa');
+const { findOrCreateFaction } = require('./factionBootstrap');
 
 const DATASET_ID = 'cyberdope_v1_demo';
 const DEMO_BIO_FOOTER = '\n\n— Staging demonstration persona (fictional). Not a real individual.';
