@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loginHostedStaging } from './hosted-staging-login';
 
 const email = process.env.STAGING_LOGIN_EMAIL || '';
 const password = process.env.STAGING_LOGIN_PASSWORD || '';
@@ -31,11 +32,7 @@ function monitorConsole(page: import('@playwright/test').Page) {
 
 test('staging auth, feed, explore, factions, profile', async ({ page }) => {
   const failures = monitorConsole(page);
-  await page.goto('/');
-  await page.getByPlaceholder('email or username').fill(email);
-  await page.getByPlaceholder('••••••••').fill(password);
-  await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-  await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  await loginHostedStaging(page, email, password);
 
   await page.goto('/feed');
   await expect(
@@ -85,11 +82,7 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
 test('mobile nav reaches messages', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.includes('mobile'), 'mobile-hosted only');
   const failures = monitorConsole(page);
-  await page.goto('/');
-  await page.getByPlaceholder('email or username').fill(email);
-  await page.getByPlaceholder('••••••••').fill(password);
-  await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-  await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  await loginHostedStaging(page, email, password);
   await page.getByLabel('Open navigation').click();
   await page.getByRole('button', { name: 'MESSAGES' }).first().click();
   await expect(page.getByPlaceholder('Search users...').or(page.getByText(/No conversations/i)).first()).toBeVisible({

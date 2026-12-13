@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loginHostedStaging } from './hosted-staging-login';
 
 const API = process.env.HOSTED_STAGING_API_URL || 'https://cyberdope-api-staging.onrender.com';
 const FE = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.vercel.app';
@@ -29,11 +30,7 @@ test.describe('hosted staging platform owner admin', () => {
     const user = process.env.STAGING_OWNER_USERNAME || 'vz4sheezy';
     const pass = process.env.STAGING_OWNER_PASSWORD || '';
     test.skip(!pass, 'STAGING_OWNER_PASSWORD required for owner UI verification');
-    await page.goto(`${FE}/auth`);
-    await page.getByPlaceholder('email or username').fill(user);
-    await page.getByPlaceholder('••••••••').fill(pass);
-    await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-    await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+    await loginHostedStaging(page, user, pass);
     await page.goto(`${FE}/admin`);
     await expect(page.getByText('ADMIN CONTROL')).toBeVisible({ timeout: 20_000 });
   });

@@ -23,6 +23,9 @@
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
     "staging:platform-owner:bootstrap": "node backend/scripts/run-staging-platform-owner-bootstrap.js",
     "audit:metadata:production-mirror": "node backend/scripts/export-offline-metadata-snapshot.js artifacts/media-inventory/production-backup-metadata.json",
+    "staging:frontend:deploy": "node backend/scripts/deploy-vercel-staging-frontend.js",
+    "staging:review52:seed": "node backend/scripts/run-staging-review52-seed.js",
+    "staging:revision:check": "node backend/scripts/verify-staging-revision-parity.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
     "test:e2e:install": "playwright install chromium"
   },

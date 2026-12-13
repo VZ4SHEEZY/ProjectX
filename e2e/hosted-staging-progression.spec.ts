@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { loginHostedStaging } from './hosted-staging-login';
 
 const API = process.env.HOSTED_STAGING_API_URL || 'https://cyberdope-api-staging.onrender.com';
 const FE = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.vercel.app';
@@ -46,11 +47,7 @@ test.describe('hosted staging progression presentation', () => {
 
   test('profile shell can render progression panel when flags are on', async ({ page }) => {
     test.skip(!email || !password, 'STAGING_LOGIN_EMAIL and STAGING_LOGIN_PASSWORD required');
-    await page.goto(`${FE}/auth`);
-    await page.getByPlaceholder('email or username').fill(email);
-    await page.getByPlaceholder('••••••••').fill(password);
-    await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-    await expect(page.getByText('CYBER//DOPE', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+    await loginHostedStaging(page, email, password);
     await page.goto(`${FE}/profile`);
     const panel = page.locator('[data-testid="progression-panel"], [data-testid="progression-panel-status"], [data-testid="progression-demo-label"]');
     await expect(panel.first()).toBeVisible({ timeout: 20_000 });
