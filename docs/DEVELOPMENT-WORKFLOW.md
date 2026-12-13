@@ -93,10 +93,29 @@ Hosted staging QA login: see [STAGING-LOGIN.md](STAGING-LOGIN.md) (no production
 ```bash
 ./node_modules/.bin/tsc --noEmit
 npm run build
+cd backend && npm test                              # full backend suite (CI runs the same on Node 20)
 npm run test:e2e -- e2e/discover-desktop-smoke.spec.ts   # when Discover/feed changes
 ```
 
 Playwright uses ephemeral Mongo on 4173/5001; it does not validate production login.
+
+### Package completion (mandatory)
+
+Do **not** report a development package complete until:
+
+| Gate | Command / check | Pass criterion |
+|------|-----------------|----------------|
+| Local types + build | `tsc`, `npm run build` | exit 0 |
+| Backend | `cd backend && npm test` | all tests pass locally (Bob: Node v24; GitHub Actions: Node 20) |
+| GitHub Actions | push commit; open Actions run for that `head_sha` | Frontend + Backend + **Isolated Playwright E2E** jobs success |
+| Hosted staging | `curl` staging `/api/health` + `build-meta.json` | revisions match promoted commit; smoke login optional |
+| Production | read-only `/api/health` on production API | no deploy or env changes unless explicitly authorized |
+
+**CI parity note:** `.github/workflows/ci.yml` uses Node **20**. If tests pass locally on v24 but fail in CI, reproduce with `nvm use 20` (or equivalent) in `backend/` before merging.
+
+**Documented skips only:** any deliberate `test.skip`, job skip, or narrowed suite must state **why** in the task report or docs—never by disabling security/financial assertions.
+
+**Example CI failure (2026-12-12):** commit `025cc8e` — `release-c-creator.test.js` “verified payment finality…” returned HTTP **429** `Payment execution is disabled` because the HTTP route reads process `PAYMENT_EXECUTION_ENABLED` (unset in CI). Fixed in `3b3e853` by scoping `PAYMENT_EXECUTION_ENABLED=true` and `PAYMENT_EMERGENCY_FREEZE=false` inside that test with `finally` restoration.
 
 ## Promoting work to hosted staging (authorization required)
 

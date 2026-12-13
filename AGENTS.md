@@ -15,10 +15,19 @@ Hard constraints (unless the user explicitly authorizes otherwise):
 
 ## Standard verification (before reporting completion)
 
-1. `./node_modules/.bin/tsc --noEmit`
-2. `npm run build`
-3. Relevant Playwright specs (at minimum discover smoke when touching feed UI)
-4. Note hosted health only with read-only HTTP checks; do not wake or reconfigure services.
+A development package is **not complete** until all of the following pass:
+
+1. **Local verification** on Bob (Node **v24** unless reproducing CI-only failures, then also Node **20** in `backend/`):
+   - `./node_modules/.bin/tsc --noEmit`
+   - `npm run build`
+   - `cd backend && npm test` when backend or shared API contracts change
+   - Relevant Playwright specs (minimum discover smoke when touching feed UI; wallet/tip specs when touching monetization UI)
+2. **GitHub Actions** — push to the tracked branch and confirm workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is **green** for that commit: Frontend, Backend, and **Isolated Playwright E2E** (E2E is skipped when Backend fails).
+3. **Hosted staging** — read-only checks that staging FE `build-meta.json` and API `/api/health` revision match the promoted commit and core routes respond; production must remain untouched.
+
+**Intentional test skips** must be documented in the PR/commit notes or `docs/DEVELOPMENT-WORKFLOW.md` with justification. Do not weaken security tests or bypass financial controls to green CI.
+
+Note hosted production health only with read-only HTTP checks; do not wake or reconfigure services without authorization.
 
 Review URLs (read-only checks):
 

@@ -363,6 +363,7 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 | Staging demonstration (`cyberdope_v1_demo`) | ✅ Shipped `6f380c5` | QA `POST /api/qa/demo`, 10 videos + 6 images, `qa_review52_primary` preserved |
 | **Web3 monetization (V1)** | ✅ Staging validated 2026-12-12 | Recovered Aug 24 TipRouter + Alchemy RPC; live 0.01 USDC E2E on staging; execution **staging-only** |
 | **V1 core polish (Phase 1)** | ✅ MVP shipped 2026-12-12 | Notifications (follow/DM + socket), unread badges, own-profile V2 modules, feed/socket polish — see §8 Phase 1 |
+| **CI gate + Phase 2 monetization demo** | 🔨 In progress | CI fix `3b3e853` (payment finality test env); green run required before Phase 2 UI polish ships |
 
 ### Web3 monetization package (2026-12-12)
 
@@ -381,7 +382,7 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 - **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
 - **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
 
-**Next development package:** Continue **V1 core polish (Phase 1)** — notification delivery MVP, deeper own-profile V2 module parity (`docs/CYBERDOPE-V1-ROADMAP.md` §8 Phase 1).
+**Next development package:** **Phase 2 monetization demo** (§8) — profile/studio testnet copy, tip UI → intent → wallet → confirm → Creator Studio earnings from live receipts; maintain local + GitHub Actions + staging completion gates (`AGENTS.md`, `docs/DEVELOPMENT-WORKFLOW.md`).
 
 ---
 
