@@ -25,8 +25,10 @@ test.describe('hosted staging progression presentation', () => {
       headers: { Authorization: `Bearer ${token}` },
     });
     expect(me.ok()).toBeTruthy();
-    const user = await me.json();
-    const progression = await request.get(`${API}/api/progression/users/${user._id}`, {
+    const user = (await me.json()).user;
+    const userId = user?.id || user?._id;
+    expect(userId).toBeTruthy();
+    const progression = await request.get(`${API}/api/progression/users/${userId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (progression.status() === 404) {
