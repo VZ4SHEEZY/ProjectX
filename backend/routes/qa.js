@@ -305,6 +305,18 @@ router.delete('/progression-demo', asyncHandler(async (req, res) => {
   res.json({ success: true, ...(await removeStagingProgressionDemo()) });
 }));
 
+const { seedStagingWarSeasonPreview, removeStagingWarSeasonPreview } = require('../services/stagingWarSeasonSeed');
+
+router.post('/war-season-demo', asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Route not found' });
+  res.status(201).json(await seedStagingWarSeasonPreview());
+}));
+
+router.delete('/war-season-demo', asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Route not found' });
+  res.json({ success: true, ...(await removeStagingWarSeasonPreview()) });
+}));
+
 const { bootstrapStagingPlatformOwner } = require('../services/stagingPlatformOwnerBootstrap');
 
 router.post('/platform-owner-bootstrap', asyncHandler(async (req, res) => {

@@ -6,7 +6,8 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const request = require('supertest');
 const express = require('express');
-const { getWarSeasonPreview } = require('../services/factionWarSeason');
+const { resolveWarSeason, getWarSeasonPreview } = require('../services/factionWarSeason');
+const { seedStagingWarSeasonPreview } = require('../services/stagingWarSeasonSeed');
 
 let mongo;
 
@@ -26,7 +27,15 @@ test('war season preview is non-combat and progression-sourced', () => {
   assert.equal(season.scoringSource, 'progression_projection');
 });
 
+test('resolveWarSeason reads persisted preview document', async () => {
+  await seedStagingWarSeasonPreview();
+  const season = await resolveWarSeason();
+  assert.equal(season.seasonId, 'civilization-preview-v1');
+  assert.equal(season.dataSource, 'staging_demonstration');
+});
+
 test('season route bundles preview rules with standings', async () => {
+  await seedStagingWarSeasonPreview();
   const router = require('../routes/factions');
   const app = express();
   app.use('/api/factions', router);

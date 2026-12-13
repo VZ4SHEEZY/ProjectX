@@ -10,7 +10,7 @@ const { optionalAuth } = require('../middleware/auth');
 const { publicUserProjection, canViewPost, canViewProfile } = require('../services/accessPolicy');
 const { findIdentity } = require('../services/factionCatalog');
 const { buildFactionCivilizationStandings } = require('../services/factionCivilizationStandings');
-const { getWarSeasonPreview } = require('../services/factionWarSeason');
+const { resolveWarSeason } = require('../services/factionWarSeason');
 
 const router = express.Router();
 const safeMemberFields = 'isActive showOnlineStatus username displayName avatar isVerified isCreator faction profilePrivacy isPrivate followersCount';
@@ -39,8 +39,7 @@ router.get('/civilization/standings', optionalAuth, async (_req, res, next) => {
 
 router.get('/civilization/season', optionalAuth, async (_req, res, next) => {
   try {
-    const season = getWarSeasonPreview();
-    const standings = await buildFactionCivilizationStandings();
+    const [season, standings] = await Promise.all([resolveWarSeason(), buildFactionCivilizationStandings()]);
     res.json({ success: true, data: { season, standings } });
   } catch (error) { next(error); }
 });

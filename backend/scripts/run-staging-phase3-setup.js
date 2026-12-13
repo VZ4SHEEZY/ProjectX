@@ -45,14 +45,16 @@ async function main() {
     factionNames: ['Neon Wraith', 'Nova Rift', 'Obsidian Pact'],
   });
   const earnings = await qa('POST', '/api/qa/earnings-creator', { runId: 'phase3' });
+  const warSeason = await qa('POST', '/api/qa/war-season-demo', {});
 
   const out = {
-    ok: progression.status === 201 && earnings.status === 201,
+    ok: progression.status === 201 && earnings.status === 201 && warSeason.status === 201,
     api: API,
     progression: { status: progression.status, personal: progression.body.personal?.length, factions: progression.body.factions?.length },
     earningsCreator: earnings.status === 201
       ? { username: earnings.body.username, email: earnings.body.email, id: earnings.body.id }
       : { status: earnings.status, error: earnings.body.error },
+    warSeason: { status: warSeason.status, seasonId: warSeason.body.seasonId },
   };
 
   if (earnings.status === 201 && earnings.body.password) {

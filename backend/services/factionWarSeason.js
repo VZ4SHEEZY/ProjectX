@@ -1,26 +1,34 @@
 'use strict';
 
-/**
- * Blueprint Tier 4 war seasons — preview scaffold only (no combat, points, or takeovers).
- * Scoring remains progression_projection until combat gates are explicitly enabled.
- */
-function getWarSeasonPreview() {
+const FactionWarSeason = require('../models/FactionWarSeason');
+const { PREVIEW_SEASON } = require('./stagingWarSeasonSeed');
+
+function toPublicSeason(doc) {
+  if (!doc) return { ...PREVIEW_SEASON };
   return {
-    seasonId: 'civilization-preview-v1',
-    phase: 'preview',
-    combatEnabled: false,
-    scoringSource: 'progression_projection',
-    label: 'Observation season',
-    rules: [
-      'Faction standings use canonical progression faction checkpoints only.',
-      'Weekly battles, takeovers, fractures, and territory are not active.',
-      'Admin engagement counts are not war input.',
-    ],
-    blueprintRefs: ['CYBERDOPE_BLUEPRINT_SUMMARY.md Tier 4', 'docs/PHASE-5-V2-EPICS.md §5b'],
-    startsAt: null,
-    endsAt: null,
-    nextGate: 'Signed policy + season document before enabling point capture',
+    seasonId: doc.seasonId,
+    phase: doc.phase,
+    combatEnabled: doc.combatEnabled,
+    scoringSource: doc.scoringSource,
+    label: doc.label,
+    rules: doc.rules || [],
+    blueprintRefs: doc.blueprintRefs || [],
+    startsAt: doc.startsAt || null,
+    endsAt: doc.endsAt || null,
+    nextGate: doc.nextGate || '',
+    dataSource: doc.dataSource || null,
+    updatedAt: doc.updatedAt,
   };
 }
 
-module.exports = { getWarSeasonPreview };
+/** Blueprint Tier 4 — load persisted season or static preview default. */
+async function resolveWarSeason() {
+  const active = await FactionWarSeason.findOne({ status: 'active' }).sort({ updatedAt: -1 }).lean();
+  return toPublicSeason(active);
+}
+
+function getWarSeasonPreview() {
+  return { ...PREVIEW_SEASON };
+}
+
+module.exports = { resolveWarSeason, getWarSeasonPreview, toPublicSeason };
