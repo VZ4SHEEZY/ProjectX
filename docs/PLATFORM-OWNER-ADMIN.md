@@ -31,7 +31,16 @@ Additional owner-only APIs: `GET /api/admin/diagnostics`, `GET /api/admin/platfo
 ### Staging (before restore)
 
 - **No** `vz4sheezy` user.
-- Rogue `gate6y_muf8c4cv` held `isAdmin: true` and active `platform_owner` role (likely QA leak).
+- Rogue `gate6y_muf8c4cv` held `isAdmin: true` and active `platform_owner` role.
+
+### Staging admin incident (root cause)
+
+| Factor | Detail |
+|--------|--------|
+| Account shape | Disposable staging signup (`gate6y_muf8c4cv`, `@example.invalid`), **not** a `qa_*` seed user (`isQaAccount: false`). |
+| Privilege source | **Before 2026-12-13 hardening**, `hasPlatformRole(..., 'admin')` treated **any** `User.isAdmin === true` **or** active `PlatformRole: platform_owner` as full administrator. Staging never had the canonical owner document, so a leftover `isAdmin` + `platform_owner` row granted `/admin` and `/api/admin/*`. |
+| Likely path | Manual/QA database promotion or Release 1 migration backfill (`legacy_primary_admin`) against a staging database that lacked user `69c03c1f50bf927b744dd5d9` — **not** exposed via `/api/qa/seed` (seed users are not given `isAdmin`). |
+| Fix | `PLATFORM_OWNER_USER_ID` id-bound auth; owner bootstrap demotes non-owner `isAdmin` and revokes foreign `platform_owner` roles; QA routes unmounted on production. |
 
 ### Codebase
 

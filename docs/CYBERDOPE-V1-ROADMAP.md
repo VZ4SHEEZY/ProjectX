@@ -367,7 +367,8 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 | **Phase 1 notification preferences** | ✅ MVP | In-app toggles (follow/like/comment/DM/tip), DM notification deep-link to conversation |
 | **Phase 3 civilization / progression** | ✅ Shipped (staging) `18b2a05` | Progression panel + demo seeds, faction totals, Outrider seed, QA earnings creator; `docs/PHASE-3-STAGING-DEMO.md` |
 | **Platform owner / admin restore** | ✅ Shipped (staging) | Canonical `vz4sheezy` id `69c03c1f…`; owner-only server auth; staging bootstrap; `docs/PLATFORM-OWNER-ADMIN.md` |
-| **Phase 4 trust / diligence (docs)** | ✅ Shipped | `docs/data-room/MODERATION-AND-TRUST.md`, doc touch-ups; media inventory tool ready, snapshot pending |
+| **Phase 4 trust / diligence (docs)** | ✅ Shipped | Data room + offline production-backup inventory (0 risk flags on 20261211 mirror) |
+| **Phase 5a civilization standings** | 🚧 Shipped (staging) | `GET /api/factions/civilization/standings`, Factions UI preview; see `docs/PHASE-5-V2-EPICS.md` |
 
 ### Web3 monetization package (2026-12-12)
 
@@ -386,7 +387,7 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 - **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
 - **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
 
-**Next development package:** **Phase 5 — V2 epics** (§8) — wars/leaderboards, referrals, NFT, GPS, full agents; run legacy media inventory when operator supplies approved snapshot (`docs/PHASE-4-TRUST-DILIGENCE.md` §4.1).
+**Next development package:** **Phase 5b — Faction war season scaffolding** (rules + season document, no combat) per `docs/PHASE-5-V2-EPICS.md`; then referrals (5c).
 
 **Phase 3 (2026-12-13):** `POST /api/qa/progression-demo`, `POST /api/qa/earnings-creator`, `staging-demo-v1` checkpoints with `dataSource: staging_demonstration`, Render `staging:product:env`, Vercel Vite flags for panel + Outrider nav, `docs/PHASE-3-STAGING-DEMO.md`, browser-wallet operator notes in `STAGING-WEB3-MONETIZATION.md`.
 

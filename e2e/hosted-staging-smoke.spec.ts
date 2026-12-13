@@ -51,6 +51,9 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
   await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'EXPLORE' })).toBeVisible({ timeout: 20_000 });
 
+  await page.goto('/factions');
+  await expect(page.getByTestId('faction-civilization-standings')).toBeVisible({ timeout: 20_000 });
+
   await page.goto('/factions/neon_wraith');
   await expect(page.getByText(/Neon Wraith/i).first()).toBeVisible({ timeout: 20_000 });
 

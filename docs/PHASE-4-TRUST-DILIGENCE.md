@@ -11,7 +11,7 @@ Follow `docs/security/MEDIA-STORAGE-AND-DELIVERY.md` § remediation workflow:
 2. Run offline: `node backend/scripts/media-exposure-inventory.js /path/to/approved-snapshot.json` with `MEDIA_INVENTORY_SALT` set operator-side.
 3. Reconcile report categories with provider metadata; separate approval before any live revoke.
 
-**Not started:** No approved production snapshot is attached to this repo.
+**Completed (mirror only):** Operator loopback restore of `cyberdope-production-20261211T1626Z` → metadata export → offline inventory (**12** posts, **0** risk categories). Summary: `deployment/audits/media-exposure-production-backup-20261211-summary.json`. Raw snapshot under `artifacts/` (gitignored). Live provider revoke still requires separate approval.
 
 ## 4.2 Moderation and restricted media (data room)
 

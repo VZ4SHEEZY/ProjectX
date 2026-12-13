@@ -9,6 +9,7 @@ const Announcement = require('../models/Announcement');
 const { optionalAuth } = require('../middleware/auth');
 const { publicUserProjection, canViewPost, canViewProfile } = require('../services/accessPolicy');
 const { findIdentity } = require('../services/factionCatalog');
+const { buildFactionCivilizationStandings } = require('../services/factionCivilizationStandings');
 
 const router = express.Router();
 const safeMemberFields = 'isActive showOnlineStatus username displayName avatar isVerified isCreator faction profilePrivacy isPrivate followersCount';
@@ -28,6 +29,12 @@ async function factionSummary(faction, viewer) {
     relationship: !viewer ? 'visitor' : membership?.faction?.key === faction.key ? 'member' : membership ? 'other_faction' : 'unaffiliated'
   };
 }
+
+router.get('/civilization/standings', optionalAuth, async (_req, res, next) => {
+  try {
+    res.json({ success: true, data: await buildFactionCivilizationStandings() });
+  } catch (error) { next(error); }
+});
 
 router.get('/', optionalAuth, async (req, res, next) => {
   try {

@@ -163,6 +163,7 @@ export const progressionAPI = {
 export const factionAPI = {
   list: () => api.get('/factions'),
   get: (key: string) => api.get(`/factions/${encodeURIComponent(key)}`),
+  civilizationStandings: () => api.get('/factions/civilization/standings'),
 };
 
 export const outriderAPI = {
