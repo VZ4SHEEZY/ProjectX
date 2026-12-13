@@ -385,7 +385,7 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 - **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
 - **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
 
-**Next development package:** **Phase 4 trust and buyer diligence** (§8) after Phase 3 staging attestation — media exposure inventory, moderation data-room docs.
+**Next development package:** **Phase 4 trust and buyer diligence** (§8) — see `docs/PHASE-4-TRUST-DILIGENCE.md` (media inventory, moderation data room, doc touch-ups).
 
 **Phase 3 (2026-12-13):** `POST /api/qa/progression-demo`, `POST /api/qa/earnings-creator`, `staging-demo-v1` checkpoints with `dataSource: staging_demonstration`, Render `staging:product:env`, Vercel Vite flags for panel + Outrider nav, `docs/PHASE-3-STAGING-DEMO.md`, browser-wallet operator notes in `STAGING-WEB3-MONETIZATION.md`.
 
