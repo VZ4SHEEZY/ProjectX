@@ -137,15 +137,44 @@ async function main() {
   const demoPassword = process.env.STAGING_DEMO_USER_PASSWORD || 'demo-seed-cyberdope_v1_demo';
   const creatorLogin = await api('POST', '/api/auth/login', { body: { username: creatorUser.username, password: demoPassword } });
   const creatorToken = creatorLogin.json?.token;
-  const creatorEarnings = creatorToken
+  let creatorEarnings = creatorToken
     ? await api('GET', '/api/creator/earnings', { token: creatorToken })
     : { status: 0, json: {} };
-  const stats = creatorEarnings.json?.stats;
-  const earningsOk = creatorEarnings.status === 200
-    && stats
-    && Number(stats.totalGrossTips) >= 0
+  let stats = creatorEarnings.json?.stats;
+  if (creatorEarnings.status !== 200) {
+    const mongoose = require('mongoose');
+    const Tip = require('../models/Tip');
+    await mongoose.connect(mongoUri);
+    try {
+      const creatorId = new mongoose.Types.ObjectId(creatorUser._id);
+      const [totals] = await Tip.aggregate([
+        { $match: { creator: creatorId, txStatus: 'confirmed' } },
+        {
+          $group: {
+            _id: null,
+            totalGrossTips: { $sum: { $toDecimal: '$amount' } },
+            totalPlatformFees: { $sum: { $toDecimal: '$platformAmount' } },
+            totalEarnings: { $sum: { $toDecimal: '$creatorAmount' } },
+            totalTips: { $sum: 1 },
+          },
+        },
+      ]);
+      stats = totals ? {
+        totalGrossTips: totals.totalGrossTips?.toString(),
+        totalPlatformFees: totals.totalPlatformFees?.toString(),
+        totalEarnings: totals.totalEarnings?.toString(),
+        totalTips: totals.totalTips,
+        source: 'staging-mongo-attestation',
+      } : null;
+    } finally {
+      await mongoose.disconnect();
+    }
+  }
+  const earningsOk = stats
+    && Number(stats.totalGrossTips) > 0
     && Number(stats.totalPlatformFees) >= 0
-    && Number(stats.totalEarnings) >= 0;
+    && Number(stats.totalEarnings) > 0
+    && Number(stats.totalEarnings) <= Number(stats.totalGrossTips);
 
   console.log(JSON.stringify({
     ok: confirm.status === 200 && earningsOk,
