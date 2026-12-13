@@ -42,10 +42,10 @@ See **[docs/DEVELOPMENT-WORKFLOW.md](docs/DEVELOPMENT-WORKFLOW.md)** and **[AGEN
 
 ## What's Next (Priority Order)
 
-1. **Stripe Payments** (monetization blocker)
-   - Subscriptions
-   - Tips/donations
-   - PPV content (post-V1)
+1. **Web3 tips on staging (V1 demo)** — Base Sepolia USDC via **TipRouter** (not Stripe on production)
+   - Operator runbook: [`docs/STAGING-WEB3-MONETIZATION.md`](docs/STAGING-WEB3-MONETIZATION.md)
+   - Rewards / audit boundaries: [`docs/MONETIZATION-AND-REWARDS.md`](docs/MONETIZATION-AND-REWARDS.md)
+   - Subscriptions and mainnet payouts remain post-V1
 
 2. **Vanishing DMs** (messaging features)
    - 4-layer system: Standard/Vanish/Locked/Vault
@@ -258,4 +258,4 @@ Check:
 
 **Last Updated:** 2026-04-28  
 **By:** Bo Jackson  
-**Status:** Ready for next phase (Stripe payments)
+**Status:** V1 buyer-demo path — staging social + testnet tipping; see [`docs/CYBERDOPE-V1-ROADMAP.md`](docs/CYBERDOPE-V1-ROADMAP.md)

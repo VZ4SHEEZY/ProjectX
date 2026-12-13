@@ -126,7 +126,7 @@
 ### Announcements
 | Feature | Status | Location | Notes |
 |---------|--------|----------|-------|
-| Admin can broadcast | ✅ Complete | `AdminDashboard.tsx` | vz4sheezy only |
+| Admin can broadcast | ✅ Complete | `AdminDashboard.tsx` | Owner id `69c03c1f50bf927b744dd5d9` — see `PLATFORM-OWNER-ADMIN.md` |
 | Announcement banner | ✅ Complete | `AnnouncementBanner.tsx` | Global dismissible banner |
 | Faction-scoped announcements | ✅ Complete | Backend support | Can target specific faction |
 | Announcement persistence | ✅ Complete | Stored in MongoDB | Auto-expires after 30 days |
@@ -182,9 +182,9 @@
 ### Admin Dashboard
 | Feature | Status | Location | Notes |
 |---------|--------|----------|-------|
-| Admin-only access | ✅ Complete | vz4sheezy hardcoded | Only user ID 69c03c1f50bf927b744dd5d9 |
+| Admin-only access | ✅ Complete | `PLATFORM_OWNER_USER_ID` + API | Owner user id `69c03c1f50bf927b744dd5d9` only; see `docs/PLATFORM-OWNER-ADMIN.md` |
 | User management | ⚠️ Partial | Can view users, no edit/delete | Read-only list |
-| Post moderation | 🔨 Stubbed | No moderation interface | Posts can't be removed admin-side |
+| Post moderation | ✅ Complete | `ModerationQueue` + `/api/moderation/*` | Report queue, remove/dismiss, suspend (owner); audit log |
 | Announcements broadcast | ✅ Complete | Form in dashboard | Can target all or specific faction |
 | Analytics/metrics | 🔨 Stubbed | Dashboard exists | No real data collected |
 | Reports system | ❌ Not Started | N/A | No user reporting |

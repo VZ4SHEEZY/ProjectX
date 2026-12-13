@@ -232,38 +232,27 @@ import DOMPurify from 'dompurify';
 
 ---
 
-### 8. ⚠️ Admin Check Hardcoded
-**Severity:** MEDIUM (security issue)  
-**Impact:** If vz4sheezy's user ID is compromised, attacker gets admin  
-**Flagged by:** Code review
+### 8. ⚠️ Platform owner ID is a single point of administrative trust
+**Severity:** MEDIUM (accepted for V1 buyer demo)  
+**Impact:** Compromise of the canonical owner account (`69c03c1f50bf927b744dd5d9` / `vz4sheezy`) or its credentials grants full platform administration  
+**Flagged by:** Code review (original); **mitigated** 2026-12-13 per `docs/PLATFORM-OWNER-ADMIN.md`
 
-**Current Code (AdminDashboard.tsx:10):**
-```javascript
-const isAdmin = user?.id === '69c03c1f50bf927b744dd5d9';
-```
+**Current posture:**
+- `PLATFORM_OWNER_USER_ID` (env, default above) is the **only** identity that receives `admin` / `platform_owner` server-side (`platformAuthorization.js`).
+- `User.isAdmin` cannot elevate non-owners; user pre-save clears stray flags.
+- `/api/admin/*`, announcements, owner diagnostics, and financial audit verify run **backend** role checks; `auth/login` and `auth/me` expose `isAdmin` derived from those checks (not a writable client flag).
+- Frontend still gates `/admin` navigation using the same owner id for UX consistency.
 
-**Risk:**
-- User ID is predictable (MongoDB ObjectId)
-- If database compromised, ID is exposed
-- Attacker could impersonate admin
+**Residual risk:**
+- ObjectId is fixed and documented; database or JWT compromise of the owner account remains catastrophic.
+- Moderators are role-based (`PlatformRole: moderator`) with queue access but not full admin unless they are also the owner.
 
-**To Fix:**
-- Add `isAdmin: boolean` flag to User model
-- Set on backend, don't trust frontend
-- Check backend on every admin action
+**V2 hardening options (not V1 blockers):**
+- Hardware-backed operator login, break-glass second approver, or HSM-backed signing for financial audit export.
+- Rotate owner credentials via controlled bootstrap on staging only; production unchanged without explicit operator action.
 
-```javascript
-// backend/middleware/admin.js
-const adminOnly = (req, res, next) => {
-  if (req.user?.isAdmin !== true) {
-    return res.status(403).json({error: 'Forbidden'});
-  }
-  next();
-};
-```
-
-**Estimated Time:** 1-2 hours  
-**Priority:** HIGH (security issue)
+**Estimated Time:** Ongoing operational discipline  
+**Priority:** MEDIUM (monitor; document in data room — `docs/data-room/MODERATION-AND-TRUST.md`)
 
 ---
 
@@ -429,7 +418,7 @@ These were identified in the code quality audit and documented in CLEANUP_REPORT
 | localStorage guards | CRITICAL | 0.5h | 1 | Partial fix |
 | API response validation | MEDIUM-HIGH | 1-2h | 2 | Partial fix |
 | Input sanitization (XSS) | MEDIUM | 1h | 2 | Not started |
-| Admin hardcoding | MEDIUM | 1-2h | 2 | Not started |
+| Platform owner admin trust | MEDIUM | ops | 2 | Mitigated (id-bound server auth) |
 | Feed caching | MEDIUM | 2-3h | 3 | Not started |
 | Web3 mock data | MEDIUM | 2-3h | 3 | Not started |
 | Error recovery UI | MEDIUM | 2-3h | 3 | Not started |
@@ -446,7 +435,7 @@ These were identified in the code quality audit and documented in CLEANUP_REPORT
 ### Before Next Deploy (Do This)
 - [ ] Fix App.tsx localStorage guards (0.5h)
 - [ ] Add input sanitization (1h)
-- [ ] Move admin check to backend (1-2h)
+- [x] Platform owner admin enforced on backend (`PLATFORM-OWNER-ADMIN.md`)
 - [ ] Add API response validation (1-2h)
 - **Total:** 3.5-5 hours
 
@@ -473,7 +462,7 @@ These were identified in the code quality audit and documented in CLEANUP_REPORT
 
 **This Week:**
 1. ⏳ Implement payment system (revenue enablement)
-2. ⏳ Move admin checks to backend (security)
+2. ✅ Platform owner admin enforced on backend (see `PLATFORM-OWNER-ADMIN.md`)
 3. ⏳ Add API response validation (stability)
 
 **This Month:**

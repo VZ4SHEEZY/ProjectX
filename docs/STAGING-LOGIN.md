@@ -21,6 +21,12 @@ The database may also hold older **acceptance** users (for example `releasea_*`,
 - Restore production backups into `cyberdope_staging`.
 - Use personal production accounts on staging unless an operator has explicitly created a **staging-only** mirror account (not part of this workflow).
 
+## Platform owner (staging administrator)
+
+The canonical platform owner account **`vz4sheezy`** exists on **staging only** after `npm run staging:platform-owner:bootstrap` (same user id as production backup: `69c03c1f50bf927b744dd5d9`). Sign in at **LINK_IN** with that username; password is stored **only** in the operator file `~/.local/state/cybot/staging-credentials/vz4sheezy-staging-admin.json` (mode `600`, never commit). Production credentials are unchanged.
+
+After login, open **https://cyberdope-staging.vercel.app/admin** for the original admin dashboard (stats, announcements, moderation). See [PLATFORM-OWNER-ADMIN.md](./PLATFORM-OWNER-ADMIN.md).
+
 ## Staging demonstration dataset
 
 For populated Discover/Explore review (fictional creators, not production data), see [STAGING-DEMO-DATASET.md](./STAGING-DEMO-DATASET.md). This does not replace your personal `qa_review52_*` review login.

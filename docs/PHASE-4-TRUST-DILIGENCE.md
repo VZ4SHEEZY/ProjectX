@@ -1,6 +1,6 @@
 # Phase 4 — Trust and buyer diligence
 
-**Status:** In progress (post platform-owner restore `0e5ba53`).  
+**Status:** Documentation package complete (2026-12-13); media inventory awaits operator-approved snapshot.  
 **Scope:** Documentation and offline inventory tooling only until an operator-approved metadata snapshot exists. No production mutations.
 
 ## 4.1 Media exposure inventory
@@ -23,13 +23,14 @@ Follow `docs/security/MEDIA-STORAGE-AND-DELIVERY.md` § remediation workflow:
 | Financial audit chain | `docs/security/FINANCIAL-CONTROLS.md`, `GET /api/tips/audit/verify` (owner only) |
 | Trust narrative | `docs/CYBERDOPE-V1-ROADMAP.md` §2.12 |
 
-Buyer-facing summary doc: _pending_ (`docs/data-room/MODERATION-AND-TRUST.md`).
+Buyer-facing summary doc: [`docs/data-room/MODERATION-AND-TRUST.md`](./data-room/MODERATION-AND-TRUST.md).
 
 ## 4.3 Stale documentation touch-ups
 
-- [ ] `docs/02-FEATURES.md` — admin line should reference owner id + `PLATFORM-OWNER-ADMIN.md` (docs only)
-- [ ] `README.md` — payment line → TipRouter / staging monetization doc
-- [ ] `docs/04-RISKS.md` — admin risk section reflects id-bound auth (not username-only)
+- [x] `docs/02-FEATURES.md` — admin lines reference owner id + `PLATFORM-OWNER-ADMIN.md`
+- [x] `README.md` — payment line → TipRouter / staging monetization doc
+- [x] `docs/04-RISKS.md` — admin risk reflects id-bound server auth
+- [x] `docs/STAGING-LOGIN.md` — staging owner login pointer (password not in repo)
 
 ## Gates
 
