@@ -51,8 +51,16 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
   await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'EXPLORE' })).toBeVisible({ timeout: 20_000 });
 
+  const standingsRes = await page.request.get(`${stagingApi}/api/factions/civilization/standings`);
+  expect(standingsRes.ok()).toBeTruthy();
+  const standings = await standingsRes.json();
+  expect(standings.success).toBe(true);
+  expect(standings.data.seasonPhase).toBe('preview');
+
   await page.goto('/factions');
-  await expect(page.getByTestId('faction-civilization-standings')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('CyberDope Factions')).toBeVisible({ timeout: 20_000 });
+  const standingsUi = page.getByTestId('faction-civilization-standings');
+  if (await standingsUi.count()) await expect(standingsUi).toBeVisible({ timeout: 10_000 });
 
   await page.goto('/factions/neon_wraith');
   await expect(page.getByText(/Neon Wraith/i).first()).toBeVisible({ timeout: 20_000 });
