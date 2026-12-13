@@ -31,7 +31,7 @@ function run(cmd, args) {
   execFileSync(cmd, args, { cwd: ROOT, env, stdio: 'inherit' });
 }
 
-run('npm', ['run', 'build']);
+run('npx', ['--yes', 'vercel@latest', 'build', '--prod', '--token', TOKEN, '--yes']);
 run('npx', ['--yes', 'vercel@latest', 'deploy', '--prebuilt', '--prod', '--token', TOKEN, '--yes']);
 const revision = env.VERCEL_GIT_COMMIT_SHA;
 console.log(JSON.stringify({ ok: true, revision, url: 'https://cyberdope-staging.vercel.app' }));
