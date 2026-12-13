@@ -200,6 +200,19 @@ userSchema.pre('save', async function(next) {
 userSchema.index({ isActive: 1, isCreator: 1, followersCount: -1 });
 userSchema.index({ following: 1 });
 
+const { isPlatformOwnerId } = require('../config/platformOwner');
+
+userSchema.pre('save', function syncPlatformOwnerAdminFlag(next) {
+  const id = String(this._id || '');
+  if (isPlatformOwnerId(id)) {
+    this.isAdmin = true;
+    if (!this.adminSince) this.adminSince = new Date();
+  } else if (this.isAdmin === true) {
+    this.isAdmin = false;
+  }
+  next();
+});
+
 // Compare password method
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);

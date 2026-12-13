@@ -22,8 +22,11 @@ const storiesRouter = require('../routes/stories');
 const messagesRouter = require('../routes/messages');
 const { validateEnv, allowedOrigins, createCorsOrigin } = require('../config/env');
 
-const userId = '507f1f77bcf86cd799439011';
+const { platformOwnerUserId } = require('../config/platformOwner');
+const userId = platformOwnerUserId();
+const impostorId = '507f1f77bcf86cd799439011';
 const token = jwt.sign({ userId }, process.env.JWT_SECRET);
+const impostorAuth = { Authorization: `Bearer ${jwt.sign({ userId: impostorId }, process.env.JWT_SECRET)}` };
 const auth = { Authorization: `Bearer ${token}` };
 const original = {
   userFindById: User.findById,
@@ -191,8 +194,8 @@ test('story cleanup rejects non-admins and works for admins', async () => {
   const app = appFor('/api/stories', storiesRouter);
   PlatformRole.find = () => ({ select: () => ({ lean: async () => [] }) });
   AuditLog.create = async () => ({});
-  User.findById = () => Promise.resolve({ _id: userId, isAdmin: false });
-  let response = await request(app).delete('/api/stories/cleanup/expired').set(auth);
+  User.findById = () => Promise.resolve({ _id: impostorId, isAdmin: true });
+  let response = await request(app).delete('/api/stories/cleanup/expired').set(impostorAuth);
   assert.equal(response.status, 403);
 
   User.findById = () => Promise.resolve({ _id: userId, isAdmin: true });

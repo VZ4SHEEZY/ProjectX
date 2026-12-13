@@ -19,7 +19,9 @@ const app = express(); app.use(express.json());
 for (const route of ['creator','posts','moderation','tips','age-verification']) app.use(`/api/${route}`, require(`../routes/${route}`));
 let mongo;
 const auth = u => ({ Authorization: `Bearer ${jwt.sign({ userId: u._id }, process.env.JWT_SECRET)}` });
+const { platformOwnerUserId } = require('../config/platformOwner');
 const makeUser = (name, extra={}) => User.create({ username: name, email: `${name}@example.test`, password: 'password', faction: 'Unaffiliated', ...extra });
+const makePlatformAdmin = () => makeUser('vz4sheezy', { _id: platformOwnerUserId(), isAdmin: true });
 test.before(async () => { mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 }, binary: { version: '7.0.14' } }); await mongoose.connect(mongo.getUri()); });
 test.after(async () => { await mongoose.disconnect(); await mongo.stop(); });
 test.beforeEach(async () => { await mongoose.connection.dropDatabase(); });
@@ -50,7 +52,7 @@ test('legacy age flags and owner access cannot bypass unavailable verification; 
   const status = await request(app).get('/api/age-verification/status').set(auth(owner)); assert.equal(status.body.verification.age.verified, false);
 });
 test('reports are idempotent; ordinary users cannot enforce; removal is audited and cannot be republished', async () => {
-  const owner = await makeUser('owner'); const reporter = await makeUser('reporter'); const admin = await makeUser('admin', { isAdmin: true });
+  const owner = await makeUser('owner'); const reporter = await makeUser('reporter'); const admin = await makePlatformAdmin();
   const post = await Post.create({ author: owner._id, type: 'text', content: 'reported post' });
   for (let i=0;i<2;i++) assert.equal((await request(app).post('/api/moderation/reports').set(auth(reporter)).send({ postId: post._id, reason: 'spam' })).status, 200);
   assert.equal((await Post.findById(post._id)).reports.length, 1);
@@ -62,7 +64,7 @@ test('reports are idempotent; ordinary users cannot enforce; removal is audited 
   assert.equal((await canViewPost(owner, await Post.findById(post._id), owner)).allowed, false);
 });
 test('audit failure rolls enforcement back', async () => {
-  const admin = await makeUser('admin', { isAdmin: true }); const post = await Post.create({ author: admin._id, type: 'text', isReported: true });
+  const admin = await makePlatformAdmin(); const post = await Post.create({ author: admin._id, type: 'text', isReported: true });
   const original = AuditLog.create; AuditLog.create = async () => { throw new Error('audit unavailable'); };
   try { const res = await request(app).post('/api/moderation/enforce').set(auth(admin)).send({ action: 'remove', targetId: post._id, reason: 'spam' }); assert.equal(res.status, 503); assert.equal((await Post.findById(post._id)).status, 'published'); }
   finally { AuditLog.create = original; }
@@ -86,7 +88,7 @@ test('moderators can review and remove reports but cannot suspend accounts or ov
   await PlatformRole.create({ user: moderator._id, role: 'moderator', state: 'active' });
   assert.equal((await request(app).get('/api/moderation/queue').set(auth(moderator))).status, 200);
   assert.equal((await request(app).post('/api/moderation/enforce').set(auth(moderator)).send({ action: 'suspend_user', targetId: user._id, reason: 'reviewed' })).status, 403);
-  const admin = await makeUser('admin', { isAdmin: true });
+  const admin = await makePlatformAdmin();
   assert.equal((await request(app).post('/api/creator/verify-admin').set(auth(admin)).send({ userId: user._id })).status, 503);
   assert.equal((await User.findById(user._id)).isCreatorVerified, false);
 });

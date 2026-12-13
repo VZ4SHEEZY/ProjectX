@@ -1,5 +1,7 @@
 'use strict';
 
+const { isPlatformOwnerUser } = require('../../config/platformOwner');
+
 const STAGES = Object.freeze({ DISABLED: 0, INTERNAL: 1, SMALL_COHORT: 2, LARGE_COHORT: 3, GENERAL_AVAILABILITY: 4 });
 
 function parseList(value) {
@@ -21,7 +23,7 @@ function rolloutEnabledFor(user, env = process.env) {
   if (!user || config.stage === STAGES.DISABLED) return false;
   if (config.stage === STAGES.GENERAL_AVAILABILITY) return true;
   const identities = [user._id, user.id, user.username].filter(Boolean).map(String);
-  if (config.stage === STAGES.INTERNAL) return user.isAdmin === true || user.platformRole === 'platform_owner';
+  if (config.stage === STAGES.INTERNAL) return isPlatformOwnerUser(user);
   const cohort = config.stage === STAGES.SMALL_COHORT ? config.smallCohort : config.largeCohort;
   return identities.some(identity => cohort.has(identity));
 }

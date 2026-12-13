@@ -365,7 +365,8 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 | **V1 core polish (Phase 1)** | ✅ MVP shipped 2026-12-12 | Notifications (follow/DM + socket), unread badges, own-profile V2 modules, feed/socket polish — see §8 Phase 1 |
 | **Phase 2 monetization demo** | ✅ Shipped (staging) | Tip UI + wallet flow, earnings gross/fees/net, tip notifications, hosted E2E tip script |
 | **Phase 1 notification preferences** | ✅ MVP | In-app toggles (follow/like/comment/DM/tip), DM notification deep-link to conversation |
-| **Phase 3 civilization / progression** | ✅ Shipped (staging) `1af0ee0` | Progression panel + demo seeds, faction totals, Outrider seed, QA earnings creator; `docs/PHASE-3-STAGING-DEMO.md` |
+| **Phase 3 civilization / progression** | ✅ Shipped (staging) `18b2a05` | Progression panel + demo seeds, faction totals, Outrider seed, QA earnings creator; `docs/PHASE-3-STAGING-DEMO.md` |
+| **Platform owner / admin restore** | ✅ Shipped (staging) | Canonical `vz4sheezy` id `69c03c1f…`; owner-only server auth; staging bootstrap; `docs/PLATFORM-OWNER-ADMIN.md` |
 
 ### Web3 monetization package (2026-12-12)
 

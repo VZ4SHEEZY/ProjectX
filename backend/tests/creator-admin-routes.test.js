@@ -5,6 +5,8 @@ const jwt = require('jsonwebtoken');
 const request = require('supertest');
 
 process.env.JWT_SECRET = 'route-test-secret';
+const { platformOwnerUserId } = require('../config/platformOwner');
+process.env.PLATFORM_OWNER_USER_ID = platformOwnerUserId();
 
 const User = require('../models/User');
 const Post = require('../models/Post');
@@ -28,9 +30,12 @@ app.use(express.json());
 app.use('/api/creator', creatorRouter);
 app.use('/api/admin', adminRouter);
 
-const userId = '507f1f77bcf86cd799439011';
+const userId = platformOwnerUserId();
+const impostorId = '507f1f77bcf86cd799439011';
 const token = jwt.sign({ userId }, process.env.JWT_SECRET);
+const impostorToken = jwt.sign({ userId: impostorId }, process.env.JWT_SECRET);
 const auth = { Authorization: `Bearer ${token}` };
+const impostorAuth = { Authorization: `Bearer ${impostorToken}` };
 
 const restoreMocks = () => {
   User.findById = originalMethods.userFindById;
@@ -141,9 +146,9 @@ test('admin statistics reject unauthenticated requests', async () => {
 });
 
 test('admin statistics reject authenticated non-admins', async () => {
-  User.findById = () => Promise.resolve({ _id: userId, isAdmin: false });
+  User.findById = () => Promise.resolve({ _id: impostorId, isAdmin: true });
 
-  const response = await request(app).get('/api/admin/stats').set(auth);
+  const response = await request(app).get('/api/admin/stats').set(impostorAuth);
 
   assert.equal(response.status, 403);
   assert.equal(response.body.message, 'Admin access required');
@@ -153,8 +158,8 @@ test('admin diagnostics reject unauthenticated and non-admin requests', async ()
   let response = await request(app).get('/api/admin/diagnostics');
   assert.equal(response.status, 401);
 
-  User.findById = () => Promise.resolve({ _id: userId, isAdmin: false });
-  response = await request(app).get('/api/admin/diagnostics').set(auth);
+  User.findById = () => Promise.resolve({ _id: impostorId, isAdmin: true });
+  response = await request(app).get('/api/admin/diagnostics').set(impostorAuth);
   assert.equal(response.status, 403);
 });
 
@@ -174,7 +179,7 @@ test('admin diagnostics return aggregate health without secrets or PII', async (
 });
 
 test('platform owner role inherits admin access and owner diagnostics stay privileged', async () => {
-  User.findById = () => Promise.resolve({ _id: userId, isAdmin: false, isActive: true });
+  User.findById = () => Promise.resolve({ _id: userId, isAdmin: true, isActive: true });
   PlatformRole.find = () => ({ select: () => ({ lean: async () => [{ role: 'platform_owner' }] }) });
   AuditLog.create = async () => ({});
   const response = await request(app).get('/api/admin/platform-owner/diagnostics').set(auth);
@@ -184,9 +189,9 @@ test('platform owner role inherits admin access and owner diagnostics stay privi
 });
 
 test('normal admin cannot access platform-owner-only diagnostics', async () => {
-  User.findById = () => Promise.resolve({ _id: userId, isAdmin: true, isActive: true });
+  User.findById = () => Promise.resolve({ _id: impostorId, isAdmin: true, isActive: true });
   PlatformRole.find = () => ({ select: () => ({ lean: async () => [{ role: 'admin' }] }) });
-  const response = await request(app).get('/api/admin/platform-owner/diagnostics').set(auth);
+  const response = await request(app).get('/api/admin/platform-owner/diagnostics').set(impostorAuth);
   assert.equal(response.status, 403);
 });
 

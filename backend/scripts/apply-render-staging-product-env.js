@@ -33,6 +33,7 @@ async function main() {
     OUTRIDER_GLASS_ENABLED: 'true',
     OUTRIDER_SIGNAL_INGESTION_ENABLED: 'false',
     OUTRIDER_PROPOSALS_ENABLED: 'false',
+    PLATFORM_OWNER_USER_ID: '69c03c1f50bf927b744dd5d9',
   };
   for (const [key, value] of Object.entries(vars)) await putEnv(key, value);
   const trigger = await fetch(`https://api.render.com/v1/services/${SERVICE}/deploys`, {

@@ -102,11 +102,13 @@ test('worker pause and restart preserves pending outbox data and operation check
 });
 
 test('rollout stages fail closed, support explicit cohorts, and roll back immediately', () => {
+  const { platformOwnerUserId } = require('../config/platformOwner');
+  const owner = { _id: platformOwnerUserId(), username: 'vz4sheezy', isAdmin: true };
   const user = { _id: 'user-1', username: 'release3e', isAdmin: false };
   const base = { USER_FACING_PROGRESSION_ENABLED: 'true', VITE_USER_FACING_PROGRESSION_ENABLED: 'true' };
   assert.equal(rolloutEnabledFor(user, {}), false);
   assert.equal(rolloutEnabledFor(user, { ...base, PROGRESSION_ROLLOUT_STAGE: '0' }), false);
-  assert.equal(rolloutEnabledFor({ ...user, isAdmin: true }, { ...base, PROGRESSION_ROLLOUT_STAGE: '1' }), true);
+  assert.equal(rolloutEnabledFor(owner, { ...base, PROGRESSION_ROLLOUT_STAGE: '1' }), true);
   assert.equal(rolloutEnabledFor(user, { ...base, PROGRESSION_ROLLOUT_STAGE: '2', PROGRESSION_ROLLOUT_SMALL_COHORT: 'user-1' }), true);
   assert.equal(rolloutEnabledFor(user, { ...base, PROGRESSION_ROLLOUT_STAGE: '3', PROGRESSION_ROLLOUT_LARGE_COHORT: 'someone-else' }), false);
   assert.equal(rolloutEnabledFor(user, { ...base, PROGRESSION_ROLLOUT_STAGE: '4' }), true);

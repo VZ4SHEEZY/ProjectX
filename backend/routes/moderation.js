@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { protect } = require('../middleware/auth');
 const { hasPlatformRole, rolesFor } = require('../services/platformAuthorization');
+const { isPlatformOwnerUser } = require('../config/platformOwner');
 const { canViewPost } = require('../services/accessPolicy');
 const Post = require('../models/Post');
 const User = require('../models/User');
@@ -41,7 +42,7 @@ router.post('/enforce', protect, privileged, async (req, res) => {
       if (!target || await hasPlatformRole(target, 'moderator')) return res.status(403).json({ error: 'Privileged accounts cannot be suspended here' });
     }
     const roles = await rolesFor(req.user);
-    const actorRole = roles.includes('platform_owner') ? 'platform_owner' : req.user.isAdmin || roles.includes('admin') ? 'admin' : 'moderator';
+    const actorRole = isPlatformOwnerUser(req.user) ? 'platform_owner' : roles.includes('moderator') ? 'moderator' : 'moderator';
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {

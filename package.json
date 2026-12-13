@@ -21,6 +21,7 @@
     "staging:web3:e2e": "node backend/scripts/run-staging-tip-e2e.js",
     "staging:product:env": "node backend/scripts/apply-render-staging-product-env.js",
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
+    "staging:platform-owner:bootstrap": "node backend/scripts/run-staging-platform-owner-bootstrap.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
     "test:e2e:install": "playwright install chromium"
   },

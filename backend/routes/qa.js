@@ -305,6 +305,17 @@ router.delete('/progression-demo', asyncHandler(async (req, res) => {
   res.json({ success: true, ...(await removeStagingProgressionDemo()) });
 }));
 
+const { bootstrapStagingPlatformOwner } = require('../services/stagingPlatformOwnerBootstrap');
+
+router.post('/platform-owner-bootstrap', asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Route not found' });
+  const result = await bootstrapStagingPlatformOwner({
+    passwordHash: req.body.passwordHash ? String(req.body.passwordHash) : undefined,
+    displayName: req.body.displayName ? String(req.body.displayName).slice(0, 50) : undefined,
+  });
+  res.status(result.ok ? 201 : 400).json(result);
+}));
+
 router.post('/earnings-creator', asyncHandler(async (req, res) => {
   const runId = String(req.body.runId || 'phase3').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   const username = `qa_${runId}_earnings_creator`.toLowerCase();
