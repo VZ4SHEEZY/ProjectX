@@ -365,6 +365,7 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 | **V1 core polish (Phase 1)** | ✅ MVP shipped 2026-12-12 | Notifications (follow/DM + socket), unread badges, own-profile V2 modules, feed/socket polish — see §8 Phase 1 |
 | **Phase 2 monetization demo** | ✅ Shipped (staging) | Tip UI + wallet flow, earnings gross/fees/net, tip notifications, hosted E2E tip script |
 | **Phase 1 notification preferences** | ✅ MVP | In-app toggles (follow/like/comment/DM/tip), DM notification deep-link to conversation |
+| **Phase 3 civilization / progression** | 🚧 In progress | Staging progression seed + panel flags, Outrider observer demo, QA earnings creator; see `docs/PHASE-3-STAGING-DEMO.md` |
 
 ### Web3 monetization package (2026-12-12)
 
@@ -383,7 +384,9 @@ Wars/leaderboards → referrals → NFT → GPS → full AI agents → cross-pla
 - **Rewards economy:** boundary doc `docs/MONETIZATION-AND-REWARDS.md`; referral tiers remain V2; progression ≠ payments
 - **Post-quantum / financial security:** `docs/security/FINANCIAL-CONTROLS.md` — crypto-agility pins, audit chain, AI financial deny, emergency freeze
 
-**Next development package:** **Phase 3 civilization + progression narrative** (§8) — enable progression panel on staging with seeded checkpoints, faction page QA, Outrider observer demo script.
+**Next development package:** **Phase 4 trust and buyer diligence** (§8) after Phase 3 staging attestation — media exposure inventory, moderation data-room docs.
+
+**Phase 3 (2026-12-13):** `POST /api/qa/progression-demo`, `POST /api/qa/earnings-creator`, `staging-demo-v1` checkpoints with `dataSource: staging_demonstration`, Render `staging:product:env`, Vercel Vite flags for panel + Outrider nav, `docs/PHASE-3-STAGING-DEMO.md`, browser-wallet operator notes in `STAGING-WEB3-MONETIZATION.md`.
 
 ---
 

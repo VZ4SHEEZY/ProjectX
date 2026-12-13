@@ -288,5 +288,84 @@ router.delete('/demo/:datasetId', asyncHandler(async (req, res) => {
   res.json({ success: true, ...(await removeStagingDemoDataset(datasetId)) });
 }));
 
+const { seedStagingProgressionDemo, removeStagingProgressionDemo } = require('../services/stagingProgressionSeed');
+
+router.post('/progression-demo', asyncHandler(async (req, res) => {
+  const usernames = Array.isArray(req.body.usernames)
+    ? req.body.usernames.map(u => String(u).slice(0, 40))
+    : undefined;
+  const factionNames = Array.isArray(req.body.factionNames)
+    ? req.body.factionNames.map(u => String(u).slice(0, 64))
+    : undefined;
+  const result = await seedStagingProgressionDemo({ usernames, factionNames });
+  res.status(result.ok ? 201 : 404).json(result);
+}));
+
+router.delete('/progression-demo', asyncHandler(async (req, res) => {
+  res.json({ success: true, ...(await removeStagingProgressionDemo()) });
+}));
+
+router.post('/earnings-creator', asyncHandler(async (req, res) => {
+  const runId = String(req.body.runId || 'phase3').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+  const username = `qa_${runId}_earnings_creator`.toLowerCase();
+  const email = `${username}@example.invalid`;
+  let user = await User.findOne({ username });
+  const password = crypto.randomBytes(18).toString('base64url');
+  if (user) {
+    user.password = password;
+    user.isQaAccount = true;
+    user.isCreator = true;
+    user.creatorStatus = 'approved';
+    user.isCreatorVerified = true;
+    user.isAgeVerified = true;
+    await user.save();
+  } else {
+    user = await User.create({
+      username,
+      email,
+      password,
+      displayName: 'QA Earnings Creator',
+      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+      isQaAccount: true,
+      isCreator: true,
+      creatorStatus: 'approved',
+      isCreatorVerified: true,
+      isAgeVerified: true,
+      faction: 'Nova Rift',
+    });
+    const faction = await findOrCreateFaction('Nova Rift');
+    await FactionMembership.create({ user: user._id, faction: faction._id, status: 'active', source: 'native' });
+    await Creator.findOneAndUpdate(
+      { user: user._id },
+      { user: user._id, state: 'active', approvedDate: new Date(), source: 'native' },
+      { upsert: true },
+    );
+    await Profile.findOneAndUpdate(
+      { user: user._id },
+      {
+        user: user._id,
+        displayName: user.displayName,
+        bio: 'Isolated QA creator for Creator Studio earnings UI verification on staging.',
+        avatar: user.avatar,
+        privacy: 'public',
+        source: 'native',
+      },
+      { upsert: true },
+    );
+  }
+  if (req.body.externalWalletAddress) {
+    const wallet = String(req.body.externalWalletAddress).slice(0, 64);
+    await User.updateOne({ _id: user._id }, { externalWalletAddress: wallet });
+  }
+  res.status(201).json({
+    runId,
+    username,
+    email,
+    password,
+    id: user._id.toString(),
+    purpose: 'Creator Studio earnings UI verification (login once; store password operator-side only)',
+  });
+}));
+
 module.exports = router;
 module.exports.findOrCreateFaction = findOrCreateFaction; // tests

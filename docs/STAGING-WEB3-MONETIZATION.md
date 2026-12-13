@@ -63,6 +63,18 @@ Expect `posts.total` 16 (10 videos + 6 images), 20 creators.
 
 Automated: `EXTERNAL_E2E=1` + `BASE_SEPOLIA_SECRET_FILE` → `npm run test:e2e:external` (manual wallet file).
 
+### Browser-wallet UI (operator-only)
+
+CI and `npm run staging:web3:e2e` validate the **server path** (intent → chain tx → confirm → Mongo + earnings API). The **in-app** MetaMask confirm button on https://cyberdope-staging.vercel.app still requires an operator browser with:
+
+- MetaMask (or compatible) on **Base Sepolia** (chain id `84532`)
+- Test ETH for gas and test USDC (`0x036CbD53842c5426634e7929541eC2318f3dCF7e` on Sepolia)
+- Wallet linked to the staging account (SIWE / connect flow on auth or tip modal)
+
+**Creator Studio earnings UI** without Mongo attestation hacks: create the isolated QA creator via `POST /api/qa/earnings-creator` or `npm run staging:phase3:seed` (credentials written under `~/.local/state/cybot/staging-credentials/`, never git). Demo `demo_*` personas remain fictional and are not intended for password login.
+
+This step does not block backend, CI, or progression work; document completion when the operator has walked the UI once.
+
 ## 5. Verification checklist
 
 - [ ] `GET /api/tips/contract/status` healthy

@@ -6,6 +6,7 @@ const User = require('../../models/User');
 const FactionMembership = require('../../models/FactionMembership');
 const Creator = require('../../models/Creator');
 const { PRESENTATION_VERSION, freshnessPolicy, TIERS, LEVEL_THRESHOLDS, DIMENSIONS, UNLOCKS } = require('./config');
+const { DEMO_CONTEXT_ID } = require('./staging-demo');
 
 function userFacingProgressionEnabled(env = process.env) {
   return env.USER_FACING_PROGRESSION_ENABLED === 'true'
@@ -95,12 +96,15 @@ async function getUserProgression(userId) {
   }
   const checkpoint = personalProjection.checkpoint;
   const level = resolveLevel(checkpoint.contribution || 0);
+  const demonstration = personalProjection.projectionContextId === DEMO_CONTEXT_ID
+    || checkpoint?.stagingDemonstration === true;
   return {
     ...base,
     projectionState: 'available',
     ...level,
     dimensions: publicDimensions(checkpoint.specialties, creatorMode),
-    unlocks: resolveUnlocks(level.level)
+    unlocks: resolveUnlocks(level.level),
+    ...(demonstration ? { dataSource: 'staging_demonstration' } : {}),
   };
 }
 

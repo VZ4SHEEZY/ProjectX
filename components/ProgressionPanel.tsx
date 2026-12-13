@@ -17,6 +17,7 @@ export interface ProgressionView {
   unlocks: { unlocked: ProgressionUnlock[]; next: ProgressionUnlock[] };
   updatedAt: string;
   freshness: { state: 'current' | 'stale'; policyVersion: string };
+  dataSource?: 'staging_demonstration';
 }
 
 export interface UnavailableProgressionView {
@@ -59,6 +60,7 @@ export const ProgressionPanel: React.FC<{ userId: string }> = ({ userId }) => {
   const stale = data.freshness.state === 'stale';
   const strongest = [...data.dimensions].sort((a, b) => b.contribution - a.contribution).slice(0, 4);
   return <section data-testid="progression-panel" className="w-full border border-[var(--profile-primary,#39FF14)]/30 bg-black/75 backdrop-blur-md p-4 md:p-5 shadow-[0_0_28px_rgba(57,255,20,0.08)]">
+    {data.dataSource === 'staging_demonstration' && <p data-testid="progression-demo-label" className="mb-3 text-[10px] uppercase tracking-[.22em] text-amber-200/90 border border-amber-400/25 bg-amber-950/30 px-3 py-2">Demonstration checkpoint — seeded on staging; live progression workers are not running here.</p>}
     <div className="flex items-start gap-4">
       <div className="shrink-0 h-14 w-14 border border-[var(--profile-primary,#39FF14)]/50 bg-[var(--profile-primary,#39FF14)]/10 flex flex-col items-center justify-center">
         <span className="text-[9px] uppercase tracking-[.2em] text-gray-400">Level</span>
