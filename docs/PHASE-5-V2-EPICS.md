@@ -45,7 +45,7 @@
 | **Public civilization standings** | ✅ `GET /api/factions/civilization/standings` + UI (Phase 5 start) |
 | Wars / takeovers / fractures | ❌ Blueprint Tier 4 |
 
-**Next:** War season model + weekly point rules (read-only season doc before combat).
+**Next:** Weekly point rules + combat gates (season document persisted — `FactionWarSeason`, `POST /api/qa/war-season-demo`).
 
 ### 4. Outrider
 
