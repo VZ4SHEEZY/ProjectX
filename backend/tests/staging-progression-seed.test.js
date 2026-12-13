@@ -30,7 +30,7 @@ test('seeds personal and faction demonstration projections idempotently', async 
   const user = await User.create({
     username: 'qa_review52_primary',
     email: 'qa@example.invalid',
-    password: 'hash',
+    password: 'test-hash',
     isAgeVerified: true,
   });
   const faction = await Faction.create({ key: 'neon_wraith', name: 'Neon Wraith', color: '#39FF14' });
