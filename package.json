@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "test:e2e:external": "EXTERNAL_E2E=1 playwright test e2e/external-wallet.spec.ts --project=desktop-chromium",
     "test:e2e:progression-staging": "playwright test e2e/progression-staging-smoke.spec.ts",
-    "test:e2e:hosted-staging": "playwright test -c e2e/playwright.hosted-staging.config.ts",
+    "test:e2e:hosted-staging": "node backend/scripts/run-hosted-staging-e2e.js",
     "staging:web3:bootstrap": "node backend/scripts/bootstrap-staging-web3-wallets.js",
     "staging:web3:faucet": "node backend/scripts/cdp-request-staging-faucet.js",
     "staging:web3:deploy": "npm run contracts:deploy:base-sepolia",

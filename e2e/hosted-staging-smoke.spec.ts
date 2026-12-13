@@ -85,8 +85,8 @@ test('mobile nav reaches messages', async ({ page }, testInfo) => {
   await loginHostedStaging(page, email, password);
   await page.getByLabel('Open navigation').click();
   await page.getByRole('button', { name: 'MESSAGES' }).first().click();
-  await expect(page.getByPlaceholder('Search users...').or(page.getByText(/No conversations/i)).first()).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(
+    page.getByPlaceholder('Search users...').or(page.getByText(/No conversations/i)).first(),
+  ).toBeVisible({ timeout: 20_000 });
   expect(failures, failures.join('\n')).toEqual([]);
 });
