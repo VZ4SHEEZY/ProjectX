@@ -17,6 +17,8 @@ interface Tip {
 
 interface DashboardStats {
   totalEarnings: string;
+  totalGrossTips?: string;
+  totalPlatformFees?: string;
   totalTips: number;
   avgTip: string;
   pendingTips: number;
@@ -87,15 +89,30 @@ const CreatorDashboard: React.FC<CreatorDashboardProps> = ({ isCreator, userToke
   return (
     <div className="space-y-6">
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* Confirmed test token receipts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-gradient-to-br from-pink-600/20 to-pink-600/5 border border-pink-600/30 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-gray-400 text-xs font-mono uppercase tracking-widest">Confirmed test token receipts</p>
+            <p className="text-gray-400 text-xs font-mono uppercase tracking-widest">Net earnings</p>
             <DollarSign className="text-pink-500" size={16} />
           </div>
           <p className="text-3xl font-bold text-pink-500">${stats?.totalEarnings}</p>
-          <p className="text-xs text-gray-500 mt-1">USDC on Base Sepolia</p>
+          <p className="text-xs text-gray-500 mt-1">80% creator share · Base Sepolia</p>
+        </div>
+        <div className="bg-gradient-to-br from-purple-600/20 to-purple-600/5 border border-purple-600/30 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-gray-400 text-xs font-mono uppercase tracking-widest">Gross tips</p>
+            <Gift className="text-purple-500" size={16} />
+          </div>
+          <p className="text-3xl font-bold text-purple-400">${stats?.totalGrossTips ?? stats?.totalEarnings}</p>
+          <p className="text-xs text-gray-500 mt-1">Total USDC sent</p>
+        </div>
+        <div className="bg-gradient-to-br from-orange-600/20 to-orange-600/5 border border-orange-600/30 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-gray-400 text-xs font-mono uppercase tracking-widest">Platform fees</p>
+            <TrendingUp className="text-orange-500" size={16} />
+          </div>
+          <p className="text-3xl font-bold text-orange-400">${stats?.totalPlatformFees ?? '0.00'}</p>
+          <p className="text-xs text-gray-500 mt-1">20% testnet treasury share</p>
         </div>
 
         {/* Total Tips */}

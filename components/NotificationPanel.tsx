@@ -4,7 +4,7 @@ import { userAPI } from '../services/api';
 
 interface Notification {
   _id: string;
-  type: 'follow' | 'like' | 'comment' | 'reply' | 'mention' | 'faction_win' | 'faction_update' | 'rank_up' | 'top_post' | 'message';
+  type: 'follow' | 'like' | 'comment' | 'reply' | 'mention' | 'faction_win' | 'faction_update' | 'rank_up' | 'top_post' | 'message' | 'tip';
   actor?: {
     _id: string;
     username: string;
@@ -19,7 +19,7 @@ interface Notification {
     mediaUrl: string;
     title: string;
   };
-  metadata?: { factionName?: string };
+  metadata?: { factionName?: string; senderId?: string };
 }
 
 interface NotificationPanelProps {
@@ -28,7 +28,7 @@ interface NotificationPanelProps {
   onUserClick?: (username: string) => void;
   onFactionClick?: (key: string) => void;
   onPostClick?: (postId: string) => void;
-  onMessagesClick?: () => void;
+  onMessagesClick?: (senderId?: string) => void;
   onProgressionClick?: () => void;
 }
 
@@ -105,7 +105,10 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
     if (notification.metadata?.factionName && ['faction_win','faction_update'].includes(notification.type)) {
       onFactionClick?.(notification.metadata.factionName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
     } else if (notification.post?._id) onPostClick?.(notification.post._id);
-    else if (notification.type === 'message') onMessagesClick?.();
+    else if (notification.type === 'message') {
+      const senderId = notification.metadata?.senderId || notification.actor?._id;
+      onMessagesClick?.(senderId);
+    }
     else if (notification.type === 'rank_up') onProgressionClick?.();
     else if (notification.actor?.username) handleUserClick(notification.actor.username);
     onClose();
@@ -130,6 +133,8 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
         return '🔥';
       case 'message':
         return '✉️';
+      case 'tip':
+        return '💸';
       default:
         return '🔔';
     }

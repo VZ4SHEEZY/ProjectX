@@ -78,3 +78,25 @@ test('direct message creates a message notification and supports mark read', asy
   const unreadMessages = await Message.countDocuments({ recipient: b._id, read: false });
   assert.equal(unreadMessages, 1);
 });
+
+test('follow notification is suppressed when recipient disabled follow alerts', async () => {
+  const fan = await makeUser('fan2');
+  const creator = await makeUser('creator2', {
+    isCreator: true,
+    notificationSettings: { follows: false, likes: true, comments: true, messages: true, tips: true },
+  });
+  const res = await request(app).post(`/api/users/${creator._id}/follow`).set(auth(fan));
+  assert.equal(res.status, 200);
+  assert.equal(await Notification.countDocuments({ recipient: creator._id, type: 'follow' }), 0);
+});
+
+test('message notification is suppressed when recipient disabled message alerts', async () => {
+  const a = await makeUser('alice2');
+  const b = await makeUser('bob2', { notificationSettings: { messages: false, follows: true, likes: true, comments: true, tips: true } });
+  const sent = await request(app).post('/api/messages').set(auth(a)).send({
+    recipientId: String(b._id),
+    content: 'should not notify',
+  });
+  assert.equal(sent.status, 200);
+  assert.equal(await Notification.countDocuments({ recipient: b._id, type: 'message' }), 0);
+});

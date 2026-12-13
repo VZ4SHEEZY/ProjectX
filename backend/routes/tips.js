@@ -11,6 +11,7 @@ const { canViewProfile, canViewPost } = require('../services/accessPolicy');
 const { requireAdmin } = require('../middleware/admin');
 const Post = require('../models/Post');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
+const { createNotification } = require('./notifications');
 
 const router = express.Router();
 const INTENT_TTL_MS = 15 * 60 * 1000;
@@ -159,7 +160,22 @@ router.post('/intents/:id/confirm', protect, async (req, res) => {
       return res.json({ success: true, duplicate: true, tip: publicTip(tip) });
     }
     if (tip.expiresAt < new Date() && !tip.txHash) return res.status(410).json({ error: 'Tip intent expired' });
+    const notifyOnConfirm = tip.txStatus === 'pending';
     const { result, tip: receipt } = await confirmTip(tip, req.body.txHash);
+    if (notifyOnConfirm && !result.pending && receipt.txStatus === 'confirmed') {
+      const sender = await User.findById(receipt.sender).select('username');
+      await createNotification(
+        receipt.creator,
+        receipt.sender,
+        'tip',
+        {
+          message: `${sender?.username || 'Someone'} sent ${receipt.amount} USDC on Base Sepolia (testnet)`,
+          post: receipt.post || undefined,
+          metadata: { tipId: String(receipt._id), txHash: receipt.txHash, amount: receipt.amount },
+        },
+        req.app.get('io')
+      );
+    }
     return res.status(result.pending ? 202 : 200).json({ success: !result.pending, pending: result.pending, tip: publicTip(receipt) });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ error: 'Transaction was already used for another payment' });

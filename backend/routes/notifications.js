@@ -3,6 +3,7 @@ const router = express.Router();
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const { protect } = require('../middleware/auth');
+const { recipientAllowsNotification } = require('../services/notificationPreferences');
 
 // Get all notifications for current user
 // GET /api/notifications
@@ -134,6 +135,9 @@ async function createNotification(recipientId, actorId, type, options = {}, io =
   try {
     // Don't notify users of their own actions
     if (recipientId.toString() === actorId.toString()) {
+      return null;
+    }
+    if (!(await recipientAllowsNotification(recipientId, type))) {
       return null;
     }
 

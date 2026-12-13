@@ -4,9 +4,11 @@ const API = process.env.HOSTED_STAGING_API_URL || 'https://cyberdope-api-staging
 const FE = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.vercel.app';
 
 test.describe('hosted staging monetization readiness', () => {
-  test('contract status reports testnet metadata', async ({ request }) => {
+  test('staging API health reports testnet payment readiness', async ({ request }) => {
     const health = await request.get(`${API}/api/health`);
     expect(health.ok()).toBeTruthy();
+    const healthBody = await health.json();
+    expect(healthBody.environment).toBe('staging');
     const res = await request.get(`${API}/api/tips/contract/status`);
     expect(res.ok()).toBeTruthy();
     const body = await res.json();

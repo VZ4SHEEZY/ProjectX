@@ -181,15 +181,27 @@ async function loadEarnings(userId) {
 
     const [totals] = await Tip.aggregate([
       { $match: { creator: userId, txStatus: 'confirmed' } },
-      { $group: { _id: null, total: { $sum: { $toDecimal: '$creatorAmount' } }, count: { $sum: 1 } } }
+      {
+        $group: {
+          _id: null,
+          net: { $sum: { $toDecimal: '$creatorAmount' } },
+          gross: { $sum: { $toDecimal: '$amount' } },
+          platformFees: { $sum: { $toDecimal: '$platformAmount' } },
+          count: { $sum: 1 },
+        },
+      },
     ]);
-    const totalEarnings = ethers.parseUnits(totals?.total?.toString() || '0', 6);
+    const netUnits = ethers.parseUnits(totals?.net?.toString() || '0', 6);
+    const grossUnits = ethers.parseUnits(totals?.gross?.toString() || '0', 6);
+    const feeUnits = ethers.parseUnits(totals?.platformFees?.toString() || '0', 6);
     const totalTips = totals?.count || 0;
-    const avgTip = totalTips ? ethers.formatUnits(totalEarnings / BigInt(totalTips), 6) : '0.00';
+    const avgTip = totalTips ? ethers.formatUnits(grossUnits / BigInt(totalTips), 6) : '0.00';
 
     return {
       stats: {
-        totalEarnings: ethers.formatUnits(totalEarnings, 6),
+        totalEarnings: ethers.formatUnits(netUnits, 6),
+        totalGrossTips: ethers.formatUnits(grossUnits, 6),
+        totalPlatformFees: ethers.formatUnits(feeUnits, 6),
         totalTips,
         avgTip,
         pendingTips: await Tip.countDocuments({

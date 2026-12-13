@@ -19,7 +19,7 @@ const safeUrl = value => {
 
 function validateProfileUpdate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'Profile update must be an object' };
-  const allowed = new Set(['displayName','bio','avatar','banner','location','website','socialLinks','theme','profileLayout','profilePrivacy','isPrivate','showOnlineStatus','allowDMs','dmAudience','friendRequestAudience']);
+  const allowed = new Set(['displayName','bio','avatar','banner','location','website','socialLinks','theme','profileLayout','profilePrivacy','isPrivate','showOnlineStatus','allowDMs','dmAudience','friendRequestAudience','notificationSettings']);
   const unknown = Object.keys(body).filter(key => !allowed.has(key));
   if (unknown.length) return { error: `Unsupported profile fields: ${unknown.join(', ')}` };
   const update = {};
@@ -52,6 +52,20 @@ function validateProfileUpdate(body) {
     if (!body.profileLayout || typeof body.profileLayout !== 'object' || Array.isArray(body.profileLayout)) return { error: 'profileLayout must be an object' };
     const unknownLayout = Object.keys(body.profileLayout).filter(key => !LAYOUT_KEYS.has(key)); if (unknownLayout.length) return { error: `Unsupported layout fields: ${unknownLayout.join(', ')}` };
     const layout = {}; for (const [key,value] of Object.entries(body.profileLayout)) { if (!Array.isArray(value) || value.length > 20 || value.some(item => !MODULES.has(item))) return { error: `${key} contains unsupported modules` }; layout[key] = [...new Set(value)]; } update.profileLayout = layout;
+  }
+  if (body.notificationSettings !== undefined) {
+    if (!body.notificationSettings || typeof body.notificationSettings !== 'object' || Array.isArray(body.notificationSettings)) {
+      return { error: 'notificationSettings must be an object' };
+    }
+    const keys = ['newPost', 'likes', 'comments', 'follows', 'messages', 'tips'];
+    const settings = {};
+    for (const key of keys) {
+      if (body.notificationSettings[key] === undefined) continue;
+      if (typeof body.notificationSettings[key] !== 'boolean') return { error: `notificationSettings.${key} must be boolean` };
+      settings[key] = body.notificationSettings[key];
+    }
+    if (!Object.keys(settings).length) return { error: 'notificationSettings must include at least one preference' };
+    update.notificationSettings = settings;
   }
   return { update };
 }

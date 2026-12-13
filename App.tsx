@@ -754,7 +754,11 @@ const App: React.FC = () => {
         }}
         onFactionClick={(key) => { navigateTo('factions', key); setIsNotificationsOpen(false); }}
         onPostClick={(postId) => { setActivePostId(postId); setIsCommentsOpen(true); setIsNotificationsOpen(false); }}
-        onMessagesClick={() => { navigateTo('messages'); setIsNotificationsOpen(false); }}
+        onMessagesClick={(senderId) => {
+          if (senderId) setMessageRecipientId(senderId);
+          navigateTo('messages');
+          setIsNotificationsOpen(false);
+        }}
         onProgressionClick={() => { navigateTo('profile'); setIsNotificationsOpen(false); }}
       />}
 

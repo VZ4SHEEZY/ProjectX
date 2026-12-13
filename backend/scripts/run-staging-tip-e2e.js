@@ -134,16 +134,34 @@ async function main() {
   }
 
   const senderHistory = await api('GET', '/api/tips/user', { token });
-  const creatorEarnings = await api('GET', '/api/creator/earnings', { token: (await api('POST', '/api/auth/login', { body: { username: creatorUser.username, password: `demo-seed-cyberdope_v1_demo` } })).json.token }).catch(() => ({ status: 0 }));
+  const demoPassword = process.env.STAGING_DEMO_USER_PASSWORD || 'demo-seed-cyberdope_v1_demo';
+  const creatorLogin = await api('POST', '/api/auth/login', { body: { username: creatorUser.username, password: demoPassword } });
+  const creatorToken = creatorLogin.json?.token;
+  const creatorEarnings = creatorToken
+    ? await api('GET', '/api/creator/earnings', { token: creatorToken })
+    : { status: 0, json: {} };
+  const stats = creatorEarnings.json?.stats;
+  const earningsOk = creatorEarnings.status === 200
+    && stats
+    && Number(stats.totalGrossTips) >= 0
+    && Number(stats.totalPlatformFees) >= 0
+    && Number(stats.totalEarnings) >= 0;
 
   console.log(JSON.stringify({
-    ok: confirm.status === 200,
+    ok: confirm.status === 200 && earningsOk,
     txHash: tipReceipt.hash,
     confirmStatus: confirm.status,
     tip: confirm.json?.tip,
     senderTipsCount: senderHistory.json?.tips?.length,
+    creatorEarnings: stats ? {
+      totalGrossTips: stats.totalGrossTips,
+      totalPlatformFees: stats.totalPlatformFees,
+      totalEarnings: stats.totalEarnings,
+      totalTips: stats.totalTips,
+    } : null,
     contractStatus: (await api('GET', '/api/tips/contract/status')).json?.contract,
   }, null, 2));
+  if (confirm.status !== 200) process.exitCode = 1;
 }
 
 main().catch(err => { console.error(err.message); process.exitCode = 1; });

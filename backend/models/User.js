@@ -156,7 +156,8 @@ const userSchema = new mongoose.Schema({
     likes: { type: Boolean, default: true },
     comments: { type: Boolean, default: true },
     follows: { type: Boolean, default: true },
-    messages: { type: Boolean, default: true }
+    messages: { type: Boolean, default: true },
+    tips: { type: Boolean, default: true },
   },
 
   // Extended profile fields
@@ -239,6 +240,13 @@ userSchema.methods.toPublicProfile = function(options = {}) {
     profile.isCreatorVerified = profile.verification.creatorIdentity.verified;
     // Platform authority is account-private. Public profile APIs never expose it.
     profile.isAdmin = this.isAdmin === true;
+    profile.notificationSettings = this.notificationSettings || {};
+    profile.dmAudience = this.dmAudience;
+    profile.friendRequestAudience = this.friendRequestAudience;
+    profile.profilePrivacy = this.profilePrivacy;
+    profile.isPrivate = this.isPrivate;
+    profile.showOnlineStatus = this.showOnlineStatus;
+    profile.allowDMs = this.allowDMs;
   }
   if (profile.theme) {
     const theme = profile.theme.toObject ? profile.theme.toObject() : profile.theme;

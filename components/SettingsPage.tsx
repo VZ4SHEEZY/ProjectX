@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   X, User, Bell, Shield, Wallet, Palette, Globe, 
   Lock, Eye, EyeOff, Moon, Sun, ChevronRight, 
@@ -7,7 +7,7 @@ import {
   Key, Fingerprint, Mail, Smartphone
 } from 'lucide-react';
 import GlitchButton from './GlitchButton';
-import { uploadAPI, userAPI, profileAPI } from '../services/api';
+import { authAPI, uploadAPI, userAPI, profileAPI } from '../services/api';
 import { User as UserType } from '../types';
 import TopFriendsEditor from './TopFriendsEditor';
 
@@ -36,12 +36,11 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
   const [displayName, setDisplayName] = useState(currentUser.name);
   const [bio, setBio] = useState(currentUser.bio || '');
   
-  // Notification settings
-  const [emailNotifs, setEmailNotifs] = useState(true);
-  const [pushNotifs, setPushNotifs] = useState(true);
-  const [tipAlerts, setTipAlerts] = useState(true);
-  const [subAlerts, setSubAlerts] = useState(true);
-  const [mentionAlerts, setMentionAlerts] = useState(true);
+  const [notifFollows, setNotifFollows] = useState(true);
+  const [notifLikes, setNotifLikes] = useState(true);
+  const [notifComments, setNotifComments] = useState(true);
+  const [notifMessages, setNotifMessages] = useState(true);
+  const [notifTips, setNotifTips] = useState(true);
   
   // Privacy settings
   const [showOnlineStatus, setShowOnlineStatus] = useState(true);
@@ -63,13 +62,47 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    void authAPI.getMe().then((response) => {
+      const me = response.data?.user;
+      if (!me) return;
+      const settings = me.notificationSettings || {};
+      setNotifFollows(settings.follows !== false);
+      setNotifLikes(settings.likes !== false);
+      setNotifComments(settings.comments !== false);
+      setNotifMessages(settings.messages !== false);
+      setNotifTips(settings.tips !== false);
+      if (me.dmAudience) setDmAudience(me.dmAudience);
+      if (me.friendRequestAudience) setFriendRequestAudience(me.friendRequestAudience);
+      if (me.profilePrivacy) setProfilePrivacy(me.profilePrivacy);
+      if (typeof me.isPrivate === 'boolean') setPrivateAccount(me.isPrivate);
+      if (typeof me.showOnlineStatus === 'boolean') setShowOnlineStatus(me.showOnlineStatus);
+    }).catch(() => {});
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSave = async () => {
     setIsSaving(true);
     setSaveError('');
     try {
-      await userAPI.updateProfile({ displayName, bio, profilePrivacy, isPrivate: privateAccount, dmAudience, friendRequestAudience });
+      await userAPI.updateProfile({
+        displayName,
+        bio,
+        profilePrivacy,
+        isPrivate: privateAccount,
+        dmAudience,
+        friendRequestAudience,
+        showOnlineStatus,
+        notificationSettings: {
+          follows: notifFollows,
+          likes: notifLikes,
+          comments: notifComments,
+          messages: notifMessages,
+          tips: notifTips,
+        },
+      });
       await profileAPI.updateMine({ displayName, bio, profilePrivacy, isPrivate: privateAccount, dmAudience, friendRequestAudience }, { factionStarterTheme });
       onProfileUpdate?.({ displayName, bio });
       onClose();
@@ -82,6 +115,8 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
 
   const tabs = [
     { id: 'profile', label: 'Profile', icon: User },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'privacy', label: 'Privacy', icon: Shield },
   ];
 
   const handleAvatarUpload = async (file?: File) => {
@@ -245,12 +280,13 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
               <div className="space-y-6 animate-in fade-in">
                 <h3 className="text-white font-bold text-lg mb-4">Notification Preferences</h3>
                 
+                <p className="text-xs text-gray-500">In-app notifications on CyberDope. Email and push are not available in V1.</p>
                 {[
-                  { id: 'email', label: 'Email Notifications', desc: 'Receive updates via email', state: emailNotifs, setState: setEmailNotifs, icon: Mail },
-                  { id: 'push', label: 'Push Notifications', desc: 'Browser and mobile notifications', state: pushNotifs, setState: setPushNotifs, icon: Smartphone },
-                  { id: 'tips', label: 'Tip Alerts', desc: 'When someone sends you a tip', state: tipAlerts, setState: setTipAlerts, icon: Wallet },
-                  { id: 'subs', label: 'Subscription Alerts', desc: 'New subscribers and renewals', state: subAlerts, setState: setSubAlerts, icon: User },
-                  { id: 'mentions', label: 'Mentions', desc: 'When someone mentions you', state: mentionAlerts, setState: setMentionAlerts, icon: Bell },
+                  { id: 'follows', label: 'Follows', desc: 'When someone follows you', state: notifFollows, setState: setNotifFollows, icon: User },
+                  { id: 'likes', label: 'Likes', desc: 'When someone likes your post', state: notifLikes, setState: setNotifLikes, icon: Bell },
+                  { id: 'comments', label: 'Comments & replies', desc: 'When someone comments on your content', state: notifComments, setState: setNotifComments, icon: Mail },
+                  { id: 'messages', label: 'Direct messages', desc: 'When you receive a new DM', state: notifMessages, setState: setNotifMessages, icon: Smartphone },
+                  { id: 'tips', label: 'Testnet tip receipts', desc: 'When a Base Sepolia tip is confirmed', state: notifTips, setState: setNotifTips, icon: Wallet },
                 ].map((item) => (
                   <div key={item.id} className="flex items-center justify-between p-4 bg-black/50 border border-gray-800 rounded-lg">
                     <div className="flex items-center gap-3">

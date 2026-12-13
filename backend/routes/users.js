@@ -183,7 +183,7 @@ router.put('/profile', protect, async (req, res) => {
     if (validation.error) return res.status(400).json({ success: false, message: validation.error });
     const updateFields = {};
     for (const [key, value] of Object.entries(validation.update)) {
-      if (['theme', 'socialLinks', 'profileLayout'].includes(key)) {
+      if (['theme', 'socialLinks', 'profileLayout', 'notificationSettings'].includes(key)) {
         for (const [nestedKey, nestedValue] of Object.entries(value)) updateFields[`${key}.${nestedKey}`] = nestedValue;
       } else updateFields[key] = value;
     }
