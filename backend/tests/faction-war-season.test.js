@@ -2,9 +2,23 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 const request = require('supertest');
 const express = require('express');
 const { getWarSeasonPreview } = require('../services/factionWarSeason');
+
+let mongo;
+
+test.before(async () => {
+  mongo = await MongoMemoryServer.create();
+  await mongoose.connect(mongo.getUri());
+});
+
+test.after(async () => {
+  await mongoose.disconnect();
+  await mongo.stop();
+});
 
 test('war season preview is non-combat and progression-sourced', () => {
   const season = getWarSeasonPreview();
