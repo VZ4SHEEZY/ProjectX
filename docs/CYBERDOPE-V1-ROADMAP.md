@@ -8,6 +8,17 @@
 
 **Effort:** XS &lt;1 dev-day · S 1–3 days · M 1–2 weeks · L 2–4 weeks · XL 4+ weeks (one strong full-stack engineer; parallel work reduces calendar time).
 
+**Permanent workstreams (2026-12-14):**
+
+| Workstream | Budget | Artifact |
+|------------|--------|----------|
+| Product design, UX, usability | **~25–30%** ongoing effort | `docs/UX-BACKLOG.md` |
+| Autonomous execution reliability | Enabler for all packages | `docs/ORCHESTRATION-RELIABILITY.md`, `scripts/cybot/` |
+| Civilization / Outrider / rewards | Core product | Phases 5b–5f, `REWARDS-ECONOMY-MATRIX.md` |
+| GPS territory foundations | Strategic, non-live gameplay | `docs/GPS-TERRITORY-STRATEGIC-WORKSTREAM.md`, `backend/territory/` |
+
+Every **user-facing package** must include UX acceptance criteria, desktop + mobile browser verification, and visual review before completion (see UX backlog template).
+
 ---
 
 ## 1. Product surfaces (every major route and shell)

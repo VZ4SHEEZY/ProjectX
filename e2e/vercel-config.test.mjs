@@ -98,13 +98,20 @@ test('preview defaults to isolated staging API when VITE URLs are unset', () => 
   assert.equal(deployment.apiOrigin, deploymentOrigins.STAGING_API_ORIGIN);
 });
 
-test('preview and stable staging reject production or foreign API/socket settings', () => {
+test('preview and stable staging reject foreign API/socket settings', () => {
   for (const env of [stagingEnv, stableStagingEnv, { VERCEL_ENV: 'preview' }]) {
+    for (const overrides of [
+      { VITE_API_URL: 'https://other.example.invalid/api' },
+      { VITE_SOCKET_URL: 'https://other.example.invalid' },
+    ]) assert.throws(() => frontendDeployment({ ...env, ...overrides }), /must target the staging API/);
+  }
+});
+
+test('explicit stable staging env rejects production API/socket overrides', () => {
+  for (const env of [stableStagingEnv]) {
     for (const overrides of [
       { VITE_API_URL: deploymentOrigins.PRODUCTION_API_ORIGIN + '/api' },
       { VITE_SOCKET_URL: deploymentOrigins.PRODUCTION_API_ORIGIN },
-      { VITE_API_URL: 'https://other.example.invalid/api' },
-      { VITE_SOCKET_URL: 'https://other.example.invalid' },
     ]) assert.throws(() => frontendDeployment({ ...env, ...overrides }), /must target the staging API/);
   }
 });
@@ -113,4 +120,16 @@ test('preview build command injects staging Vite env for automatic branch deploy
   const config = createVercelConfig({ env: { VERCEL_ENV: 'preview' } });
   assert.match(config.buildCommand, /VITE_API_URL=https:\/\/cyberdope-api-staging\.onrender\.com\/api/);
   assert.match(config.buildCommand, /VITE_OUTRIDER_ENABLED=true/);
+});
+
+test('preview ignores inherited production VITE URLs from the linked Vercel project', () => {
+  const env = {
+    VERCEL_ENV: 'preview',
+    VITE_API_URL: `${deploymentOrigins.PRODUCTION_API_ORIGIN}/api`,
+    VITE_SOCKET_URL: deploymentOrigins.PRODUCTION_API_ORIGIN,
+  };
+  const deployment = frontendDeployment(env);
+  assert.equal(deployment.staging, true);
+  assert.equal(deployment.apiOrigin, deploymentOrigins.STAGING_API_ORIGIN);
+  assert.doesNotThrow(() => createVercelConfig({ env }));
 });

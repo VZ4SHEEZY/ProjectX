@@ -9,6 +9,16 @@
 | `Await` task **aborted** on long shell | UI/context watcher timeout | Read terminal log + `NPM_TEST_EXIT=` / exit code — **not** a failed test unless exit ≠ 0 |
 | Backend suite ~8–9 min on Bob | Normal | Use `tee` log; poll `ℹ fail 0` in log |
 | Staging HTTP **429** | Rate limit on rapid health/login polls | Space requests 2–3s; use single login token per verification script |
+| Piped to `tail` shows exit 0 | **False green** | Use `durable-job.mjs` or `tee` + real exit code |
+
+**Durable jobs:** `docs/ORCHESTRATION-RELIABILITY.md` · `node scripts/cybot/durable-job.mjs <id> '<cmd>'`
+
+## Last CI / deploy targets
+
+| Target | Commit | Status |
+|--------|--------|--------|
+| `discover-direct` CI | `5fe2db1` | verify via `scripts/cybot/watch-github-ci.mjs` |
+| Vercel preview (branch) | `5fe2db1` | staging `VITE_*` defaults in `vercel-config.mjs` |
 
 ## Last completed gates
 

@@ -14,6 +14,30 @@ function socketOrigin(origin) {
   return url.origin;
 }
 
+/** Vercel Preview often inherits production VITE_* from the linked project — never treat that as authoritative. */
+function resolvedViteTargets(env, { staging, production, defaultApiBase, releaseAStaging }) {
+  let apiUrl = env.VITE_API_URL;
+  let socketUrl = env.VITE_SOCKET_URL;
+  if (staging && !releaseAStaging && env.VERCEL_ENV === 'preview') {
+    try {
+      if (apiUrl && originOf(apiUrl, 'VITE_API_URL') === PRODUCTION_API_ORIGIN) apiUrl = undefined;
+    } catch { apiUrl = undefined; }
+    try {
+      if (socketUrl && originOf(socketUrl, 'VITE_SOCKET_URL') === PRODUCTION_API_ORIGIN) socketUrl = undefined;
+    } catch { socketUrl = undefined; }
+  }
+  if (production) {
+    return {
+      apiUrl: apiUrl || `${PRODUCTION_API_ORIGIN}/api`,
+      socketUrl: socketUrl || PRODUCTION_API_ORIGIN,
+    };
+  }
+  return {
+    apiUrl: apiUrl || `${defaultApiBase}/api`,
+    socketUrl: socketUrl || defaultApiBase,
+  };
+}
+
 export function frontendDeployment(env = process.env) {
   const releaseAStaging = env.CYBERDOPE_RELEASE_A_STAGING === 'true';
   const staging = env.VITE_DEPLOYMENT_ENV === 'staging' || (env.VERCEL_ENV === 'preview' && !releaseAStaging);
@@ -23,8 +47,9 @@ export function frontendDeployment(env = process.env) {
     : staging
       ? STAGING_API_ORIGIN
       : PRODUCTION_API_ORIGIN;
-  const apiOrigin = originOf(env.VITE_API_URL || `${defaultApiBase}/api`, 'VITE_API_URL');
-  const socketOriginBinding = originOf(env.VITE_SOCKET_URL || defaultApiBase, 'VITE_SOCKET_URL');
+  const { apiUrl, socketUrl } = resolvedViteTargets(env, { staging, production, defaultApiBase, releaseAStaging });
+  const apiOrigin = originOf(apiUrl, 'VITE_API_URL');
+  const socketOriginBinding = originOf(socketUrl, 'VITE_SOCKET_URL');
 
   if (releaseAStaging && (apiOrigin !== RELEASE_A_STAGING_API_ORIGIN || socketOriginBinding !== RELEASE_A_STAGING_API_ORIGIN)) {
     throw new Error('Release A staging must target the isolated Release A staging API');
