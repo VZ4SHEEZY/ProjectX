@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const validator = require('validator');
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const PlatformRole = require('../models/PlatformRole');
@@ -81,6 +82,9 @@ async function bootstrapStagingPlatformOwner(options = {}) {
   } else {
     user.username = OWNER_USERNAME;
     user.isActive = true;
+    if (options.email && validator.isEmail(String(options.email))) {
+      user.email = validator.normalizeEmail(String(options.email), { gmail_remove_dots: false }) || String(options.email).toLowerCase();
+    }
     if (password) user.password = password;
     await user.save();
   }

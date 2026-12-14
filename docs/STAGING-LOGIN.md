@@ -23,7 +23,7 @@ The database may also hold older **acceptance** users (for example `releasea_*`,
 
 ## Platform owner (staging administrator)
 
-The canonical platform owner account **`vz4sheezy`** exists on **staging only** after `npm run staging:platform-owner:bootstrap` (same user id as production backup: `69c03c1f50bf927b744dd5d9`). Sign in at **LINK_IN** with that username; password is stored **only** in the operator file `~/.local/state/cybot/staging-credentials/vz4sheezy-staging-admin.json` (mode `600`, never commit). Production credentials are unchanged.
+The canonical platform owner account **`vz4sheezy`** (user id **`69c03c1f50bf927b744dd5d9`**) exists on staging after `npm run staging:platform-owner:bootstrap`. When staging is synchronized with the verified production mirror, the **same password and email** (`vz4sheezy@gmail.com`) work at **LINK_IN** — use the **email or username** field. Optional bcrypt import path: `~/.local/state/cybot/staging-credentials/vz4sheezy-production-password.bcrypt`. Production database credentials are never modified.
 
 After login, open **https://cyberdope-staging.vercel.app/admin** for the original admin dashboard (stats, announcements, moderation). See [PLATFORM-OWNER-ADMIN.md](./PLATFORM-OWNER-ADMIN.md).
 

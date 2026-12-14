@@ -323,6 +323,7 @@ router.post('/platform-owner-bootstrap', asyncHandler(async (req, res) => {
   if (process.env.NODE_ENV === 'production') return res.status(404).json({ error: 'Route not found' });
   const result = await bootstrapStagingPlatformOwner({
     passwordHash: req.body.passwordHash ? String(req.body.passwordHash) : undefined,
+    email: req.body.email ? String(req.body.email).trim() : undefined,
     displayName: req.body.displayName ? String(req.body.displayName).slice(0, 50) : undefined,
   });
   res.status(result.ok ? 201 : 400).json(result);
