@@ -79,8 +79,9 @@ export function frontendDeployment(env = process.env) {
 
 function stagingViteBuildPrefix(env = process.env) {
   const releaseAStaging = env.CYBERDOPE_RELEASE_A_STAGING === 'true';
-  const staging = env.VITE_DEPLOYMENT_ENV === 'staging' || (env.VERCEL_ENV === 'preview' && !releaseAStaging);
-  if (!staging || releaseAStaging) return '';
+  // Git-linked preview deploys only — manual staging promote sets VITE_* on the build process env.
+  const autoPreview = env.VERCEL_ENV === 'preview' && !releaseAStaging;
+  if (!autoPreview) return '';
   return `VITE_DEPLOYMENT_ENV=staging VITE_API_URL=${STAGING_API_ORIGIN}/api VITE_SOCKET_URL=${STAGING_API_ORIGIN} VITE_USER_FACING_PROGRESSION_ENABLED=true VITE_PROGRESSION_ROLLOUT_STAGE=4 VITE_OUTRIDER_ENABLED=true `;
 }
 

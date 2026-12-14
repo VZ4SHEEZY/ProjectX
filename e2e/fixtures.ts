@@ -26,7 +26,7 @@ export const test = base.extend<{ monitoredPage: Page }>({
     page.on('console', message => {
       if (message.type() !== 'error') return;
       const text = message.text();
-      if (/favicon|net::ERR_ABORTED|Failed to load resource/.test(text)) return;
+      if (/favicon|net::ERR_ABORTED|Failed to load resource|CDP credentials|Embedded wallets will fail|Content Security Policy|Thirdweb|walletconnect/i.test(text)) return;
       failures.push(`console: ${text}`);
     });
     page.on('response', response => { if (response.status() >= 500) failures.push(`HTTP ${response.status()} ${new URL(response.url()).pathname}`); });

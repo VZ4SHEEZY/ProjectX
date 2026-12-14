@@ -217,7 +217,7 @@ const TipModal: React.FC<TipModalProps> = ({ isOpen, onClose, creatorId }) => {
   return (
     <>
       <div className="fixed inset-0 z-[10000] bg-black/80 backdrop-blur-md" onClick={busy ? undefined : onClose} />
-      <div className="fixed bottom-0 left-0 z-[10001] w-full rounded-t-xl border-t-2 border-[#39FF14] bg-[#0a0a0a] shadow-[0_-10px_40px_rgba(57,255,20,0.2)] md:bottom-auto md:left-1/2 md:top-1/2 md:w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border-2">
+      <div data-testid="tip-modal" className="fixed bottom-0 left-0 z-[10001] w-full rounded-t-xl border-t-2 border-[#39FF14] bg-[#0a0a0a] shadow-[0_-10px_40px_rgba(57,255,20,0.2)] md:bottom-auto md:left-1/2 md:top-1/2 md:w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border-2">
         <div className="flex w-full justify-center pt-2 md:hidden"><div className="h-1 w-12 rounded-full bg-gray-700" /></div>
         <div className="p-6">
           <div className="mb-6 flex items-start justify-between">
@@ -230,31 +230,31 @@ const TipModal: React.FC<TipModalProps> = ({ isOpen, onClose, creatorId }) => {
 
           <p className="mb-3 text-xs text-amber-300">Testnet only. Test tokens have no monetary value.</p>
           {status === 'success' ? (
-            <div className="flex flex-col items-center justify-center gap-6 py-10">
+            <div data-testid="tip-status-success" className="flex flex-col items-center justify-center gap-6 py-10">
               <CheckCircle className="h-16 w-16 text-[#39FF14] drop-shadow-[0_0_15px_rgba(57,255,20,0.5)]" />
               <div className="text-center font-mono">
                 <h3 className="text-xl font-bold tracking-widest text-white">TIP CONFIRMED</h3>
-                <p className="mt-2 text-xs text-gray-400">{successMessage}</p>
+                <p data-testid="tip-duplicate-message" className="mt-2 text-xs text-gray-400">{successMessage}</p>
                 {txHash && <a className="mt-3 block break-all text-xs text-[#39FF14]" href={`https://sepolia.basescan.org/tx/${txHash}`} target="_blank" rel="noreferrer">View testnet receipt: {txHash}</a>}
               </div>
               <GlitchButton onClick={onClose}>DONE</GlitchButton>
             </div>
           ) : status === 'pending' ? (
-            <div className="flex flex-col items-center justify-center gap-6 py-8 text-yellow-300">
+            <div data-testid="tip-status-pending" className="flex flex-col items-center justify-center gap-6 py-8 text-yellow-300">
               <Loader className="h-14 w-14 animate-spin" />
               <div className="text-center font-mono">
                 <h3 className="text-xl font-bold tracking-widest">TIP PENDING</h3>
                 <p className="mt-2 text-xs text-white">Transaction mined; waiting for 3 Base Sepolia confirmations.</p>
                 {txHash && <p className="mt-3 break-all text-[10px] text-yellow-300">TX: {txHash}</p>}
               </div>
-              <GlitchButton onClick={() => confirmTip()}>CHECK CONFIRMATIONS</GlitchButton>
+              <GlitchButton data-testid="tip-check-confirmations" onClick={() => confirmTip()}>CHECK CONFIRMATIONS</GlitchButton>
             </div>
           ) : status === 'error' ? (
             <div className="flex flex-col items-center justify-center gap-6 py-8 text-[#FF00FF]">
               <AlertTriangle className="h-16 w-16" />
               <div className="text-center font-mono">
                 <h3 className="text-xl font-bold tracking-widest">TIP FAILED</h3>
-                <p className="mt-2 text-xs text-white">{errorMessage}</p>
+                <p data-testid="tip-error-message" className="mt-2 text-xs text-white">{errorMessage}</p>
               </div>
               {txHash ? <><p className="text-xs text-yellow-300">A transaction was submitted. Check its receipt before any new payment.</p><GlitchButton onClick={() => confirmTip()}>CHECK EXISTING TRANSACTION</GlitchButton><a href={`https://sepolia.basescan.org/tx/${txHash}`} target="_blank" rel="noreferrer">View testnet receipt</a></> : needApproval && intent ? (
                 <GlitchButton onClick={approveExactAmount}>APPROVE EXACT TIP AMOUNT</GlitchButton>
@@ -286,7 +286,7 @@ const TipModal: React.FC<TipModalProps> = ({ isOpen, onClose, creatorId }) => {
               {intent && needApproval ? (
                 <GlitchButton type="button" onClick={approveExactAmount} fullWidth className="h-12 text-md">APPROVE EXACT TIP AMOUNT</GlitchButton>
               ) : (
-                <GlitchButton type="submit" fullWidth className="h-12 text-md">{intent ? 'CONFIRM IN WALLET' : 'VERIFY PAYMENT DETAILS'}</GlitchButton>
+                <GlitchButton type="submit" data-testid="tip-submit" fullWidth className="h-12 text-md">{intent ? 'CONFIRM IN WALLET' : 'VERIFY PAYMENT DETAILS'}</GlitchButton>
               )}
             </form>
           )}

@@ -6,6 +6,7 @@ import VideoModal from './VideoModal';
 import ProfileV2Modules, { ProfileV2Module } from './ProfileV2Modules';
 import { factionVisualClass, profileThemeStyle, resolveProfileTheme } from '../profileV2Themes';
 import ProgressionPanel from './ProgressionPanel';
+import { FullPageLoader } from './LoadingStates';
 
 interface UserProfilePageProps {
   userId: string;
@@ -117,7 +118,7 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
   if (isLoading) {
     return (
       <div className="w-full h-full bg-black flex items-center justify-center">
-        <div className="text-gray-500">Loading profile...</div>
+        <FullPageLoader message="Syncing profile signal…" />
       </div>
     );
   }

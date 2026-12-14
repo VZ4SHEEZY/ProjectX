@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 const VideoFeed = lazy(() => import('./components/Feed'));
+const CivilizationWelcomeBanner = lazy(() => import('./components/CivilizationWelcomeBanner'));
 const ProfileGrid = lazy(() => import('./components/ProfileGrid'));
 const TipModal = lazy(() => import('./components/TipModal'));
 const UploadModal = lazy(() => import('./components/UploadModal'));
@@ -651,6 +652,9 @@ const App: React.FC = () => {
                 FACTION
               </button>
             </div>
+            <Suspense fallback={null}>
+              <CivilizationWelcomeBanner onOpenExplore={() => navigateTo('explore')} onOpenFactions={() => navigateTo('factions')} />
+            </Suspense>
             {/* Feed Content */}
             <div className="flex-1 overflow-y-auto">
               <VideoFeed 

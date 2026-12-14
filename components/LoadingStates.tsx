@@ -170,7 +170,7 @@ export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size =
 
 // Full Page Loader
 export const FullPageLoader: React.FC<{ message?: string }> = ({ message = 'Loading...' }) => (
-  <div className="fixed inset-0 z-[300] bg-black/90 backdrop-blur flex flex-col items-center justify-center">
+  <div data-testid="branded-page-loader" className="fixed inset-0 z-[300] bg-black/90 backdrop-blur flex flex-col items-center justify-center">
     <div className="relative mb-8">
       <div className="w-20 h-20 rounded-full border-4 border-gray-800" />
       <div className="absolute inset-0 rounded-full border-4 border-[#39FF14] border-t-transparent animate-spin" />

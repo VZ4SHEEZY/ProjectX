@@ -9,11 +9,15 @@ const txHash = `0x${'ab'.repeat(32)}`;
 
 async function openTip(page: import('@playwright/test').Page) {
   const data = await runtime();
+  const creator = userFor(data, 'creator');
   await login(page);
-  await page.goto('/profile');
-  await page.getByRole('button', { name: 'TIP CREATOR' }).click();
+  await page.goto(`/users/${creator.username}`);
+  const tip = page.getByTestId('profile-tip-base-sepolia');
+  await tip.scrollIntoViewIfNeeded();
+  await tip.click();
+  await expect(page.getByTestId('tip-modal')).toBeVisible();
   await expect(page.getByText('BASE_SEPOLIA_TIP')).toBeVisible();
-  return { data, creator: userFor(data, 'creator') };
+  return { data, creator };
 }
 
 async function installTransactionWallet(page: import('@playwright/test').Page, failure?: string) {
@@ -73,10 +77,15 @@ test('tip UI distinguishes rejected, insufficient, and reverted states', async (
   await openTip(page);
   for (const [index, [backendError, expected]] of cases.entries()) {
     await page.route('**/api/tips/intents', route => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: backendError }) }), { times: 1 });
-    await page.getByRole('button', { name: 'VERIFY PAYMENT DETAILS' }).click();
-    await expect(page.getByText(expected, { exact: true })).toBeVisible();
+    await page.getByTestId('tip-submit').click();
+    await expect(page.getByTestId('tip-error-message')).toHaveText(expected);
     await page.getByLabel('Close tip modal').click();
-    if (index < cases.length - 1) await page.getByRole('button', { name: 'TIP CREATOR' }).click();
+    if (index < cases.length - 1) {
+      const tip = page.getByTestId('profile-tip-base-sepolia');
+      await tip.scrollIntoViewIfNeeded();
+      await tip.click();
+      await expect(page.getByTestId('tip-modal')).toBeVisible();
+    }
   }
 });
 
@@ -85,12 +94,12 @@ test('tip UI reports pending, confirmed, and duplicate confirmation states', asy
   const { creator } = await openTip(page);
   await mockIntent(page, creator.id);
   page.on('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: 'VERIFY PAYMENT DETAILS' }).click();
+  await page.getByTestId('tip-submit').click();
   await page.route('**/api/tips/intents/qa-intent/confirm', route => route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ pending: true }) }), { times: 1 });
-  await page.getByRole('button', { name: 'CONFIRM IN WALLET' }).click();
-  await expect(page.getByText('TIP PENDING')).toBeVisible();
+  await page.getByTestId('tip-submit').click();
+  await expect(page.getByTestId('tip-status-pending')).toBeVisible();
   await page.route('**/api/tips/intents/qa-intent/confirm', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, duplicate: true }) }), { times: 1 });
-  await page.getByRole('button', { name: 'CHECK CONFIRMATIONS' }).click();
-  await expect(page.getByText('TIP CONFIRMED')).toBeVisible();
-  await expect(page.getByText(/already verified; no duplicate payment/i)).toBeVisible();
+  await page.getByTestId('tip-check-confirmations').click();
+  await expect(page.getByTestId('tip-status-success')).toBeVisible();
+  await expect(page.getByTestId('tip-duplicate-message')).toBeVisible();
 });

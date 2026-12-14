@@ -363,7 +363,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
   if (visibleVideos.length === 0) {
       const hasNonPlayablePosts = !feedLoading && apiVideos.length > 0;
       return (
-          <div className="w-full h-full flex items-center justify-center bg-black text-center p-8">
+          <div data-testid="feed-empty-state" className="w-full h-full flex items-center justify-center bg-black text-center p-8">
               <div className="border-2 border-[#39FF14] p-8 max-w-sm">
                   <h2 className="text-[#39FF14] font-bold text-lg mb-3 tracking-wider">{independentFactionFeed ? 'INDEPENDENT BY CHOICE' : hasNonPlayablePosts ? 'NO VIDEO SIGNALS' : 'NO CONTENT YET'}</h2>
                   {feedError && (
@@ -376,9 +376,14 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
                           ? 'This tab prioritizes video transmissions. Browse Explore for images and mixed media.'
                           : 'The feed is empty. Be the first to post and shape the network.'}
                   </p>
-                  <button onClick={feedError ? () => loadFeed(1, true) : hasNonPlayablePosts ? onDiscoverPeople : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+                  <button onClick={feedError ? () => loadFeed(1, true) : hasNonPlayablePosts ? onDiscoverPeople : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="min-h-11 px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
                       {feedError ? 'RETRY' : hasNonPlayablePosts ? 'OPEN EXPLORE' : independentFactionFeed ? 'EXPLORE FACTIONS' : activeTab === 'following' ? 'DISCOVER PEOPLE' : 'CREATE POST'}
                   </button>
+                  {!feedError && !hasNonPlayablePosts && activeTab === 'foryou' && (
+                    <button type="button" onClick={onDiscoverPeople} className="min-h-11 px-6 py-2 border border-white/25 text-gray-200 text-xs font-bold hover:border-white/50">EXPLORE CREATORS</button>
+                  )}
+                  </div>
               </div>
           </div>
       );
