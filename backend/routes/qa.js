@@ -25,6 +25,9 @@ const Faction = require('../models/Faction');
 const router = express.Router();
 const asyncHandler = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 
+/** Operator staging review identities — must not be deleted or password-rotated by routine QA seed/E2E. */
+const PERMANENT_STAGING_QA_RUN_IDS = new Set(['review52']);
+
 const { findOrCreateFaction } = require('../services/factionBootstrap');
 
 router.use((req, res, next) => {
@@ -75,6 +78,26 @@ async function removeQaData(runId) {
 router.post('/seed', asyncHandler(async (req, res) => {
   const runId = String(req.body.runId || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   if (!runId) return res.status(400).json({ error: 'Valid runId required' });
+  const forceReseed = req.body.forceReseed === true;
+  if (PERMANENT_STAGING_QA_RUN_IDS.has(runId) && !forceReseed) {
+    const existingPrimary = await User.findOne({ username: `qa_${runId}_primary`, isQaAccount: true }).lean();
+    if (existingPrimary) {
+      const peers = await User.find({ username: new RegExp(`^qa_${runId}_`), isQaAccount: true })
+        .select('username email')
+        .lean();
+      return res.status(200).json({
+        preserved: true,
+        runId,
+        message: 'Permanent staging review accounts left unchanged (no password rotation). Pass forceReseed:true to fully rebuild.',
+        users: peers.map(user => ({
+          id: user._id.toString(),
+          role: user.username.split('_').at(-1),
+          username: user.username,
+          email: user.email,
+        })),
+      });
+    }
+  }
   await removeQaData(runId);
   const password = crypto.randomBytes(18).toString('base64url');
   const makeUser = async (role, fields = {}) => User.create({
@@ -269,6 +292,9 @@ router.post('/seed', asyncHandler(async (req, res) => {
 
 router.delete('/accounts/:runId', asyncHandler(async (req, res) => {
   const runId = String(req.params.runId || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+  if (PERMANENT_STAGING_QA_RUN_IDS.has(runId) && req.query.force !== 'true') {
+    return res.status(403).json({ error: 'PERMANENT_STAGING_REVIEW_ACCOUNT', message: 'review52 accounts cannot be deleted without force=true' });
+  }
   res.json({ success: true, deletedUsers: await removeQaData(runId) });
 }));
 

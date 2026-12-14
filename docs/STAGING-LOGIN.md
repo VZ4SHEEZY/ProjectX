@@ -13,7 +13,7 @@ The database may also hold older **acceptance** users (for example `releasea_*`,
 1. Open **https://cyberdope-staging.vercel.app/auth** and choose **LINK_IN**.
 2. Use the **email or username** field with a staging-only QA identity and its one-time password (operator runbook or the credentials file under `~/.local/state/cybot/staging-credentials/` on Bob — never commit passwords).
 3. Example shape after a `review52` seed: username `qa_review52_primary`, email `qa_review52_primary@example.invalid`.
-4. If login fails with `Invalid credentials`, ask the operator to rotate via QA seed again; do **not** use production accounts or passwords.
+4. Permanent review account `qa_review52_primary`: see [STAGING-REVIEW52-ACCOUNT.md](./STAGING-REVIEW52-ACCOUNT.md). Credentials live in `review52-20261211.json` on the operator host. Routine `npm run staging:review52:seed` **preserves** the account; do **not** use `REVIEW52_FORCE_RESEED=1` unless you intend to wipe review data and get a new password.
 
 ## Do not
 

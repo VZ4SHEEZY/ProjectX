@@ -20,12 +20,24 @@ async function resolveQaSecret() {
 async function main() {
   await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(120_000) });
   const secret = await resolveQaSecret();
+  const forceReseed = process.env.REVIEW52_FORCE_RESEED === '1';
   const res = await fetch(`${API}/api/qa/seed`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-qa-e2e-secret': secret },
-    body: JSON.stringify({ runId: 'review52' }),
+    body: JSON.stringify({ runId: 'review52', forceReseed }),
   });
   const body = await res.json();
+  if (body.preserved) {
+    console.log(JSON.stringify({
+      ok: true,
+      preserved: true,
+      status: res.status,
+      credentialsFile: CRED_PATH,
+      primary: body.users?.find(u => u.role === 'primary'),
+      note: 'Existing review52 password unchanged; see operator credentials file on Bob.',
+    }, null, 2));
+    return;
+  }
   if (res.status !== 201 || !body.password) {
     console.error(JSON.stringify({ ok: false, status: res.status, body }));
     process.exitCode = 1;

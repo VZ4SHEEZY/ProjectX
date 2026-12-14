@@ -83,6 +83,22 @@ test('seed failures return a controlled HTTP error through Express', async () =>
   }
 });
 
+test('review52 seed preserves existing permanent review accounts', async () => {
+  const existing = await User.create({
+    username: 'qa_review52_primary',
+    email: 'qa_review52_primary@example.invalid',
+    password: 'password',
+    isQaAccount: true,
+    isAgeVerified: true,
+  });
+  const response = await request(buildApp()).post('/api/qa/seed').set(secret).send({ runId: 'review52' });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.preserved, true);
+  const still = await User.findById(existing._id);
+  assert.ok(still);
+  assert.equal(await User.countDocuments({ username: 'qa_review52_primary' }), 1);
+});
+
 test('cleanup deletes only QA-marked accounts and their data', async () => {
   const qaUser = await User.create({ username: 'qa_cleanup_primary', email: 'qa_cleanup@example.invalid', password: 'password', isQaAccount: true, isAgeVerified: true });
   const realUser = await User.create({ username: 'real_cleanup_user', email: 'real@example.test', password: 'password' });
