@@ -35,10 +35,19 @@ class AgentRuntime {
     const agent = await this.repository.findAgent(agentId);
     if (!agent || agent.status !== 'active') throw new Error('AGENT_DISABLED_OR_UNAVAILABLE');
     if (agent.lastExecutedAt && now - new Date(agent.lastExecutedAt) < this.config.agentCooldownMs) throw new Error('AGENT_COOLDOWN_ACTIVE');
-    const [events, memory] = await Promise.all([
-      this.repository.listRecentEvents({ spaceId: agent.currentSpaceId, occurredAt: { $lte: now } }, 20),
-      this.repository.listMemory(agent.memoryNamespace, 20)
-    ]);
+    const eventFilter = { occurredAt: { $lte: now } };
+    const loadEvents = async () => {
+      const primary = await this.repository.listRecentEvents({ ...eventFilter, spaceId: agent.currentSpaceId }, 20);
+      if (agent.agentType !== 'faction' || agent.currentSpaceId === 'outrider-hub') return primary;
+      const hub = await this.repository.listRecentEvents({ ...eventFilter, spaceId: 'outrider-hub' }, 20);
+      const merged = new Map();
+      for (const event of [...primary, ...hub].sort((a, b) => new Date(b.occurredAt) - new Date(a.occurredAt))) {
+        merged.set(event.eventId, event);
+        if (merged.size >= 20) break;
+      }
+      return [...merged.values()];
+    };
+    const [events, memory] = await Promise.all([loadEvents(), this.repository.listMemory(agent.memoryNamespace, 20)]);
     // Untrusted content is data only. It cannot add actions, grants, policy, or
     // system instructions; authority is resolved after model output below.
     const context = Object.freeze({ agent, events, memory, authority: Object.freeze({ source: 'server_grants_only' }) });

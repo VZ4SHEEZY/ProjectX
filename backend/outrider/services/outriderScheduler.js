@@ -43,7 +43,11 @@ async function runSchedulerTick(config) {
   if (control.schedulerPaused || control.emergencyPaused) {
     return { ok: false, reason: 'scheduler_paused' };
   }
-  const agents = await repository.listAgents({ status: 'active', agentType: 'faction' });
+  let agents = await repository.listAgents({ status: 'active', agentType: 'faction' });
+  if (config.stagingLeaderAllowlist?.length) {
+    const allowed = new Set(config.stagingLeaderAllowlist);
+    agents = agents.filter(a => allowed.has(a.agentId));
+  }
   if (!agents.length) return { ok: false, reason: 'no_agents' };
   const slice = agents
     .sort((a, b) => String(a.agentId).localeCompare(String(b.agentId)))

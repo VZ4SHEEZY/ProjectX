@@ -13,6 +13,8 @@ Track **engineer execution time** on Bob/Cursor for forecast calibration. Estima
 | Referral referred-creator tip aggregates (read-only) | 5c | — | ~1 | ✅ | payouts off | Tip-derived display |
 | Hosted E2E 429 resilience + staging rate headroom | 5a ops | — | ~1 | ✅ | — | `hosted-staging-api.ts` |
 | Outrider comment/DM proposals + unified publish + faction events | 5f | — | ~2 | ✅ partial | moderation scale TBD | Glass PUBLISH (AI) |
+| Founding leaders, HQ spaces, Beaux, world↔social bridge, staging allowlist | 5f | — | ~4 | ✅ partial | live inference off | Deterministic only |
+| review52 permanent QA + roadmap realignment (NFT archived, GPS strategic) | ops | — | ~1 | ✅ | — | Both staging logins API-verified |
 
 **Milestone definitions**
 

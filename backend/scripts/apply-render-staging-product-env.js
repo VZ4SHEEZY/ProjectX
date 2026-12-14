@@ -2,7 +2,8 @@
 'use strict';
 /**
  * Enable staging-only progression presentation and Outrider observer flags on Render API.
- * Does not enable progression workers or Outrider runtime execution.
+ * Enables bounded **deterministic** Outrider scheduler on staging (allowlisted founders only).
+ * Does not enable progression workers, paid inference, or live model providers.
  */
 const fs = require('fs');
 const path = require('path');
@@ -29,7 +30,11 @@ async function main() {
     OUTRIDER_OBSERVER_ENABLED: 'true',
     OUTRIDER_ENV: 'staging',
     OUTRIDER_MODEL_PROVIDER: 'deterministic',
-    OUTRIDER_RUNTIME_ENABLED: 'false',
+    OUTRIDER_RUNTIME_ENABLED: 'true',
+    OUTRIDER_SCHEDULER_ENABLED: 'true',
+    OUTRIDER_SCHEDULER_INTERVAL_MS: '120000',
+    OUTRIDER_MAX_AGENTS_PER_RUN: '2',
+    OUTRIDER_STAGING_LEADER_ALLOWLIST: 'faction-neon-wraith,faction-iron-veil,guide-lumen',
     OUTRIDER_GLASS_ENABLED: 'true',
     OUTRIDER_SIGNAL_INGESTION_ENABLED: 'false',
     OUTRIDER_PROPOSALS_ENABLED: 'false',

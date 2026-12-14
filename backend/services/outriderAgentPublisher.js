@@ -57,6 +57,21 @@ function buildContentOrigin({ agent, proposalId, adminUserId, runtime, simulated
   };
 }
 
+async function mirrorCyberdopeActivity(agent, contributionKind, canonicalRef, simulated) {
+  try {
+    const { recordCyberdopeActivityMirror } = require('../outrider/services/worldSocialBridge');
+    await recordCyberdopeActivityMirror({
+      repository,
+      agentId: agent.agentId,
+      activityKind: contributionKind,
+      canonicalRef,
+      metadata: { simulated: Boolean(simulated) },
+    });
+  } catch {
+    // non-blocking
+  }
+}
+
 async function recordFactionContribution(agent, contributionKind, canonicalRef) {
   if (!agent?.agentId) return;
   try {
@@ -95,6 +110,7 @@ async function publishProposalPost({ proposal, agent, bridgeUser, adminUserId, s
   });
   await OutriderProposal.updateOne({ proposalId }, { $set: { status: 'executed', canonicalResultRef: String(post._id) } });
   if (agent.agentType === 'faction') await recordFactionContribution(agent, 'post', String(post._id));
+  await mirrorCyberdopeActivity(agent, 'post', String(post._id), simulated);
   return { kind: 'post', postId: post._id, authorUsername: bridgeUser.username, contentOrigin: post.contentOrigin };
 }
 
@@ -114,6 +130,7 @@ async function publishProposalComment({ proposal, agent, bridgeUser, adminUserId
   await Post.updateOne({ _id: post._id }, { $inc: { 'stats.comments': 1 } });
   await OutriderProposal.updateOne({ proposalId }, { $set: { status: 'executed', canonicalResultRef: String(comment._id) } });
   if (agent.agentType === 'faction') await recordFactionContribution(agent, 'comment', String(comment._id));
+  await mirrorCyberdopeActivity(agent, 'comment', String(comment._id), simulated);
   return { kind: 'comment', commentId: comment._id, postId: post._id, authorUsername: bridgeUser.username, contentOrigin: comment.contentOrigin };
 }
 

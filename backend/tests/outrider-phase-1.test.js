@@ -48,12 +48,16 @@ test('isolated migration guard rejects production and canonical database targets
 
 test('deterministic seed creates persistent unique faction identities, Guide, topology, presence and grants', async () => {
   const result = await new OutriderSeedService({ repository, clock }).seed({ factions: [factionA, factionB], grantedBy: operatorId });
-  assert.equal(result.agents.length, 3); assert.equal(await Agent.countDocuments(), 3); assert.equal(await Space.countDocuments(), 3);
+  assert.equal(result.agents.length, 4); assert.equal(await Agent.countDocuments(), 4); assert.equal(await Space.countDocuments(), 5);
   const guide = await Agent.findOne({ agentId: 'guide-lumen' }).lean(); assert.equal(guide.agentType, 'independent'); assert.equal(guide.ownerUserId, null); assert.equal(guide.currentSpaceId, 'outrider-hub');
   assert.equal(await Agent.countDocuments({ agentType: 'faction', factionId: factionA._id }), 1);
+  const beaux = await Agent.findOne({ agentId: 'beaux-jaxxsun' }).lean(); assert.equal(beaux.agentType, 'guardian');
   await assert.rejects(Agent.create({ agentId: 'duplicate', displayIdentity: { name: 'Duplicate' }, agentType: 'faction', factionId: factionA._id, memoryNamespace: 'dup' }));
-  const hub = await Space.findOne({ spaceId: 'outrider-hub' }).lean(); assert.deepEqual(new Set(hub.presentAgentIds), new Set(['guide-lumen', 'faction-neon-wraith', 'faction-iron-veil']));
-  assert.notDeepEqual(result.agents[1].personalityConfig, result.agents[2].personalityConfig);
+  const hub = await Space.findOne({ spaceId: 'outrider-hub' }).lean();
+  assert.deepEqual(new Set(hub.presentAgentIds), new Set(['guide-lumen', 'beaux-jaxxsun']));
+  const neon = result.agents.find(a => a.agentId === 'faction-neon-wraith');
+  const iron = result.agents.find(a => a.agentId === 'faction-iron-veil');
+  assert.notDeepEqual(neon.personalityConfig, iron.personalityConfig);
 });
 
 test('bounded agents propagate events Guide -> faction A -> faction B -> Guide and history survives new runtime sessions', async () => {

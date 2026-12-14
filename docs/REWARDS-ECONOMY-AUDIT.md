@@ -17,7 +17,7 @@ CyberDope’s economy is **multi-layered**. Referral commissions (Blueprint Tier
 | **Creator monetization** | Tips, earnings dashboard | `Tip`, TipRouter, `FinancialAuditEntry` | Testnet USDC only | V1 staging |
 | **Referral & affiliate commissions** | Spark→Sovereign tiers, % of **platform** cut | Future: aggregates from `Tip` — **not** implemented payouts | Planned (5c read-only demo) | 5c |
 | **AI participation rewards** | Agent narrative, observer Glass, future auto-replies | Outrider signals + proposals → normal outbox | No direct $ | 5f (priority over NFT/GPS) |
-| **Collectibles / NFT / territory** | Minted items, map points | Thirdweb / GPS models (future) | Separate epic | 5d, 5e — deferred |
+| **Collectibles / NFT / territory** | Minted items, map points | Thirdweb / GPS models (future) | Separate epic | **5d archived**; **5e strategic** (gameplay deferred) |
 
 ## Hard boundaries (preserve)
 

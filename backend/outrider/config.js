@@ -26,6 +26,10 @@ function outriderConfig(env = process.env) {
     inferenceHttpUrl: env.OUTRIDER_INFERENCE_HTTP_URL || '',
     inferenceHttpApiKey: env.OUTRIDER_INFERENCE_HTTP_API_KEY || '',
     liveDemoMode: enabled(env.OUTRIDER_LIVE_DEMO_MODE),
+    stagingLeaderAllowlist: String(env.OUTRIDER_STAGING_LEADER_ALLOWLIST || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean),
   });
 }
 

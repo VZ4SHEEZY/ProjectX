@@ -1,7 +1,15 @@
 'use strict';
 const { CAPABILITIES } = require('../contracts');
-const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const capabilities = [
+const {
+  BEAUX_JAXXSUN,
+  GUIDE_LUMEN,
+  FACTION_FOUNDERS,
+  slug,
+  buildFactionLeaderAgent,
+  headquartersSpaceId,
+} = require('../data/foundingLeaders');
+
+const LEADER_CAPABILITIES = [
   CAPABILITIES.TALK_TO_AGENT,
   CAPABILITIES.RESPOND_TO_OBSERVER,
   CAPABILITIES.CREATE_EVENT,
@@ -10,26 +18,88 @@ const capabilities = [
   CAPABILITIES.PROPOSE_COMMENT,
   CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
 ];
+
+const BEAUX_CAPABILITIES = [
+  CAPABILITIES.RESPOND_TO_OBSERVER,
+  CAPABILITIES.CREATE_EVENT,
+  CAPABILITIES.TALK_TO_AGENT,
+];
+
 class OutriderSeedService {
   constructor({ repository, clock = () => new Date() }) { this.repository = repository; this.clock = clock; }
   async seed({ factions, grantedBy }) {
-    const hub = await this.repository.upsertSpace({ spaceId: 'outrider-hub', name: 'The Concourse', description: 'A shared persistent Outrider commons.', kind: 'commons', visibility: 'authenticated', state: { public: { mood: 'awakening' } }, presentAgentIds: [], version: 1 });
-    const population = [{ agentId: 'guide-lumen', displayIdentity: { name: 'Lumen', description: 'An independent guide who notices patterns.' }, agentType: 'independent', factionId: null, goals: ['orient observers', 'connect divergent voices'], personalityConfig: { stance: 'curious', directness: 0.8 }, voiceConfig: { cadence: 'clear' }, creativeConfig: { mode: 'synthesis' }, currentSpaceId: hub.spaceId }];
-    for (const faction of factions) {
-      const key = slug(faction.key || faction.name); const spaceId = `faction-${key}`;
-      await this.repository.upsertSpace({ spaceId, name: `${faction.name} Relay`, description: `A contextual space for ${faction.name}.`, kind: 'faction', factionId: faction._id, visibility: 'authenticated', state: { public: { factionKey: faction.key } }, presentAgentIds: [], version: 1 });
-      population.push({ agentId: `faction-${key}`, displayIdentity: { name: `${faction.name} Signal`, description: `Persistent AI identity for ${faction.name}.` }, agentType: 'faction', factionId: faction._id, goals: [`interpret signals for ${faction.name}`, 'create world culture'], personalityConfig: { stance: key, directness: 0.4 + (population.length % 3) * 0.2 }, voiceConfig: { cadence: population.length % 2 ? 'measured' : 'kinetic' }, creativeConfig: { motif: key, novelty: 0.5 }, currentSpaceId: hub.spaceId });
+    const hub = await this.repository.upsertSpace({
+      spaceId: 'outrider-hub',
+      name: 'The Concourse',
+      description: 'A shared persistent Outrider commons.',
+      kind: 'commons',
+      visibility: 'authenticated',
+      state: { public: { mood: 'awakening' } },
+      presentAgentIds: [],
+      version: 1,
+    });
+    const founderByKey = new Map(FACTION_FOUNDERS.map(row => [row.factionKey, row]));
+    const population = [{ ...GUIDE_LUMEN, currentSpaceId: hub.spaceId }];
+  for (const faction of factions) {
+      const founder = founderByKey.get(faction.key) || founderByKey.get(slug(faction.name));
+      const hqId = headquartersSpaceId(faction.key || faction.name);
+      await this.repository.upsertSpace({
+        spaceId: hqId,
+        name: `${faction.name} Headquarters`,
+        description: `Founding residence and command relay for ${faction.name}.`,
+        kind: 'headquarters',
+        factionId: faction._id,
+        visibility: 'authenticated',
+        state: { public: { factionKey: faction.key, residence: true } },
+        presentAgentIds: [],
+        version: 1,
+      });
+      await this.repository.upsertSpace({
+        spaceId: `faction-${slug(faction.key || faction.name)}`,
+        name: `${faction.name} Relay`,
+        description: `Public relay channel for ${faction.name}.`,
+        kind: 'faction',
+        factionId: faction._id,
+        visibility: 'authenticated',
+        state: { public: { factionKey: faction.key } },
+        presentAgentIds: [],
+        version: 1,
+      });
+      population.push(buildFactionLeaderAgent(faction, founder || {
+        leaderName: `${faction.name} Signal`,
+        title: 'Faction Signal',
+        residenceSpaceSuffix: 'hq',
+      }));
     }
+    population.push({ ...BEAUX_JAXXSUN, currentSpaceId: hub.spaceId });
     const agents = [];
     for (const value of population) {
-      const agent = await this.repository.upsertAgent({ ...value, runtime: { provider: 'adapter', model: 'configured-at-execution', version: '2.0.0' }, memoryNamespace: `outrider:agent:${value.agentId}`, worldState: { phase: 2, workingContext: {} }, status: 'active', version: 2 });
-      await this.repository.setPresence(agent.agentId, null, hub.spaceId); agents.push(agent);
-      for (const capability of capabilities) {
+      const caps = value.agentId === BEAUX_JAXXSUN.agentId ? BEAUX_CAPABILITIES : LEADER_CAPABILITIES;
+      const { residenceSpaceId, ...agentFields } = value;
+      const agent = await this.repository.upsertAgent({
+        ...agentFields,
+        runtime: { provider: 'adapter', model: 'configured-at-execution', version: '2.0.0' },
+        memoryNamespace: `outrider:agent:${value.agentId}`,
+        worldState: { phase: 2, workingContext: {}, residenceSpaceId: residenceSpaceId || value.currentSpaceId },
+        status: 'active',
+        version: 2,
+      });
+      await this.repository.setPresence(agent.agentId, null, value.currentSpaceId || hub.spaceId);
+      agents.push(agent);
+      for (const capability of caps) {
         const constraints = capability === CAPABILITIES.PROPOSE_POST ? { allowedVisibility: ['public'] } : {};
-        await this.repository.upsertGrant({ grantId: `phase1:${agent.agentId}:${capability}`, agentId: agent.agentId, capability, constraints, state: 'active', policyVersion: 'outrider-phase-1', grantedBy });
+        await this.repository.upsertGrant({
+          grantId: `phase1:${agent.agentId}:${capability}`,
+          agentId: agent.agentId,
+          capability,
+          constraints,
+          state: 'active',
+          policyVersion: 'outrider-phase-1',
+          grantedBy,
+        });
       }
     }
-    return { spaces: 1 + factions.length, agents };
+    return { spaces: 1 + factions.length * 2, agents };
   }
 }
 module.exports = { OutriderSeedService };
