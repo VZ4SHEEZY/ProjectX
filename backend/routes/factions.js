@@ -11,6 +11,7 @@ const { publicUserProjection, canViewPost, canViewProfile } = require('../servic
 const { findIdentity } = require('../services/factionCatalog');
 const { buildFactionCivilizationStandings } = require('../services/factionCivilizationStandings');
 const { resolveWarSeason } = require('../services/factionWarSeason');
+const { buildSeasonPresentation } = require('../services/factionWarSeasonScoring');
 
 const router = express.Router();
 const safeMemberFields = 'isActive showOnlineStatus username displayName avatar isVerified isCreator faction profilePrivacy isPrivate followersCount';
@@ -39,8 +40,12 @@ router.get('/civilization/standings', optionalAuth, async (_req, res, next) => {
 
 router.get('/civilization/season', optionalAuth, async (_req, res, next) => {
   try {
-    const [season, standings] = await Promise.all([resolveWarSeason(), buildFactionCivilizationStandings()]);
-    res.json({ success: true, data: { season, standings } });
+    const season = await resolveWarSeason();
+    const [standings, presentation] = await Promise.all([
+      buildFactionCivilizationStandings(),
+      buildSeasonPresentation(season),
+    ]);
+    res.json({ success: true, data: { season, standings, ...presentation } });
   } catch (error) { next(error); }
 });
 

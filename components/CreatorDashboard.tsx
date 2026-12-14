@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, DollarSign, Gift, Eye, ArrowRight } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import ReferralAffiliatePanel from './ReferralAffiliatePanel';
 
 interface Tip {
   id: string;
@@ -145,6 +146,8 @@ const CreatorDashboard: React.FC<CreatorDashboardProps> = ({ isCreator, userToke
           <p className="text-xs text-gray-500 mt-1">In progress</p>
         </div>
       </div>
+
+      <ReferralAffiliatePanel />
 
       {/* Recent Tips */}
       <div className="bg-black/50 border border-gray-800 rounded-lg overflow-hidden">

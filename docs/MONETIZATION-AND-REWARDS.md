@@ -21,7 +21,11 @@ Confirmed tips enqueue **one** progression event referencing the on-chain transa
 
 ## Rewards / referrals (blueprint)
 
-Blueprint Tier 3 (referral tiers, multi-level rewards) is **not implemented** in application code. Documented intent:
+See **`docs/REWARDS-ECONOMY-AUDIT.md`** for the full separation between participation rewards, progression, faction war points, tips, referrals, AI, and collectibles.
+
+**Phase 5c (staging):** `GET /api/referrals/me`, `GET /api/referrals/tiers` — read-only tier presentation and referral codes; **`payoutsEnabled: false`**; no second financial ledger.
+
+Blueprint Tier 3 (referral tiers, multi-level rewards) payout logic remains **not implemented**. Documented intent:
 
 - **Referral economics** will accrue from verifiable payment events (confirmed tips, later subscriptions), not from synthetic feed metrics.
 - **Do not** mirror tip amounts into a second financial collection; use `Tip` + `FinancialAuditEntry` for money, progression for reputation/unlocks.

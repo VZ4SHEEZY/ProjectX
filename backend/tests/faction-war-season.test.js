@@ -43,4 +43,18 @@ test('season route bundles preview rules with standings', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.body.data.season.combatEnabled, false);
   assert.ok(Array.isArray(res.body.data.standings.standings));
+  assert.equal(res.body.data.rulesVersion, '5b-preview-1');
+  assert.ok(Array.isArray(res.body.data.calendar) && res.body.data.calendar.length >= 1);
+  assert.ok(Array.isArray(res.body.data.weekly.leaderboard));
+});
+
+test('calendar resolves an active observation week for preview seed', async () => {
+  await seedStagingWarSeasonPreview();
+  const season = await resolveWarSeason();
+  const { buildCalendarWeeks, resolveCurrentWeek } = require('../services/factionWarSeasonCalendar');
+  const weeks = buildCalendarWeeks(season);
+  const current = resolveCurrentWeek(season);
+  assert.ok(weeks.length >= 4);
+  assert.ok(current);
+  assert.ok(['active', 'closed', 'scheduled'].includes(current.status));
 });

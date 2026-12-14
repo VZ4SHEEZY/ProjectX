@@ -23,7 +23,9 @@ async function main() {
   ]);
   const apiFeatureOk =
     season?.success === true &&
-    season?.data?.season?.combatEnabled === false;
+    season?.data?.season?.combatEnabled === false &&
+    season?.data?.rulesVersion === '5b-preview-1' &&
+    Array.isArray(season?.data?.calendar);
   const standings = await fetch(`${API}/api/factions/civilization/standings`).then(r => r.json());
   const apiStandingsOk = standings?.success === true && Array.isArray(standings?.data?.standings);
   const feRev = String(fe.revision || '');

@@ -48,16 +48,20 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
   await page.goto('/explore');
   await expect(page.getByRole('heading', { name: 'EXPLORE' })).toBeVisible({ timeout: 20_000 });
 
-  const standingsRes = await page.request.get(`${stagingApi}/api/factions/civilization/standings`);
-  expect(standingsRes.ok()).toBeTruthy();
-  const standings = await standingsRes.json();
-  expect(standings.success).toBe(true);
-  expect(standings.data.seasonPhase).toBe('preview');
+  const seasonRes = await page.request.get(`${stagingApi}/api/factions/civilization/season`);
+  expect(seasonRes.ok()).toBeTruthy();
+  const seasonBody = await seasonRes.json();
+  expect(seasonBody.success).toBe(true);
+  expect(seasonBody.data.season.combatEnabled).toBe(false);
+  expect(seasonBody.data.rulesVersion).toBeTruthy();
+  expect(seasonBody.data.standings.seasonPhase).toBe('preview');
 
   await page.goto('/factions');
   await expect(page.getByText('CyberDope Factions')).toBeVisible({ timeout: 20_000 });
   const standingsUi = page.getByTestId('faction-civilization-standings');
   if (await standingsUi.count()) await expect(standingsUi).toBeVisible({ timeout: 10_000 });
+  const calendarUi = page.getByTestId('faction-war-season-calendar');
+  if (await calendarUi.count()) await expect(calendarUi).toBeVisible({ timeout: 10_000 });
 
   await page.goto('/factions/neon_wraith');
   await expect(page.getByText(/Neon Wraith/i).first()).toBeVisible({ timeout: 20_000 });

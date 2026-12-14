@@ -164,6 +164,13 @@ export const factionAPI = {
   list: () => api.get('/factions'),
   get: (key: string) => api.get(`/factions/${encodeURIComponent(key)}`),
   civilizationStandings: () => api.get('/factions/civilization/standings'),
+  civilizationSeason: () => api.get('/factions/civilization/season'),
+};
+
+export const referralAPI = {
+  tiers: () => api.get('/referrals/tiers'),
+  me: () => api.get('/referrals/me'),
+  ensureCode: () => api.post('/referrals/code'),
 };
 
 export const outriderAPI = {
