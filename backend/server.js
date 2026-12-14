@@ -41,10 +41,11 @@ app.use(helmet({
 // limiter so infrastructure health checks cannot make a healthy instance fail.
 app.get('/api/health', require('./routes/health'));
 
-// Rate limiting
+// Rate limiting (hosted E2E + mobile/desktop projects can burst past 100/15m on staging)
+const defaultRateLimitMax = process.env.NODE_ENV === 'staging' ? 500 : 100;
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: Number.parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+  max: Number.parseInt(process.env.RATE_LIMIT_MAX || String(defaultRateLimitMax), 10),
   standardHeaders: true,
   legacyHeaders: false
 });
@@ -255,8 +256,17 @@ app.use((req, res) => {
 // Start server
 const PORT = process.env.PORT || 5000;
 let stopProgressionWorker = () => {};
+let stopOutriderSchedulerLoop = () => {};
 
 connectDB().then(() => {
+  if (process.env.OUTRIDER_ENABLED === 'true' && process.env.OUTRIDER_SCHEDULER_ENABLED === 'true') {
+    const { startOutriderSchedulerLoop, stopOutriderSchedulerLoop: stop } = require('./outrider/services/schedulerLoop');
+    const started = startOutriderSchedulerLoop();
+    if (started.started) {
+      stopOutriderSchedulerLoop = stop;
+      observability.write('info', 'outrider_scheduler_loop_started', { intervalMs: started.intervalMs });
+    }
+  }
   if (process.env.PROGRESSION_SHADOW_WORKER_ENABLED === 'true' && process.env.PROGRESSION_OPERATIONS_ENABLED === 'true') {
     stopProgressionWorker = startShadowWorker({
       intervalMs: process.env.PROGRESSION_WORKER_POLL_MS,
@@ -288,6 +298,7 @@ connectDB().then(() => {
 
 const shutdown = async (signal) => {
   console.log(`${signal} received, shutting down`);
+  stopOutriderSchedulerLoop();
   await stopProgressionWorker();
   io.close();
   await new Promise((resolve) => httpServer.close(resolve));

@@ -33,6 +33,16 @@
 - Per-agent disable (existing PATCH operator/agents).
 - Operator status: queue depth, budgets, inference provider.
 
+## Live vs simulated inference
+
+| Mode | Env | Behavior |
+|------|-----|----------|
+| **Deterministic (default)** | `OUTRIDER_MODEL_PROVIDER=deterministic` | CI + staging; `contentOrigin.inference.simulated=true` on publish |
+| **Controlled live demo** | `OUTRIDER_MODEL_PROVIDER=http`, `OUTRIDER_LIVE_DEMO_MODE=true`, operator-supplied OpenAI-compatible base URL + key on staging only | Queue + token budgets still apply; never wired to operator personal DGX |
+| **Emergency** | Operator pause or `OUTRIDER_RUNTIME_ENABLED=false` | Scheduler loop + manual ticks stop; Glass read-only |
+
+Event loop: `OUTRIDER_SCHEDULER_ENABLED=true` starts `schedulerLoop.js` on API boot (non-production only, respects emergency pause).
+
 ## Buyer-demo vs public V1
 
 | Milestone | 5f |

@@ -1,15 +1,18 @@
 import { test, expect } from '@playwright/test';
 import { loginHostedStaging } from './hosted-staging-login';
+import { HOSTED_STAGING_API, stagingApiLogin, stagingApiRequest } from './hosted-staging-api';
 
-const API = process.env.HOSTED_STAGING_API_URL || 'https://cyberdope-api-staging.onrender.com';
+const API = HOSTED_STAGING_API;
 const FE = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.vercel.app';
 const OWNER_ID = '69c03c1f50bf927b744dd5d9';
 
 test.describe('hosted staging platform owner admin', () => {
   test('protected admin APIs reject unauthenticated callers', async ({ request }) => {
-    const stats = await request.get(`${API}/api/admin/stats`);
+    const stats = await stagingApiRequest(request, 'GET', '/api/admin/stats');
     expect(stats.status()).toBe(401);
-    const announcements = await request.post(`${API}/api/announcements`, { data: { message: 'x', targetType: 'all' } });
+    const announcements = await stagingApiRequest(request, 'POST', '/api/announcements', {
+      data: { message: 'x', targetType: 'all' },
+    });
     expect(announcements.status()).toBe(401);
   });
 
@@ -17,9 +20,9 @@ test.describe('hosted staging platform owner admin', () => {
     const email = process.env.STAGING_LOGIN_EMAIL || '';
     const password = process.env.STAGING_LOGIN_PASSWORD || '';
     test.skip(!email || !password, 'STAGING_LOGIN_EMAIL and STAGING_LOGIN_PASSWORD required');
-    const login = await request.post(`${API}/api/auth/login`, { data: { email, password } });
+    const { token, response: login } = await stagingApiLogin(request, email, password);
     expect(login.ok()).toBeTruthy();
-    const { token } = await login.json();
+    expect(token).toBeTruthy();
     const stats = await request.get(`${API}/api/admin/stats`, {
       headers: { Authorization: `Bearer ${token}` },
     });

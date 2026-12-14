@@ -8,6 +8,12 @@ type ReferralSummary = {
   attributions: number;
   tier: { id: string; name: string; platformCutSharePercent: number };
   nextTier: { id: string; name: string; minAttributions: number } | null;
+  referredCreatorActivity?: {
+    referredCreators: number;
+    confirmedTips: number;
+    platformShareLabel: string;
+    payoutsEnabled: boolean;
+  };
   payoutsEnabled: boolean;
   disclaimer: string;
 };
@@ -50,6 +56,16 @@ const ReferralAffiliatePanel: React.FC = () => {
             <p className="text-xs text-gray-400">Next: {data.nextTier.name} at {data.nextTier.minAttributions}</p>
           )}
         </div>
+        {data.referredCreatorActivity && (
+          <div className="border border-white/10 p-3 sm:col-span-2">
+            <p className="text-[10px] uppercase tracking-widest text-gray-500">Referred creator tips (read-only)</p>
+            <p className="mt-1 text-sm text-white tabular-nums">
+              {data.referredCreatorActivity.confirmedTips} confirmed tips across{' '}
+              {data.referredCreatorActivity.referredCreators} referred creators
+            </p>
+            <p className="text-xs text-gray-400">{data.referredCreatorActivity.platformShareLabel}</p>
+          </div>
+        )}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <code className="text-xs bg-white/5 px-2 py-1 text-[#39FF14]">{data.code}</code>
