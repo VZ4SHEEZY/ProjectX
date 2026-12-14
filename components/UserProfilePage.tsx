@@ -144,8 +144,12 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
           <ArrowLeft size={24} />
         </button>
         <div>
-          <h2 className="text-white font-bold">{user.username}</h2>
-          <p className="text-gray-400 text-xs">{user.faction || 'Unaffiliated'}</p>
+          <h2 className="text-white font-bold flex items-center gap-2 flex-wrap">
+            {user.displayName || user.username}
+            {user.isAiActor && <span className="text-[9px] uppercase tracking-widest text-cyan-300 border border-cyan-400/40 px-1.5 py-0.5">AI · Outrider</span>}
+          </h2>
+          <p className="text-gray-400 text-xs">@{user.username} · {user.faction || 'Unaffiliated'}</p>
+          {user.isAiActor && user.bio && <p className="text-gray-500 text-[11px] mt-1 max-w-md line-clamp-2">{user.bio}</p>}
         </div>
       </div>
 

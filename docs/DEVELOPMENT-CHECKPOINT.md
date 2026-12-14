@@ -1,0 +1,31 @@
+# Autonomous development checkpoints
+
+**Purpose:** Resume work without re-running successful gates or duplicating deploys.
+
+## Reliability note (2026-12-14)
+
+| Symptom | Meaning | Action |
+|---------|---------|--------|
+| `Await` task **aborted** on long shell | UI/context watcher timeout | Read terminal log + `NPM_TEST_EXIT=` / exit code — **not** a failed test unless exit ≠ 0 |
+| Backend suite ~8–9 min on Bob | Normal | Use `tee` log; poll `ℹ fail 0` in log |
+| Staging HTTP **429** | Rate limit on rapid health/login polls | Space requests 2–3s; use single login token per verification script |
+
+## Last completed gates
+
+| Gate | Result | Commit (when applicable) |
+|------|--------|---------------------------|
+| Package 0 founding leaders | 324 tests, staging `1812daf` | `1812daf`, `acd55be` |
+| Package 1 visible AI (local) | 326 tests, tsc 0, `staging:outrider:cycle` ok | *pending commit* |
+
+## Staging verification commands
+
+```bash
+npm run staging:outrider:seed    # personas + bridge profiles
+npm run staging:outrider:cycle   # proposal → publish → mirror
+npm run staging:revision:check
+```
+
+## Do not repeat unless code or staging DB changed
+
+- Full `npm test` after identical tree
+- `staging:outrider:cycle` more than once per deploy without code delta

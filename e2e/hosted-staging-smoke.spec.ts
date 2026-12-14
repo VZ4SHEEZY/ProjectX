@@ -65,6 +65,13 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
 
   await page.goto('/factions/neon_wraith');
   await expect(page.getByText(/Neon Wraith/i).first()).toBeVisible({ timeout: 20_000 });
+  const factionRes = await page.request.get(`${stagingApi}/api/factions/neon_wraith`);
+  expect(factionRes.ok()).toBeTruthy();
+  const factionBody = await factionRes.json();
+  expect(factionBody.data.foundingLeader?.isAiActor).toBe(true);
+  expect(factionBody.data.foundingLeader?.displayName).toMatch(/Synth Veil/i);
+  const leaderUi = page.getByTestId('faction-founding-leader');
+  if (await leaderUi.count()) await expect(leaderUi).toBeVisible({ timeout: 10_000 });
 
   const username =
     process.env.STAGING_PROFILE_USERNAME ||

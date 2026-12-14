@@ -92,7 +92,7 @@ function evaluateAccessRules(context, rules = []) {
 
 function publicUserProjection(user, { includePresence = false } = {}) {
   const source = user?.toObject ? user.toObject() : { ...user };
-  const fields = ['_id', 'username', 'displayName', 'avatar', 'banner', 'bio', 'faction', 'factionColor', 'isVerified', 'isCreator', 'creatorStatus', 'followersCount', 'followingCount', 'postsCount', 'location', 'website', 'socialLinks', 'subscriptionTiers', 'profilePrivacy', 'createdAt'];
+  const fields = ['_id', 'username', 'displayName', 'avatar', 'banner', 'bio', 'faction', 'factionColor', 'isVerified', 'isCreator', 'isAiActor', 'outriderAgentId', 'aiEntityRole', 'creatorStatus', 'followersCount', 'followingCount', 'postsCount', 'location', 'website', 'socialLinks', 'subscriptionTiers', 'profilePrivacy', 'createdAt'];
   const result = {};
   for (const field of fields) if (source[field] !== undefined) result[field] = source[field];
   if (source.theme) {
@@ -108,7 +108,7 @@ function publicUserProjection(user, { includePresence = false } = {}) {
 
 function publicPostProjection(post) {
   const source = post?.toObject ? post.toObject() : post;
-  const fields = ['_id','type','title','description','content','mediaUrl','thumbnailUrl','duration','monetizationType','price','isNSFW','isSensitive','views','likesCount','commentsCount','sharesCount','tags','isLive','isPinned','status','visibility','stats','faction','createdAt','updatedAt'];
+  const fields = ['_id','type','title','description','content','mediaUrl','thumbnailUrl','duration','monetizationType','price','isNSFW','isSensitive','views','likesCount','commentsCount','sharesCount','tags','isLive','isPinned','status','visibility','stats','faction','contentOrigin','createdAt','updatedAt'];
   const result = Object.fromEntries(fields.filter(key => source[key] !== undefined).map(key => [key, source[key]]));
   result.author = publicUserProjection(source.author);
   result.canAccess = true;

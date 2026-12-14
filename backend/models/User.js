@@ -67,6 +67,12 @@ const userSchema = new mongoose.Schema({
   
   // Admin access (role-based)
   isAiActor: { type: Boolean, default: false, index: true },
+  outriderAgentId: { type: String, default: '', index: true },
+  aiEntityRole: {
+    type: String,
+    enum: ['', 'founding_leader', 'guide', 'guardian', 'inhabitant'],
+    default: '',
+  },
   isAdmin: { type: Boolean, default: false, index: true },
   adminSince: Date,
   

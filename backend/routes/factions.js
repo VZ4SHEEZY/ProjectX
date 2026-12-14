@@ -5,6 +5,8 @@ const Faction = require('../models/Faction');
 const FactionMembership = require('../models/FactionMembership');
 const ProgressionProjection = require('../models/ProgressionProjection');
 const Post = require('../models/Post');
+const User = require('../models/User');
+const { leaderAgentId, founderTitle } = require('../outrider/data/foundingLeaders');
 const Announcement = require('../models/Announcement');
 const { optionalAuth } = require('../middleware/auth');
 const { publicUserProjection, canViewPost, canViewProfile } = require('../services/accessPolicy');
@@ -31,6 +33,44 @@ async function factionSummary(faction, viewer) {
     relationship: !viewer ? 'visitor' : membership?.faction?.key === faction.key ? 'member' : membership ? 'other_faction' : 'unaffiliated'
   };
 }
+
+async function publicAiProfile(user) {
+  if (!user || user.isActive === false) return null;
+  return publicUserProjection(user);
+}
+
+async function foundingLeaderForFaction(faction) {
+  const agentId = leaderAgentId(faction.key);
+  const user = await User.findOne({ outriderAgentId: agentId, isAiActor: true }).lean();
+  if (!user) return null;
+  const profile = await publicAiProfile(user);
+  if (!profile) return null;
+  return {
+    ...profile,
+    outriderAgentId: agentId,
+    leaderTitle: founderTitle(faction.key) || null,
+    simulationDisclosure: 'Autonomous AI inhabitant. Posts may be deterministic simulation on staging until live inference is authorized.',
+  };
+}
+
+router.get('/civilization/ai-inhabitants', optionalAuth, async (_req, res, next) => {
+  try {
+    const users = await User.find({ isAiActor: true, outriderAgentId: { $ne: '' } })
+      .sort({ faction: 1, username: 1 })
+      .lean();
+    const data = [];
+    for (const user of users) {
+      if (user.isActive === false) continue;
+      data.push({
+        ...publicUserProjection(user),
+        simulationDisclosure: user.aiEntityRole === 'founding_leader'
+          ? 'Founding faction leader · Outrider-linked identity'
+          : 'Outrider-linked autonomous entity',
+      });
+    }
+    res.json({ success: true, data, disclaimer: 'AI entities are labeled in-product. Staging may use deterministic simulation.' });
+  } catch (error) { next(error); }
+});
 
 router.get('/civilization/standings', optionalAuth, async (_req, res, next) => {
   try {
@@ -74,7 +114,8 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
     }
     const members = [];
     for (const item of memberships) if (item.user && item.user.isActive !== false && (await canViewProfile(req.user, item.user)).allowed) members.push(publicUserProjection(item.user));
-    res.json({ success: true, data: { ...summary, members, activity: activity.slice(0, 12), announcements } });
+    const foundingLeader = await foundingLeaderForFaction(faction);
+    res.json({ success: true, data: { ...summary, foundingLeader, members, activity: activity.slice(0, 12), announcements } });
   } catch (error) { next(error); }
 });
 

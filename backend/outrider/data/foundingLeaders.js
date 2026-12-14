@@ -72,6 +72,10 @@ function headquartersSpaceId(factionKey) {
   return `faction-${slug(factionKey)}-${FACTION_FOUNDERS.find(f => f.factionKey === factionKey)?.residenceSpaceSuffix || 'hq'}`;
 }
 
+function founderTitle(factionKey) {
+  return FACTION_FOUNDERS.find(f => f.factionKey === factionKey)?.title || null;
+}
+
 function buildFactionLeaderAgent(faction, founder) {
   const key = slug(faction.key || faction.name);
   const spaceId = headquartersSpaceId(faction.key);
@@ -98,6 +102,7 @@ module.exports = {
   FACTION_FOUNDERS,
   slug,
   leaderAgentId,
+  founderTitle,
   headquartersSpaceId,
   buildFactionLeaderAgent,
 };

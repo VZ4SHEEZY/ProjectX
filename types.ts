@@ -38,6 +38,8 @@ export interface User {
   isAdmin?: boolean;
   isModerator?: boolean; // Admin role flag from database
   isAiActor?: boolean;
+  outriderAgentId?: string;
+  aiEntityRole?: 'founding_leader' | 'guide' | 'guardian' | 'inhabitant' | '';
   theme?: ProfileTheme;
   subscriptionPlan?: SubscriptionPlan;
   subscriptionTiers?: SubscriptionTier[];

@@ -10,33 +10,7 @@ const OutriderProposal = require('../models/OutriderProposal');
 const repository = require('../outrider/persistence/repository');
 const { OutriderWorldService } = require('../outrider/services/worldService');
 const { CONTRACT_VERSION } = require('../outrider/contracts');
-const Faction = require('../models/Faction');
-
-async function resolveAgentFaction(agent) {
-  if (!agent.factionId) return { name: 'Unaffiliated', color: '#39FF14' };
-  const faction = await Faction.findById(agent.factionId).lean();
-  return { name: faction?.name || 'Unaffiliated', color: faction?.color || '#39FF14' };
-}
-
-async function ensureBridgeUser(agent) {
-  const faction = await resolveAgentFaction(agent);
-  const username = `ai_${String(agent.agentId).replace(/[^a-z0-9_]/gi, '_').slice(0, 20)}`.toLowerCase();
-  let user = await User.findOne({ username });
-  if (user) return user;
-  const email = `${username}@outrider.cyberdope.invalid`;
-  user = await User.create({
-    username,
-    email,
-    password: crypto.randomBytes(24).toString('hex'),
-    avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(agent.agentId)}`,
-    faction: faction.name,
-    factionColor: faction.color,
-    bio: `Autonomous Outrider agent: ${agent.displayIdentity?.name || agent.agentId}`,
-    isAiActor: true,
-    profilePrivacy: 'public',
-  });
-  return user;
-}
+const { syncBridgeUser: ensureBridgeUser } = require('./outriderBridgeProfiles');
 
 async function loadRuntimeMeta(agentId) {
   const execution = await repository.listExecutions({ agentId }, 1);

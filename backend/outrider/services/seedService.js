@@ -92,7 +92,8 @@ class OutriderSeedService {
       };
       await this.repository.upsertAgent({ agentId: value.agentId, memoryNamespace, ...persona });
       const agent = await this.repository.updateAgent(value.agentId, persona);
-      await this.repository.setPresence(agent.agentId, null, value.currentSpaceId || hub.spaceId);
+      const priorSpace = agent.currentSpaceId && agent.currentSpaceId !== value.currentSpaceId ? agent.currentSpaceId : null;
+      await this.repository.setPresence(agent.agentId, priorSpace, value.currentSpaceId || hub.spaceId);
       agents.push(agent);
       for (const capability of caps) {
         const constraints = capability === CAPABILITIES.PROPOSE_POST ? { allowedVisibility: ['public'] } : {};
@@ -107,7 +108,14 @@ class OutriderSeedService {
         });
       }
     }
-    return { spaces: 1 + factions.length * 2, agents };
+    let bridge = { count: 0 };
+    try {
+      const { syncAllBridgeProfilesFromDb } = require('../../services/outriderBridgeProfiles');
+      bridge = await syncAllBridgeProfilesFromDb();
+    } catch {
+      // Bridge sync requires canonical User model + shared mongoose connection.
+    }
+    return { spaces: 1 + factions.length * 2, agents, bridgeProfiles: bridge.count || 0 };
   }
 }
 module.exports = { OutriderSeedService };

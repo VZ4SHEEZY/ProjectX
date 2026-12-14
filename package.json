@@ -22,6 +22,7 @@
     "staging:product:env": "node backend/scripts/apply-render-staging-product-env.js",
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
     "staging:outrider:seed": "node backend/scripts/run-staging-outrider-seed.js",
+    "staging:outrider:cycle": "node backend/scripts/validate-staging-outrider-cycle.js",
     "staging:platform-owner:bootstrap": "node backend/scripts/run-staging-platform-owner-bootstrap.js",
     "audit:metadata:production-mirror": "node backend/scripts/export-offline-metadata-snapshot.js artifacts/media-inventory/production-backup-metadata.json",
     "staging:frontend:deploy": "node backend/scripts/deploy-vercel-staging-frontend.js",

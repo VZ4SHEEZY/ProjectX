@@ -165,6 +165,7 @@ export const factionAPI = {
   get: (key: string) => api.get(`/factions/${encodeURIComponent(key)}`),
   civilizationStandings: () => api.get('/factions/civilization/standings'),
   civilizationSeason: () => api.get('/factions/civilization/season'),
+  civilizationAiInhabitants: () => api.get('/factions/civilization/ai-inhabitants'),
 };
 
 export const referralAPI = {

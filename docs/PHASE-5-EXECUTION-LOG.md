@@ -15,6 +15,8 @@ Track **engineer execution time** on Bob/Cursor for forecast calibration. Estima
 | Outrider comment/DM proposals + unified publish + faction events | 5f | — | ~2 | ✅ partial | moderation scale TBD | Glass PUBLISH (AI) |
 | Founding leaders, HQ spaces, Beaux, world↔social bridge, staging allowlist | 5f | — | ~4 | ✅ partial | live inference off | Deterministic only |
 | review52 permanent QA + roadmap realignment (NFT archived, GPS strategic) | ops | — | ~1 | ✅ | — | Both staging logins API-verified |
+| Visible AI civilization: bridge profiles, faction leaders, cycle validation | 5f / Pkg1 | — | ~5 | ✅ partial | FE deploy for faction UI | `staging:outrider:cycle` |
+| Rewards matrix + buyer demo journey docs | Pkg2/4 | — | ~1 | ✅ docs | integrations tail | See REWARDS-ECONOMY-MATRIX |
 
 **Milestone definitions**
 

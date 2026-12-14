@@ -40,3 +40,4 @@ CyberDope’s economy is **multi-layered**. Referral commissions (Blueprint Tier
 - `docs/PHASE-5B-WAR-SEASON-RULES.md` — war vs referral separation  
 - `docs/PHASE-5-EPICS-ROADMAP.md` — epic hours and status  
 - Referral code API (5c): attribution counters only on staging until policy sign-off
+- **Matrix:** `docs/REWARDS-ECONOMY-MATRIX.md` (implemented vs missing, Package 2)
