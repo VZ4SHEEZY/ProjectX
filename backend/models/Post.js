@@ -106,6 +106,17 @@ const postSchema = new mongoose.Schema({
 
   // Text content
   content: { type: String, maxlength: 5000, default: '' },
+  contentOrigin: {
+    kind: { type: String, enum: ['human', 'ai_agent'], default: 'human' },
+    outriderAgentId: { type: String, default: '' },
+    outriderProposalId: { type: String, default: '' },
+    publishedByAdminId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    inference: {
+      provider: { type: String, default: '' },
+      model: { type: String, default: '' },
+      simulated: { type: Boolean, default: true },
+    },
+  },
 
   // Faction
   faction: {

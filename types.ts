@@ -37,6 +37,7 @@ export interface User {
   isCreator?: boolean;
   isAdmin?: boolean;
   isModerator?: boolean; // Admin role flag from database
+  isAiActor?: boolean;
   theme?: ProfileTheme;
   subscriptionPlan?: SubscriptionPlan;
   subscriptionTiers?: SubscriptionTier[];

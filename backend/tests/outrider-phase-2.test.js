@@ -3,7 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { AnthropicModelAdapter, createModelAdapter, DeterministicModelAdapter } = require('../outrider/runtime/modelAdapter');
+const { AnthropicModelAdapter, createModelAdapter, DeterministicModelAdapter, QueuedModelAdapter } = require('../outrider/runtime/modelAdapter');
+const { resetInferenceQueueForTests } = require('../outrider/runtime/inferenceQueue');
 const { outriderConfig } = require('../outrider/config');
 
 test('authorized Anthropic adapter records identity and returns one typed decision with usage', async () => {
@@ -17,9 +18,12 @@ test('authorized Anthropic adapter records identity and returns one typed decisi
 });
 
 test('model adapter selection fails closed without a staging credential', () => {
+  resetInferenceQueueForTests();
   const config = outriderConfig({ OUTRIDER_MODEL_PROVIDER: 'anthropic' });
   assert.throws(() => createModelAdapter(config, {}), /CREDENTIAL_MISSING/);
-  assert.ok(createModelAdapter(outriderConfig({}), {}) instanceof DeterministicModelAdapter);
+  const adapter = createModelAdapter(outriderConfig({}), {});
+  assert.ok(adapter instanceof QueuedModelAdapter);
+  assert.equal(adapter.identity.provider, 'deterministic');
 });
 
 test('Outrider frontend is staging flag gated and never renders private memory, grants, or secrets', () => {

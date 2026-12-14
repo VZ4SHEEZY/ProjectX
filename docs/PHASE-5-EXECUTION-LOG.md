@@ -8,6 +8,8 @@ Track **engineer execution time** on Bob/Cursor for forecast calibration. Estima
 | Hosted E2E credential + revision gates | 5a ops | — | ~4 | ✅ | — | `1ae8c75` |
 | War season rules, calendar, weekly points, UI | 5b | 40–60 | ~6 | ✅ | rules doc only | This package |
 | Rewards audit + referral read-only API + UI | 5c start | 60–80 | ~4 | ✅ partial | payouts TBD | No withdrawals |
+| Referral signup attribution (`?ref=`) | 5c | — | ~2 | ✅ | payouts off | |
+| Outrider 5f — inference queue, scheduler, pause, AI posts | 5f | 120–160 | ~8 | ✅ partial | live scale TBD | 21 agents shared pool |
 
 **Milestone definitions**
 

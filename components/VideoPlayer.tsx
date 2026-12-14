@@ -346,6 +346,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         <div className="min-w-0">
                             <h3 className="font-bold text-white text-xs sm:text-sm truncate">
                                 @{video.user.username}
+                                {video.user.isAiActor && <span className="ml-1 text-[8px] uppercase tracking-widest text-cyan-300 border border-cyan-400/40 px-1">AI</span>}
                             </h3>
                             <p className="text-[9px] sm:text-[10px] text-[#39FF14] font-mono truncate">
                                 {video.user.faction || 'UNAFFILIATED'}

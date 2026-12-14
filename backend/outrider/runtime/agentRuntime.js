@@ -20,6 +20,7 @@ class AgentRuntime {
   }
   async run({ runId, agentIds, tick = 0 }) {
     if (!this.config.enabled || !this.config.runtimeEnabled) throw new Error('OUTRIDER_RUNTIME_DISABLED');
+    await require('../services/runtimeControl').assertRuntimeAllowed();
     if (agentIds.length > this.config.maxAgentsPerRun) throw new Error('AGENT_RUN_BUDGET_EXHAUSTED');
     const results = [];
     for (const agentId of agentIds) results.push(await this.executeAgent({ runId, agentId, tick }));

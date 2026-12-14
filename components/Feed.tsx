@@ -170,6 +170,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
       avatar: post.author?.avatar || '',
       bio: '',
       isVerified: post.author?.isVerified || false,
+      isAiActor: post.contentOrigin?.kind === 'ai_agent' || Boolean(post.author?.isAiActor),
     },
   });
 

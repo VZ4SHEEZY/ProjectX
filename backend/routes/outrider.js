@@ -16,6 +16,10 @@ const { PendingProposalService } = require('../outrider/adapters/pendingProposal
 const { WorldSignalService } = require('../outrider/services/signalService');
 const { ACTIONS, CONTRACT_VERSION } = require('../outrider/contracts');
 const crypto = require('crypto');
+const { getRuntimeControl, setEmergencyPaused } = require('../outrider/services/runtimeControl');
+const { runSchedulerTick } = require('../outrider/services/outriderScheduler');
+const { publishProposalPost } = require('../services/outriderAgentPublisher');
+const { getInferenceQueue } = require('../outrider/runtime/inferenceQueue');
 
 function createRouter({ config = outriderConfig(), repo = repository } = {}) {
   const router = express.Router();
@@ -34,10 +38,11 @@ function createRouter({ config = outriderConfig(), repo = repository } = {}) {
   } catch (error) { next(error); } });
 
   router.get('/operator/status', requireAdmin, async (_req, res, next) => { try {
-    const [agents, executions, audits, proposals] = await Promise.all([repo.listAgents({}), repo.listExecutions({}, 30), repo.listGlassAudits({}, 30), repo.listProposals({}, 20)]);
+    const [agents, executions, audits, proposals, runtimeControl] = await Promise.all([repo.listAgents({}), repo.listExecutions({}, 30), repo.listGlassAudits({}, 30), repo.listProposals({}, 20), getRuntimeControl()]);
+    const queue = getInferenceQueue(config);
     res.json({ success: true, operator: {
-      controls: { runtimeEnabled: config.enabled && config.runtimeEnabled, globalKillSwitch: !config.enabled || !config.runtimeEnabled, budgets: { maxActionsPerTick: config.maxActionsPerTick, maxAgentsPerRun: config.maxAgentsPerRun, executionTimeoutMs: config.executionTimeoutMs, maxTokensPerRun: config.maxTokensPerRun, agentCooldownMs: config.agentCooldownMs } },
-      runtime: { provider: config.modelProvider, model: config.modelName, credentialAvailable: config.modelProvider !== 'anthropic' || Boolean(process.env.ANTHROPIC_API_KEY) },
+      controls: { runtimeEnabled: config.enabled && config.runtimeEnabled, emergencyPaused: runtimeControl.emergencyPaused, schedulerEnabled: config.schedulerEnabled, globalKillSwitch: !config.enabled || !config.runtimeEnabled || runtimeControl.emergencyPaused, budgets: { maxActionsPerTick: config.maxActionsPerTick, maxAgentsPerRun: config.maxAgentsPerRun, executionTimeoutMs: config.executionTimeoutMs, maxTokensPerRun: config.maxTokensPerRun, agentCooldownMs: config.agentCooldownMs }, inferenceQueue: queue.snapshot() },
+      runtime: { provider: config.modelProvider, model: config.modelName, liveDemoMode: config.liveDemoMode, credentialAvailable: config.modelProvider !== 'anthropic' || Boolean(process.env.ANTHROPIC_API_KEY) },
       agents: agents.map(({ agentId, displayIdentity, status, lastExecutedAt }) => ({ agentId, name: displayIdentity.name, status, lastExecutedAt })),
       executions: executions.map(({ executionId, runId, agentId, tick, runtime: identity, action, status, resourceUsage, occurredAt }) => ({ executionId, runId, agentId, tick, runtime: identity, action, status, resourceUsage, occurredAt })),
       denials: audits.filter(x => x.outcome === 'denied').map(({ requestId, agentId, capability, reason, occurredAt }) => ({ requestId, agentId, capability, reason, occurredAt })),
@@ -60,6 +65,18 @@ function createRouter({ config = outriderConfig(), repo = repository } = {}) {
     const agent = (await repo.listAgents({ agentType: 'faction', status: 'active' }))[0];
     const result = agent ? await runtime(createModelAdapter(config)).run({ runId: `signal_${crypto.randomUUID()}`, agentIds: [agent.agentId], tick: 0 }) : [];
     res.status(201).json({ success: true, signalId: signal.signalId, progressionDigestBefore: before, progressionDigestAfter: before, result });
+  } catch (error) { next(error); } });
+  router.post('/operator/emergency-pause', requireAdmin, async (req, res, next) => { try {
+    const state = await setEmergencyPaused(Boolean(req.body.paused), req.user._id);
+    res.json({ success: true, emergencyPaused: state.emergencyPaused });
+  } catch (error) { next(error); } });
+  router.post('/operator/scheduler/tick', requireAdmin, async (_req, res, next) => { try {
+    res.status(201).json({ success: true, ...(await runSchedulerTick(config)) });
+  } catch (error) { next(error); } });
+  router.post('/operator/proposals/:proposalId/publish', requireAdmin, async (req, res, next) => { try {
+    if (process.env.NODE_ENV === 'production') throw new Error('OUTRIDER_PUBLISH_FORBIDDEN_ON_PRODUCTION');
+    const payload = await publishProposalPost({ proposalId: req.params.proposalId, adminUserId: req.user._id, simulated: req.body.simulated !== false });
+    res.status(201).json({ success: true, ...payload });
   } catch (error) { next(error); } });
   router.post('/operator/proposal-demo', requireAdmin, async (req, res, next) => { try {
     const agentId = req.body.agentId || (await repo.listAgents({ agentType: 'faction', status: 'active' }))[0]?.agentId;

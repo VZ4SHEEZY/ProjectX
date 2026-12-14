@@ -66,6 +66,7 @@ const userSchema = new mongoose.Schema({
   creatorVerifiedAt: Date,
   
   // Admin access (role-based)
+  isAiActor: { type: Boolean, default: false, index: true },
   isAdmin: { type: Boolean, default: false, index: true },
   adminSince: Date,
   

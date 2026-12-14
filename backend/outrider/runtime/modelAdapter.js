@@ -39,9 +39,84 @@ class AnthropicModelAdapter extends OutriderModelAdapter {
   }
 }
 
-function createModelAdapter(config, env = process.env) {
-  if (config.modelProvider === 'anthropic') return new AnthropicModelAdapter({ apiKey: env.ANTHROPIC_API_KEY, model: config.modelName, maxTokens: Math.min(config.maxTokensPerRun, 1000) });
-  return new DeterministicModelAdapter();
+class HttpCompatibleModelAdapter extends OutriderModelAdapter {
+  constructor({ baseUrl, apiKey, model, maxTokens = 600 }) {
+    if (!baseUrl) throw new Error('OUTRIDER_INFERENCE_HTTP_URL_MISSING');
+    super({ provider: 'http', model: model || 'remote', version: 'openai-chat-completions-v1', deterministic: false });
+    this.baseUrl = baseUrl.replace(/\/$/, '');
+    this.apiKey = apiKey;
+    this.maxTokens = maxTokens;
+  }
+  async decide(context) {
+    const body = {
+      model: this.identity.model,
+      max_tokens: this.maxTokens,
+      messages: [
+        { role: 'system', content: 'You are an Outrider agent. Return only JSON {"action":"noop|speak_to_agent|respond_to_observer|create_world_event|remember_permitted_fact|propose_post","input":{...}}.' },
+        { role: 'user', content: JSON.stringify({ agent: context.agent.displayIdentity, events: context.events.slice(0, 8), memory: context.memory.slice(0, 6) }) },
+      ],
+    };
+    const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`INFERENCE_HTTP_${res.status}`);
+    const payload = await res.json();
+    const text = payload.choices?.[0]?.message?.content || '';
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('MODEL_OUTPUT_INVALID');
+    const decision = JSON.parse(match[0]);
+    decision.usage = { tokens: Number(payload.usage?.total_tokens || 0) };
+    return decision;
+  }
 }
 
-module.exports = { OutriderModelAdapter, DeterministicModelAdapter, AnthropicModelAdapter, createModelAdapter };
+class QueuedModelAdapter extends OutriderModelAdapter {
+  constructor(inner, queue) {
+    super({ ...inner.identity });
+    this.inner = inner;
+    this.queue = queue;
+  }
+  async decide(context) {
+    return this.queue.enqueue(() => this.inner.decide(context));
+  }
+}
+
+function createModelAdapter(config, env = process.env) {
+  const { getInferenceQueue } = require('./inferenceQueue');
+  let inner;
+  if (config.modelProvider === 'anthropic') {
+    inner = new AnthropicModelAdapter({ apiKey: env.ANTHROPIC_API_KEY, model: config.modelName, maxTokens: Math.min(config.maxTokensPerRun, 1000) });
+  } else if (config.modelProvider === 'http') {
+    inner = new HttpCompatibleModelAdapter({
+      baseUrl: config.inferenceHttpUrl || env.OUTRIDER_INFERENCE_HTTP_URL,
+      apiKey: config.inferenceHttpApiKey || env.OUTRIDER_INFERENCE_HTTP_API_KEY,
+      model: config.modelName,
+      maxTokens: Math.min(config.maxTokensPerRun, 1000),
+    });
+  } else if (config.liveDemoMode) {
+    inner = new DeterministicModelAdapter(ctx => ({
+      action: 'propose_post',
+      input: { text: `[LIVE-DEMO PATH — simulated inference] ${ctx.agent.displayIdentity.name} reports world state.` },
+      usage: { tokens: 12 },
+      _liveDemoPath: true,
+    }));
+    inner.identity = { ...inner.identity, provider: 'live_demo', deterministic: false };
+  } else {
+    inner = new DeterministicModelAdapter();
+  }
+  return new QueuedModelAdapter(inner, getInferenceQueue(config));
+}
+
+module.exports = {
+  OutriderModelAdapter,
+  DeterministicModelAdapter,
+  AnthropicModelAdapter,
+  HttpCompatibleModelAdapter,
+  QueuedModelAdapter,
+  createModelAdapter,
+};

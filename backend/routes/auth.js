@@ -114,7 +114,7 @@ router.post('/register', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password, dateOfBirth, faction } = req.body;
+    const { username, email, password, dateOfBirth, faction, referralCode } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -168,12 +168,23 @@ router.post('/register', [
       // User can still use platform, wallet will be retried on login
     }
 
+    const { attributeSignupReferral } = require('../services/referralAttribution');
+    const { ensureReferralProfile } = require('../services/referralEconomy');
+    let referralAttribution = { attributed: false };
+    try {
+      referralAttribution = await attributeSignupReferral(user, referralCode);
+      await ensureReferralProfile(user);
+    } catch (referralError) {
+      console.warn('Referral attribution skipped:', referralError.message);
+    }
+
     // Generate token
     const token = generateToken(user._id);
 
     res.status(201).json({
       success: true,
       token,
+      referralAttribution,
       user: { ...user.toPublicProfile({ includePrivateVerification: true }), isAdmin: await require('../services/platformAuthorization').hasPlatformRole(user, 'admin'), isModerator: await require('../services/platformAuthorization').hasPlatformRole(user, 'moderator') }
     });
   } catch (error) {

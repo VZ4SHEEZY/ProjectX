@@ -16,11 +16,20 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
   const [accessKey, setAccessKey] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [faction, setFaction] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [status, setStatus] = useState<AuthStatus>('idle');
   const [errorFlash, setErrorFlash] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isAgeVerified, setIsAgeVerified] = useState(false);
   const [bootSequence, setBootSequence] = useState(true);
+
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) {
+      setReferralCode(ref);
+      setMode('register');
+    }
+  }, []);
   
   // Coinbase Smart Wallet login handler
   const handleCoinbaseLogin = async () => {
@@ -124,7 +133,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
       const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
       const body = mode === 'login'
         ? { email, password: accessKey }
-        : { username, email, password: accessKey, dateOfBirth, faction };
+        : { username, email, password: accessKey, dateOfBirth, faction, ...(referralCode ? { referralCode } : {}) };
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);

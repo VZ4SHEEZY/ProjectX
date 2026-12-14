@@ -181,6 +181,9 @@ export const outriderAPI = {
   run: (agentIds: string[]) => api.post('/internal/outrider/operator/run', { agentIds }),
   signalDemo: (payload: Record<string, unknown> = {}) => api.post('/internal/outrider/operator/signal-demo', payload),
   proposalDemo: (payload: Record<string, unknown> = {}) => api.post('/internal/outrider/operator/proposal-demo', payload),
+  emergencyPause: (paused: boolean) => api.post('/internal/outrider/operator/emergency-pause', { paused }),
+  schedulerTick: () => api.post('/internal/outrider/operator/scheduler/tick', {}),
+  publishProposal: (proposalId: string, simulated = true) => api.post(`/internal/outrider/operator/proposals/${encodeURIComponent(proposalId)}/publish`, { simulated }),
 };
 
 // ==================== POST API ====================
