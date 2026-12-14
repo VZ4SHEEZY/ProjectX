@@ -15,7 +15,8 @@
 | Gate | Result | Commit (when applicable) |
 |------|--------|---------------------------|
 | Package 0 founding leaders | 324 tests, staging `1812daf` | `1812daf`, `acd55be` |
-| Package 1 visible AI (local) | 326 tests, tsc 0, `staging:outrider:cycle` ok | *pending commit* |
+| Package 1 visible AI | 326 tests, tsc 0 | **`4c2d74d`** deployed (API+FE parity) |
+| Staging seed + bridge profiles | `staging:outrider:seed` | 22 AI inhabitants API-verified |
 
 ## Staging verification commands
 

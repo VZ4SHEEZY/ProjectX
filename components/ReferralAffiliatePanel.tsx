@@ -43,6 +43,9 @@ const ReferralAffiliatePanel: React.FC = () => {
         <h3 className="font-bold text-white">Affiliate tier (blueprint)</h3>
       </div>
       <p className="mt-2 text-xs text-gray-400">{data.disclaimer}</p>
+      <p className="mt-2 text-[10px] text-gray-500 border-l-2 border-white/10 pl-2">
+        Participation progression (levels, faction contribution, war-season points) is separate from affiliate tiers — it is earned through legitimate activity, not referral signups alone. Payouts remain off on staging.
+      </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="border border-white/10 p-3">
           <p className="text-[10px] uppercase tracking-widest text-gray-500">Current tier</p>
