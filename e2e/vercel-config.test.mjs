@@ -63,8 +63,9 @@ test('both Vercel project-root configurations use the environment-derived CSP', 
   const root = createVercelConfig({ env: stagingEnv });
   const app = createVercelConfig({ appRoot: true, env: stagingEnv });
   assert.equal(root.headers[0].headers[0].value, app.headers[0].headers[0].value);
-  assert.equal(root.buildCommand, 'npm run build');
-  assert.equal(app.buildCommand, 'cd .. && npm run build -- --outDir app/dist');
+  const vitePrefix = 'VITE_DEPLOYMENT_ENV=staging VITE_API_URL=https://cyberdope-api-staging.onrender.com/api VITE_SOCKET_URL=https://cyberdope-api-staging.onrender.com VITE_USER_FACING_PROGRESSION_ENABLED=true VITE_PROGRESSION_ROLLOUT_STAGE=4 VITE_OUTRIDER_ENABLED=true ';
+  assert.equal(root.buildCommand, `${vitePrefix}npm run build`);
+  assert.equal(app.buildCommand, `cd .. && ${vitePrefix}npm run build -- --outDir app/dist`);
 });
 
 test('the release branch cannot auto-deploy to shared Git-linked projects', () => {
@@ -91,14 +92,25 @@ test('all staging deployment targets exclude production and other staging backen
   }
 });
 
-test('preview and stable staging fail closed on missing or production API/socket settings', () => {
-  for (const env of [stagingEnv, stableStagingEnv]) {
+test('preview defaults to isolated staging API when VITE URLs are unset', () => {
+  const deployment = frontendDeployment({ VERCEL_ENV: 'preview' });
+  assert.equal(deployment.staging, true);
+  assert.equal(deployment.apiOrigin, deploymentOrigins.STAGING_API_ORIGIN);
+});
+
+test('preview and stable staging reject production or foreign API/socket settings', () => {
+  for (const env of [stagingEnv, stableStagingEnv, { VERCEL_ENV: 'preview' }]) {
     for (const overrides of [
-      { VITE_API_URL: undefined, VITE_SOCKET_URL: undefined },
-      { VITE_API_URL: deploymentOrigins.PRODUCTION_API_ORIGIN+'/api' },
+      { VITE_API_URL: deploymentOrigins.PRODUCTION_API_ORIGIN + '/api' },
       { VITE_SOCKET_URL: deploymentOrigins.PRODUCTION_API_ORIGIN },
       { VITE_API_URL: 'https://other.example.invalid/api' },
-      { VITE_SOCKET_URL: 'https://other.example.invalid' }
+      { VITE_SOCKET_URL: 'https://other.example.invalid' },
     ]) assert.throws(() => frontendDeployment({ ...env, ...overrides }), /must target the staging API/);
   }
+});
+
+test('preview build command injects staging Vite env for automatic branch deploys', () => {
+  const config = createVercelConfig({ env: { VERCEL_ENV: 'preview' } });
+  assert.match(config.buildCommand, /VITE_API_URL=https:\/\/cyberdope-api-staging\.onrender\.com\/api/);
+  assert.match(config.buildCommand, /VITE_OUTRIDER_ENABLED=true/);
 });

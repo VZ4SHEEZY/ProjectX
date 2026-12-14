@@ -47,11 +47,18 @@ async function mirrorCyberdopeActivity(agent, contributionKind, canonicalRef, si
 }
 
 async function recordFactionContribution(agent, contributionKind, canonicalRef) {
-  if (!agent?.agentId) return;
+  if (!agent?.agentId || !canonicalRef) return;
   try {
+    const { contributionEventId } = require('./factionAgentContributionScoring');
+    const Faction = require('../models/Faction');
+    let factionKey = null;
+    if (agent.factionId) {
+      const faction = await Faction.findById(agent.factionId).select('key').lean();
+      factionKey = faction?.key || null;
+    }
     const world = new OutriderWorldService(repository);
     await world.recordEvent({
-      eventId: `evt_${crypto.randomUUID()}`,
+      eventId: contributionEventId(canonicalRef),
       contractVersion: CONTRACT_VERSION,
       eventType: 'faction.agent_contribution',
       spaceId: agent.currentSpaceId || 'outrider-hub',
@@ -60,11 +67,14 @@ async function recordFactionContribution(agent, contributionKind, canonicalRef) 
       occurredAt: new Date().toISOString(),
       payload: {
         contributionKind,
-        canonicalRef,
+        canonicalRef: String(canonicalRef),
         factionId: agent.factionId ? String(agent.factionId) : null,
+        factionKey,
+        actorAgentId: agent.agentId,
       },
     });
-  } catch {
+  } catch (error) {
+    if (error?.code === 11000 || /duplicate key/i.test(String(error?.message))) return;
     // World state is best-effort; canonical publish already succeeded.
   }
 }

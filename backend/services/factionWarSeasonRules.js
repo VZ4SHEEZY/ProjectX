@@ -5,6 +5,7 @@ const RULES_VERSION = '5b-preview-1';
 
 const ACTIVITY_POINT_WEIGHTS = Object.freeze({
   progression_checkpoint: 1,
+  faction_agent_contribution: 0.15,
   faction_post: 0,
   economy_support_final: 0,
   cross_faction_viral: 0,
@@ -19,7 +20,7 @@ function activityRulesForPublic() {
   return Object.entries(ACTIVITY_POINT_WEIGHTS).map(([key, weight]) => ({
     key,
     weight,
-    active: key === 'progression_checkpoint' && weight > 0,
+    active: weight > 0,
   }));
 }
 

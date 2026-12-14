@@ -14,8 +14,27 @@ const { findIdentity } = require('../services/factionCatalog');
 const { buildFactionCivilizationStandings } = require('../services/factionCivilizationStandings');
 const { resolveWarSeason } = require('../services/factionWarSeason');
 const { buildSeasonPresentation } = require('../services/factionWarSeasonScoring');
+const { listPublicDiplomacy, diplomacyForFaction } = require('../services/factionDiplomacy');
+const OutriderWorldEvent = require('../models/OutriderWorldEvent');
 
 const router = express.Router();
+
+async function recentAiFactionActivity(factionKey, limit = 10) {
+  const events = await OutriderWorldEvent.find({
+    eventType: { $in: ['faction.agent_contribution', 'cyberdope.activity.mirrored'] },
+    'payload.factionKey': factionKey,
+  }).sort({ occurredAt: -1, eventId: -1 }).limit(limit).lean();
+  return events.map(event => ({
+    eventId: event.eventId,
+    eventType: event.eventType,
+    occurredAt: event.occurredAt,
+    contributionKind: event.payload?.contributionKind || event.payload?.activityKind || null,
+    canonicalRef: event.payload?.canonicalRef || null,
+    actorAgentId: event.payload?.actorAgentId || event.actorAgentIds?.[0] || null,
+    simulated: event.payload?.simulated !== false,
+    label: event.eventType === 'faction.agent_contribution' ? 'AI faction contribution' : 'Outrider ↔ CyberDope mirror',
+  }));
+}
 const safeMemberFields = 'isActive showOnlineStatus username displayName avatar isVerified isCreator faction profilePrivacy isPrivate followersCount';
 
 async function factionSummary(faction, viewer) {
@@ -78,6 +97,15 @@ router.get('/civilization/standings', optionalAuth, async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/civilization/diplomacy', optionalAuth, async (_req, res, next) => {
+  try {
+    res.json({
+      success: true,
+      data: { relations: await listPublicDiplomacy(), disclaimer: 'Non-combat diplomatic state. Alliances and rivalries do not enable combat on staging.' },
+    });
+  } catch (error) { next(error); }
+});
+
 router.get('/civilization/season', optionalAuth, async (_req, res, next) => {
   try {
     const season = await resolveWarSeason();
@@ -115,7 +143,22 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
     const members = [];
     for (const item of memberships) if (item.user && item.user.isActive !== false && (await canViewProfile(req.user, item.user)).allowed) members.push(publicUserProjection(item.user));
     const foundingLeader = await foundingLeaderForFaction(faction);
-    res.json({ success: true, data: { ...summary, foundingLeader, members, activity: activity.slice(0, 12), announcements } });
+    const [aiActivity, diplomacy] = await Promise.all([
+      recentAiFactionActivity(faction.key),
+      diplomacyForFaction(faction.key),
+    ]);
+    res.json({
+      success: true,
+      data: {
+        ...summary,
+        foundingLeader,
+        members,
+        activity: activity.slice(0, 12),
+        aiActivity,
+        diplomacy,
+        announcements,
+      },
+    });
   } catch (error) { next(error); }
 });
 

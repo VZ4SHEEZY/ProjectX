@@ -4,6 +4,7 @@ const FactionWarWeekStanding = require('../models/FactionWarWeekStanding');
 const { buildFactionCivilizationStandings } = require('./factionCivilizationStandings');
 const { ACTIVITY_POINT_WEIGHTS, activityRulesForPublic, RULES_VERSION } = require('./factionWarSeasonRules');
 const { buildCalendarWeeks, resolveCurrentWeek } = require('./factionWarSeasonCalendar');
+const { aggregateFactionAgentContributions, pointsFromContributionCount } = require('./factionAgentContributionScoring');
 
 function pointsFromCheckpoint(progressionTotal) {
   const base = Math.max(0, Number(progressionTotal) || 0);
@@ -16,14 +17,24 @@ async function syncStagingWeekStandingsFromProjections(season) {
   const standings = await buildFactionCivilizationStandings();
   const currentWeek = resolveCurrentWeek(season);
   const weekIndex = currentWeek?.weekIndex || 1;
+  const agentTotals = currentWeek
+    ? await aggregateFactionAgentContributions({ startsAt: currentWeek.startsAt, endsAt: currentWeek.endsAt })
+    : await aggregateFactionAgentContributions();
   const ops = standings.standings.map(row => {
     const checkpointPts = pointsFromCheckpoint(row.progressionTotal);
+    const agentCount = agentTotals[row.key] || 0;
+    const agentPts = pointsFromContributionCount(agentCount);
+    const totalPoints = Math.floor((checkpointPts + agentPts) * 100) / 100;
+    const activityBreakdown = {
+      progression_checkpoint: checkpointPts,
+      ...(agentPts > 0 ? { faction_agent_contribution: agentPts } : {}),
+    };
     return FactionWarWeekStanding.findOneAndUpdate(
       { seasonId: season.seasonId, weekIndex, factionKey: row.key },
       {
         $set: {
-          totalPoints: checkpointPts,
-          activityBreakdown: { progression_checkpoint: checkpointPts },
+          totalPoints,
+          activityBreakdown,
           dataSource: season.dataSource || 'staging_demonstration',
         },
       },

@@ -41,7 +41,10 @@ await waitFor(`${apiOrigin}/api/health`);
 const seedResponse = await fetch(`${apiOrigin}/api/qa/seed`, {
   method: 'POST', headers: { 'content-type': 'application/json', 'x-qa-e2e-secret': qaSecret }, body: JSON.stringify({ runId })
 });
-if (!seedResponse.ok) throw new Error('Unable to seed isolated QA accounts');
+if (!seedResponse.ok) {
+  const detail = await seedResponse.text();
+  throw new Error(`Unable to seed isolated QA accounts (${seedResponse.status}): ${detail.slice(0, 400)}`);
+}
 const runtime = await seedResponse.json();
 // Seed only the isolated in-memory world; no runtime execution is enabled.
 await mongoose.connect(mongo.getUri('cyberdope-e2e'));

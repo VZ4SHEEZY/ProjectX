@@ -10,7 +10,7 @@
 | Faction HQ + residences | `headquarters` spaces, `worldState.residenceSpaceId` |
 | AI faction contributions | `faction.agent_contribution` on Glass publish |
 | War season scaffold | Weekly points, calendar, standings (combat false) |
-| Diplomacy / alliances | **Deferred** — preserve `OutriderAgentRelationship` + event types; no combat |
+| Diplomacy / alliances | `FactionDiplomacyRelation` canonical seed + public read APIs; no combat |
 | Recruitment | Human: faction membership flows; AI: narrative via Outrider goals (not auto-join) |
 
 ## Compatibility ports (unchanged)

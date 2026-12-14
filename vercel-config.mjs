@@ -18,8 +18,13 @@ export function frontendDeployment(env = process.env) {
   const releaseAStaging = env.CYBERDOPE_RELEASE_A_STAGING === 'true';
   const staging = env.VITE_DEPLOYMENT_ENV === 'staging' || (env.VERCEL_ENV === 'preview' && !releaseAStaging);
   const production = env.VERCEL_ENV !== 'preview' && !releaseAStaging && !staging;
-  const apiOrigin = originOf(env.VITE_API_URL || `${PRODUCTION_API_ORIGIN}/api`, 'VITE_API_URL');
-  const socketOriginBinding = originOf(env.VITE_SOCKET_URL || apiOrigin, 'VITE_SOCKET_URL');
+  const defaultApiBase = releaseAStaging
+    ? RELEASE_A_STAGING_API_ORIGIN
+    : staging
+      ? STAGING_API_ORIGIN
+      : PRODUCTION_API_ORIGIN;
+  const apiOrigin = originOf(env.VITE_API_URL || `${defaultApiBase}/api`, 'VITE_API_URL');
+  const socketOriginBinding = originOf(env.VITE_SOCKET_URL || defaultApiBase, 'VITE_SOCKET_URL');
 
   if (releaseAStaging && (apiOrigin !== RELEASE_A_STAGING_API_ORIGIN || socketOriginBinding !== RELEASE_A_STAGING_API_ORIGIN)) {
     throw new Error('Release A staging must target the isolated Release A staging API');
@@ -47,12 +52,20 @@ export function frontendDeployment(env = process.env) {
   return { production, staging, apiOrigin, socketOrigin: socketOriginBinding, csp };
 }
 
+function stagingViteBuildPrefix(env = process.env) {
+  const releaseAStaging = env.CYBERDOPE_RELEASE_A_STAGING === 'true';
+  const staging = env.VITE_DEPLOYMENT_ENV === 'staging' || (env.VERCEL_ENV === 'preview' && !releaseAStaging);
+  if (!staging || releaseAStaging) return '';
+  return `VITE_DEPLOYMENT_ENV=staging VITE_API_URL=${STAGING_API_ORIGIN}/api VITE_SOCKET_URL=${STAGING_API_ORIGIN} VITE_USER_FACING_PROGRESSION_ENABLED=true VITE_PROGRESSION_ROLLOUT_STAGE=4 VITE_OUTRIDER_ENABLED=true `;
+}
+
 export function createVercelConfig({ appRoot = false, env = process.env } = {}) {
   const { csp } = frontendDeployment(env);
+  const vitePrefix = stagingViteBuildPrefix(env);
   return {
     ...(appRoot ? { $schema: 'https://openapi.vercel.sh/vercel.json' } : {}),
     installCommand: appRoot ? 'cd .. && npm ci' : 'npm ci',
-    buildCommand: appRoot ? 'cd .. && npm run build -- --outDir app/dist' : 'npm run build',
+    buildCommand: appRoot ? `cd .. && ${vitePrefix}npm run build -- --outDir app/dist` : `${vitePrefix}npm run build`,
     outputDirectory: 'dist',
     framework: 'vite',
     // This release branch is deployed manually to the isolated staging project.
