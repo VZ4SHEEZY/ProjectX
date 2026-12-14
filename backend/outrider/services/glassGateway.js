@@ -9,6 +9,8 @@ const HANDLERS = Object.freeze({
   [CAPABILITIES.READ_PROGRESSION]: 'readApprovedProgression',
   [CAPABILITIES.READ_FACTION_WORLD]: 'readFactionWorldState',
   [CAPABILITIES.PROPOSE_POST]: 'submitPostProposal',
+  [CAPABILITIES.PROPOSE_COMMENT]: 'submitCommentProposal',
+  [CAPABILITIES.PROPOSE_DIRECT_MESSAGE]: 'submitDirectMessageProposal',
   [CAPABILITIES.PROPOSE_FACTION_EVENT]: 'submitFactionEventProposal'
 });
 

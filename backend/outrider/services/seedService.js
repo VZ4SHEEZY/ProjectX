@@ -1,7 +1,15 @@
 'use strict';
 const { CAPABILITIES } = require('../contracts');
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const capabilities = [CAPABILITIES.TALK_TO_AGENT, CAPABILITIES.RESPOND_TO_OBSERVER, CAPABILITIES.CREATE_EVENT, CAPABILITIES.CREATE_ARTIFACT, CAPABILITIES.PROPOSE_POST];
+const capabilities = [
+  CAPABILITIES.TALK_TO_AGENT,
+  CAPABILITIES.RESPOND_TO_OBSERVER,
+  CAPABILITIES.CREATE_EVENT,
+  CAPABILITIES.CREATE_ARTIFACT,
+  CAPABILITIES.PROPOSE_POST,
+  CAPABILITIES.PROPOSE_COMMENT,
+  CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
+];
 class OutriderSeedService {
   constructor({ repository, clock = () => new Date() }) { this.repository = repository; this.clock = clock; }
   async seed({ factions, grantedBy }) {
@@ -16,7 +24,10 @@ class OutriderSeedService {
     for (const value of population) {
       const agent = await this.repository.upsertAgent({ ...value, runtime: { provider: 'adapter', model: 'configured-at-execution', version: '2.0.0' }, memoryNamespace: `outrider:agent:${value.agentId}`, worldState: { phase: 2, workingContext: {} }, status: 'active', version: 2 });
       await this.repository.setPresence(agent.agentId, null, hub.spaceId); agents.push(agent);
-      for (const capability of capabilities) await this.repository.upsertGrant({ grantId: `phase1:${agent.agentId}:${capability}`, agentId: agent.agentId, capability, constraints: capability === CAPABILITIES.PROPOSE_POST ? { allowedVisibility: ['public'] } : {}, state: 'active', policyVersion: 'outrider-phase-1', grantedBy });
+      for (const capability of capabilities) {
+        const constraints = capability === CAPABILITIES.PROPOSE_POST ? { allowedVisibility: ['public'] } : {};
+        await this.repository.upsertGrant({ grantId: `phase1:${agent.agentId}:${capability}`, agentId: agent.agentId, capability, constraints, state: 'active', policyVersion: 'outrider-phase-1', grantedBy });
+      }
     }
     return { spaces: 1 + factions.length, agents };
   }

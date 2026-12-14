@@ -6,7 +6,11 @@ const { AgentRuntime } = require('../runtime/agentRuntime');
 const { GlassGateway } = require('./glassGateway');
 const { OutriderWorldService } = require('./worldService');
 const { CyberdopeGlassAdapter } = require('../adapters/cyberdopeReadAdapter');
-const { PendingProposalService } = require('../adapters/pendingProposalService');
+const {
+  PendingProposalService,
+  CommentProposalService,
+  DirectMessageProposalService,
+} = require('../adapters/pendingProposalService');
 const { getRuntimeControl } = require('./runtimeControl');
 const crypto = require('crypto');
 
@@ -15,7 +19,11 @@ function buildRuntime(config) {
   const worldService = new OutriderWorldService(repo);
   const gateway = new GlassGateway({
     repository: repo,
-    cyberdopeAdapter: new CyberdopeGlassAdapter({ postProposalService: new PendingProposalService(repo) }),
+    cyberdopeAdapter: new CyberdopeGlassAdapter({
+      postProposalService: new PendingProposalService(repo),
+      commentProposalService: new CommentProposalService(repo),
+      directMessageProposalService: new DirectMessageProposalService(repo),
+    }),
     config,
   });
   return new AgentRuntime({

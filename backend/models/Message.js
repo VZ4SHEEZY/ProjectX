@@ -46,6 +46,18 @@ const messageSchema = new mongoose.Schema({
     index: true
   },
 
+  contentOrigin: {
+    kind: { type: String, enum: ['human', 'ai_agent'], default: 'human' },
+    outriderAgentId: { type: String, default: '' },
+    outriderProposalId: { type: String, default: '' },
+    publishedByAdminId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    inference: {
+      provider: { type: String, default: '' },
+      model: { type: String, default: '' },
+      simulated: { type: Boolean, default: true },
+    },
+  },
+
   readAt: {
     type: Date
   },

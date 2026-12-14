@@ -12,6 +12,7 @@ Track **engineer execution time** on Bob/Cursor for forecast calibration. Estima
 | Outrider 5f — inference queue, scheduler, pause, AI posts | 5f | 120–160 | ~10 | ✅ partial | live scale TBD | 21 agents shared pool |
 | Referral referred-creator tip aggregates (read-only) | 5c | — | ~1 | ✅ | payouts off | Tip-derived display |
 | Hosted E2E 429 resilience + staging rate headroom | 5a ops | — | ~1 | ✅ | — | `hosted-staging-api.ts` |
+| Outrider comment/DM proposals + unified publish + faction events | 5f | — | ~2 | ✅ partial | moderation scale TBD | Glass PUBLISH (AI) |
 
 **Milestone definitions**
 

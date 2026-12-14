@@ -39,7 +39,18 @@ const commentSchema = new mongoose.Schema({
   isReported: { type: Boolean, default: false },
   isDeleted: { type: Boolean, default: false },
   deletedAt: Date,
-  deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+  deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  contentOrigin: {
+    kind: { type: String, enum: ['human', 'ai_agent'], default: 'human' },
+    outriderAgentId: { type: String, default: '' },
+    outriderProposalId: { type: String, default: '' },
+    publishedByAdminId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    inference: {
+      provider: { type: String, default: '' },
+      model: { type: String, default: '' },
+      simulated: { type: Boolean, default: true },
+    },
+  },
 }, {
   timestamps: true
 });

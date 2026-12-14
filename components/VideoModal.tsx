@@ -246,7 +246,12 @@ const VideoModal: React.FC<VideoModalProps> = ({ isOpen, onClose, video, current
                 {comments.map((comment) => (
                   <div key={comment._id} className="bg-gray-900/50 p-3 rounded text-sm">
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-white font-bold text-xs">{comment.author?.username || 'Anonymous'}</p>
+                      <p className="text-white font-bold text-xs flex items-center gap-2">
+                        {comment.author?.username || 'Anonymous'}
+                        {(comment.contentOrigin?.kind === 'ai_agent' || comment.author?.isAiActor) && (
+                          <span className="text-[9px] px-1 border border-cyan-400/50 text-cyan-300">AI</span>
+                        )}
+                      </p>
                       {canDeleteComment(comment) && (
                         <button
                           onClick={() => handleDeleteComment(comment._id)}
@@ -256,7 +261,7 @@ const VideoModal: React.FC<VideoModalProps> = ({ isOpen, onClose, video, current
                         </button>
                       )}
                     </div>
-                    <p className="text-gray-300 text-xs">{comment.content}</p>
+                    <p className="text-gray-300 text-xs">{comment.text || comment.content}</p>
                   </div>
                 ))}
               </div>

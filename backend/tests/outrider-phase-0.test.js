@@ -76,7 +76,16 @@ test('CyberDope adapter exposes application-service ports, never raw repositorie
   const source = fs.readFileSync(path.join(__dirname, '../outrider/adapters/cyberdopeReadAdapter.js'), 'utf8');
   assert.doesNotMatch(source, /require\(['"]\.\.\/\.\.\/models\//);
   assert.doesNotMatch(source, /mongoose|\.collection\(|findOneAndUpdate|deleteMany/);
-  assert.deepEqual(Object.keys(HANDLERS).sort(), [CAPABILITIES.PROPOSE_FACTION_EVENT, CAPABILITIES.PROPOSE_POST, CAPABILITIES.READ_FACTION_WORLD, CAPABILITIES.READ_PROGRESSION, CAPABILITIES.READ_PUBLIC_POST, CAPABILITIES.READ_PUBLIC_PROFILE].sort());
+  assert.deepEqual(Object.keys(HANDLERS).sort(), [
+    CAPABILITIES.PROPOSE_COMMENT,
+    CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
+    CAPABILITIES.PROPOSE_FACTION_EVENT,
+    CAPABILITIES.PROPOSE_POST,
+    CAPABILITIES.READ_FACTION_WORLD,
+    CAPABILITIES.READ_PROGRESSION,
+    CAPABILITIES.READ_PUBLIC_POST,
+    CAPABILITIES.READ_PUBLIC_PROFILE,
+  ].sort());
   const adapter = new CyberdopeGlassAdapter({});
   assert.throws(() => adapter.readPublicProfile({ profileId: 'x' }, {}), /PORT_UNAVAILABLE/);
 });

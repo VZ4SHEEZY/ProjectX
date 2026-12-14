@@ -13,12 +13,17 @@ const CAPABILITIES = Object.freeze({
   CREATE_ARTIFACT: 'outrider.artifact.create',
   CREATE_EVENT: 'outrider.event.create',
   PROPOSE_POST: 'cyberdope.post.propose',
+  PROPOSE_COMMENT: 'cyberdope.comment.propose',
+  PROPOSE_DIRECT_MESSAGE: 'cyberdope.message.propose',
   PROPOSE_FACTION_EVENT: 'cyberdope.faction_event.propose'
 });
 const CROSS_GLASS = new Set([
   CAPABILITIES.READ_PUBLIC_PROFILE, CAPABILITIES.READ_PUBLIC_POST,
   CAPABILITIES.READ_PROGRESSION, CAPABILITIES.READ_FACTION_WORLD,
-  CAPABILITIES.PROPOSE_POST, CAPABILITIES.PROPOSE_FACTION_EVENT
+  CAPABILITIES.PROPOSE_POST,
+  CAPABILITIES.PROPOSE_COMMENT,
+  CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
+  CAPABILITIES.PROPOSE_FACTION_EVENT
 ]);
 const FORBIDDEN = new Set([
   'cyberdope.progression.write', 'cyberdope.role.assign',
@@ -31,7 +36,11 @@ const ACTIONS = Object.freeze({
   MOVE_SPACE: 'move_space', CREATE_WORLD_EVENT: 'create_world_event',
   CREATE_OUTRIDER_ARTIFACT: 'create_outrider_artifact',
   INSPECT_PERMITTED_WORLD_STATE: 'inspect_permitted_world_state',
-  REMEMBER_PERMITTED_FACT: 'remember_permitted_fact', PROPOSE_POST: 'propose_post', NOOP: 'noop'
+  REMEMBER_PERMITTED_FACT: 'remember_permitted_fact',
+  PROPOSE_POST: 'propose_post',
+  PROPOSE_COMMENT: 'propose_comment',
+  PROPOSE_DIRECT_MESSAGE: 'propose_direct_message',
+  NOOP: 'noop'
 });
 
 function id(prefix = 'glass') { return `${prefix}_${crypto.randomUUID()}`; }

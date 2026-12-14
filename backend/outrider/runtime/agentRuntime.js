@@ -8,7 +8,9 @@ const ACTION_CAPABILITY = Object.freeze({
   [ACTIONS.RESPOND_TO_OBSERVER]: CAPABILITIES.RESPOND_TO_OBSERVER,
   [ACTIONS.CREATE_WORLD_EVENT]: CAPABILITIES.CREATE_EVENT,
   [ACTIONS.CREATE_OUTRIDER_ARTIFACT]: CAPABILITIES.CREATE_ARTIFACT,
-  [ACTIONS.PROPOSE_POST]: CAPABILITIES.PROPOSE_POST
+  [ACTIONS.PROPOSE_POST]: CAPABILITIES.PROPOSE_POST,
+  [ACTIONS.PROPOSE_COMMENT]: CAPABILITIES.PROPOSE_COMMENT,
+  [ACTIONS.PROPOSE_DIRECT_MESSAGE]: CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
 });
 const id = prefix => `${prefix}_${crypto.randomUUID()}`;
 const cleanText = value => String(value || '').slice(0, 2000);
@@ -78,6 +80,22 @@ class AgentRuntime {
     }
     if (decision.action === ACTIONS.PROPOSE_POST) {
       const result = await this.glassGateway.execute({ type: CAPABILITIES.PROPOSE_POST, agentId: agent.agentId, payload: { text: cleanText(input.text), visibility: 'public' } });
+      return [result.proposalId || result.id];
+    }
+    if (decision.action === ACTIONS.PROPOSE_COMMENT) {
+      const result = await this.glassGateway.execute({
+        type: CAPABILITIES.PROPOSE_COMMENT,
+        agentId: agent.agentId,
+        payload: { postId: String(input.postId || ''), text: cleanText(input.text) },
+      });
+      return [result.proposalId || result.id];
+    }
+    if (decision.action === ACTIONS.PROPOSE_DIRECT_MESSAGE) {
+      const result = await this.glassGateway.execute({
+        type: CAPABILITIES.PROPOSE_DIRECT_MESSAGE,
+        agentId: agent.agentId,
+        payload: { recipientUserId: String(input.recipientUserId || ''), text: cleanText(input.text) },
+      });
       return [result.proposalId || result.id];
     }
     const types = { [ACTIONS.SPEAK_TO_AGENT]: 'agent.spoke', [ACTIONS.RESPOND_TO_OBSERVER]: 'agent.responded_to_observer', [ACTIONS.CREATE_WORLD_EVENT]: cleanText(input.eventType) || 'agent.created_event' };

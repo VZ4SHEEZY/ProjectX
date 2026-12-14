@@ -12,20 +12,32 @@ const { AgentRuntime } = require('../outrider/runtime/agentRuntime');
 const { createModelAdapter, DeterministicModelAdapter } = require('../outrider/runtime/modelAdapter');
 const { GlassGateway } = require('../outrider/services/glassGateway');
 const { CyberdopeGlassAdapter } = require('../outrider/adapters/cyberdopeReadAdapter');
-const { PendingProposalService } = require('../outrider/adapters/pendingProposalService');
+const {
+  PendingProposalService,
+  CommentProposalService,
+  DirectMessageProposalService,
+} = require('../outrider/adapters/pendingProposalService');
 const { WorldSignalService } = require('../outrider/services/signalService');
 const { ACTIONS, CONTRACT_VERSION } = require('../outrider/contracts');
 const crypto = require('crypto');
 const { getRuntimeControl, setEmergencyPaused } = require('../outrider/services/runtimeControl');
 const { runSchedulerTick } = require('../outrider/services/outriderScheduler');
-const { publishProposalPost } = require('../services/outriderAgentPublisher');
+const { publishProposal } = require('../services/outriderAgentPublisher');
 const { getInferenceQueue } = require('../outrider/runtime/inferenceQueue');
 
 function createRouter({ config = outriderConfig(), repo = repository } = {}) {
   const router = express.Router();
   const worldService = new OutriderWorldService(repo);
   const observer = new ObserverService({ repository: repo, worldService, snapshotService: new WorldSnapshotService(repo), config });
-  const gateway = new GlassGateway({ repository: repo, cyberdopeAdapter: new CyberdopeGlassAdapter({ postProposalService: new PendingProposalService(repo) }), config });
+  const gateway = new GlassGateway({
+    repository: repo,
+    cyberdopeAdapter: new CyberdopeGlassAdapter({
+      postProposalService: new PendingProposalService(repo),
+      commentProposalService: new CommentProposalService(repo),
+      directMessageProposalService: new DirectMessageProposalService(repo),
+    }),
+    config,
+  });
   const runtime = adapter => new AgentRuntime({ repository: repo, worldService, glassGateway: gateway, modelAdapter: adapter, config });
   router.use(protect);
   router.get('/snapshot', async (_req, res, next) => { try { res.json({ success: true, world: await observer.snapshot() }); } catch (error) { next(error); } });
@@ -75,12 +87,32 @@ function createRouter({ config = outriderConfig(), repo = repository } = {}) {
   } catch (error) { next(error); } });
   router.post('/operator/proposals/:proposalId/publish', requireAdmin, async (req, res, next) => { try {
     if (process.env.NODE_ENV === 'production') throw new Error('OUTRIDER_PUBLISH_FORBIDDEN_ON_PRODUCTION');
-    const payload = await publishProposalPost({ proposalId: req.params.proposalId, adminUserId: req.user._id, simulated: req.body.simulated !== false });
+    const payload = await publishProposal({ proposalId: req.params.proposalId, adminUserId: req.user._id, simulated: req.body.simulated !== false });
     res.status(201).json({ success: true, ...payload });
   } catch (error) { next(error); } });
   router.post('/operator/proposal-demo', requireAdmin, async (req, res, next) => { try {
     const agentId = req.body.agentId || (await repo.listAgents({ agentType: 'faction', status: 'active' }))[0]?.agentId;
-    const adapter = new DeterministicModelAdapter(() => ({ action: ACTIONS.PROPOSE_POST, input: { text: String(req.body.text || 'A signal from the living Outrider world.').slice(0, 500) }, usage: { tokens: 0 } }));
+    const proposalAction = String(req.body.proposalType || 'post');
+    const adapter = new DeterministicModelAdapter(() => {
+      if (proposalAction === 'comment') {
+        return {
+          action: ACTIONS.PROPOSE_COMMENT,
+          input: { postId: String(req.body.postId || ''), text: String(req.body.text || 'Faction resonance on this post.').slice(0, 500) },
+          usage: { tokens: 0 },
+        };
+      }
+      if (proposalAction === 'direct_message') {
+        return {
+          action: ACTIONS.PROPOSE_DIRECT_MESSAGE,
+          input: {
+            recipientUserId: String(req.body.recipientUserId || ''),
+            text: String(req.body.text || 'Outrider signal received on encrypted channel.').slice(0, 500),
+          },
+          usage: { tokens: 0 },
+        };
+      }
+      return { action: ACTIONS.PROPOSE_POST, input: { text: String(req.body.text || 'A signal from the living Outrider world.').slice(0, 500) }, usage: { tokens: 0 } };
+    });
     const result = await runtime(adapter).run({ runId: `proposal_${crypto.randomUUID()}`, agentIds: [agentId], tick: 0 });
     res.status(201).json({ success: true, result });
   } catch (error) { next(error); } });
