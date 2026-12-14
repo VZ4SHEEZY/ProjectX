@@ -76,14 +76,22 @@ class OutriderSeedService {
     for (const value of population) {
       const caps = value.agentId === BEAUX_JAXXSUN.agentId ? BEAUX_CAPABILITIES : LEADER_CAPABILITIES;
       const { residenceSpaceId, ...agentFields } = value;
-      const agent = await this.repository.upsertAgent({
-        ...agentFields,
+      const memoryNamespace = `outrider:agent:${value.agentId}`;
+      const persona = {
+        displayIdentity: agentFields.displayIdentity,
+        agentType: agentFields.agentType,
+        factionId: agentFields.factionId ?? null,
+        goals: agentFields.goals || [],
+        personalityConfig: agentFields.personalityConfig || {},
+        voiceConfig: agentFields.voiceConfig || {},
+        creativeConfig: agentFields.creativeConfig || {},
         runtime: { provider: 'adapter', model: 'configured-at-execution', version: '2.0.0' },
-        memoryNamespace: `outrider:agent:${value.agentId}`,
         worldState: { phase: 2, workingContext: {}, residenceSpaceId: residenceSpaceId || value.currentSpaceId },
         status: 'active',
         version: 2,
-      });
+      };
+      await this.repository.upsertAgent({ agentId: value.agentId, memoryNamespace, ...persona });
+      const agent = await this.repository.updateAgent(value.agentId, persona);
       await this.repository.setPresence(agent.agentId, null, value.currentSpaceId || hub.spaceId);
       agents.push(agent);
       for (const capability of caps) {

@@ -67,9 +67,10 @@ curl -sS -X DELETE https://cyberdope-api-staging.onrender.com/api/qa/progression
 2. On a machine with staging `MONGODB_URI` and a grantor user id:
 
 ```bash
-cd backend
-OUTRIDER_ENV=staging OUTRIDER_SEED_GRANTED_BY_USER_ID=<qa_review52_primary ObjectId> npm run outrider:seed
+npm run staging:outrider:seed
 ```
+
+(Re-runs refresh founding leader personas; loads `MONGODB_URI` from Render staging service — no secrets in git.)
 
 3. Login on staging → **OUTRIDER** nav → snapshot loads; addressing agents uses deterministic runtime unless `OUTRIDER_MODEL_PROVIDER=anthropic` and a staging key are explicitly authorized.
 
