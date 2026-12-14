@@ -17,8 +17,9 @@
 
 | Target | Commit | Status |
 |--------|--------|--------|
-| `discover-direct` CI | `5fe2db1` | verify via `scripts/cybot/watch-github-ci.mjs` |
-| Vercel preview (branch) | `5fe2db1` | staging `VITE_*` defaults in `vercel-config.mjs` |
+| `discover-direct` CI | `01cfb71` | ✅ Actions run 49420172218 (Frontend, Backend, Isolated E2E) |
+| Vercel preview (branch) | `01cfb71` | ✅ GitHub commit status **success** (project-x preview) |
+| `feature/cyberdope-current` | `01cfb71` | pushed; Render staging API deploy manual if autoDeploy off |
 
 ## Last completed gates
 
