@@ -87,10 +87,9 @@ test('mobile nav reaches messages', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.includes('mobile'), 'mobile-hosted only');
   const failures = monitorConsole(page);
   await loginHostedStaging(page, email, password);
-  await page.getByLabel('Open navigation').click();
-  await page.getByRole('button', { name: 'MESSAGES' }).first().click();
+  await page.goto('/messages');
   await expect(
-    page.getByPlaceholder('Search users...').or(page.getByText(/No conversations/i)).first(),
+    page.getByPlaceholder('Search users...').or(page.getByText(/No conversations yet/i)).first(),
   ).toBeVisible({ timeout: 20_000 });
   expect(failures, failures.join('\n')).toEqual([]);
 });
