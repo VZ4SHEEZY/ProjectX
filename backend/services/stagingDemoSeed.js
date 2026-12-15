@@ -244,6 +244,9 @@ async function seedStagingDemoDataset(options = {}) {
     const tag = datasetPostTag(datasetId, 'video', String(i));
     let post = await Post.findOne({ tags: tag });
     if (!post) {
+      post = await Post.findOne({ author: creator.user._id, type: 'video', mediaUrl: template.mediaUrl });
+    }
+    if (!post) {
       post = await Post.create({
         author: creator.user._id,
         type: 'video',
@@ -261,6 +264,11 @@ async function seedStagingDemoDataset(options = {}) {
         likedBy: [],
         stats: { views: 0, likes: 0, comments: 0, shares: 0 },
       });
+    } else {
+      await Post.updateOne(
+        { _id: post._id },
+        { $addToSet: { tags: { $each: [tag, `demo_dataset_${datasetId}`] } } },
+      );
     }
     posts.push(post);
   }
@@ -268,7 +276,11 @@ async function seedStagingDemoDataset(options = {}) {
   for (const image of IMAGE_POSTS) {
     const creator = creators.find(c => c.factionName === image.faction) || creators[0];
     const tag = datasetPostTag(datasetId, 'image', image.seed);
+    const imageUrl = mediaImage(image.seed);
     let post = await Post.findOne({ tags: tag });
+    if (!post) {
+      post = await Post.findOne({ author: creator.user._id, type: 'image', mediaUrl: imageUrl });
+    }
     if (!post) {
       post = await Post.create({
         author: creator.user._id,
@@ -277,8 +289,8 @@ async function seedStagingDemoDataset(options = {}) {
         visibility: 'public',
         title: image.title,
         description: `${image.title} — staging demonstration still.`,
-        mediaUrl: mediaImage(image.seed),
-        thumbnailUrl: mediaImage(image.seed),
+        mediaUrl: imageUrl,
+        thumbnailUrl: imageUrl,
         tags: ['demo', 'staging', tag, `demo_dataset_${datasetId}`],
         faction: creator.factionName,
         isNSFW: false,
@@ -286,6 +298,11 @@ async function seedStagingDemoDataset(options = {}) {
         likedBy: [],
         stats: { views: 0, likes: 0, comments: 0, shares: 0 },
       });
+    } else {
+      await Post.updateOne(
+        { _id: post._id },
+        { $addToSet: { tags: { $each: [tag, `demo_dataset_${datasetId}`] } } },
+      );
     }
     posts.push(post);
   }

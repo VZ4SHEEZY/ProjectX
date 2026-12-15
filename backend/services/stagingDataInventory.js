@@ -8,6 +8,7 @@ const FactionMembership = require('../models/FactionMembership');
 const { DATASET_ID } = require('./stagingDemoSeed');
 
 const PERMANENT_REVIEW_PREFIX = 'qa_review52_';
+const PERMANENT_REVIEW_USERNAMES = new Set(['qa_review52_primary', 'qa_review52_peer']);
 
 async function countDemoEngagement(authorIds) {
   if (!authorIds.length) {
@@ -48,9 +49,10 @@ async function collectStagingDataInventory(options = {}) {
   const demoIds = demoUsers.map(u => u._id);
   const engagement = await countDemoEngagement(demoIds);
 
-  const permanentReview = await User.find({ username: { $regex: `^${PERMANENT_REVIEW_PREFIX}` } })
+  const permanentReview = await User.find({ username: { $in: [...PERMANENT_REVIEW_USERNAMES] } })
     .select('username isQaAccount isActive')
     .lean();
+  const review52QaTotal = await User.countDocuments({ username: { $regex: `^${PERMANENT_REVIEW_PREFIX}` } });
   const qaEphemeral = await User.countDocuments({ isQaAccount: true, username: { $not: { $regex: `^${PERMANENT_REVIEW_PREFIX}` } } });
   const aiActors = await User.countDocuments({ isAiActor: true, isActive: { $ne: false } });
 
@@ -68,8 +70,9 @@ async function collectStagingDataInventory(options = {}) {
   const followsInvolvingDemo = demoIds.length
     ? await Follow.countDocuments({ $or: [{ follower: { $in: demoIds } }, { followed: { $in: demoIds } }] })
   : 0;
-  const reviewerFollowsDemo = permanentReview[0]
-    ? await Follow.countDocuments({ follower: permanentReview[0]._id, followed: { $in: demoIds } })
+  const reviewerPrimary = await User.findOne({ username: 'qa_review52_primary' }).select('_id').lean();
+  const reviewerFollowsDemo = reviewerPrimary
+    ? await Follow.countDocuments({ follower: reviewerPrimary._id, followed: { $in: demoIds } })
     : 0;
 
   return {
@@ -81,7 +84,9 @@ async function collectStagingDataInventory(options = {}) {
       ...engagement,
     },
     permanentAccounts: {
+      review52Users: permanentReview.length,
       review52: permanentReview.map(u => ({ username: u.username, isQaAccount: u.isQaAccount, isActive: u.isActive })),
+      review52QaAccountsTotal: review52QaTotal,
       qaEphemeralAccounts: qaEphemeral,
     },
     platform: {
