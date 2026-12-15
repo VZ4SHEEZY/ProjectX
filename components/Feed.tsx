@@ -127,7 +127,6 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
   const containerRef = useRef<HTMLDivElement>(null);
   const feedRequestId = useRef(0);
   const feedLoadAttempts = useRef(0);
-  const feedLoadAttempts = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [systemMsg, setSystemMsg] = useState("SYSTEM_ONLINE");
   const [isTransitioning, setIsTransitioning] = useState(false);
