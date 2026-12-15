@@ -1,5 +1,6 @@
 'use strict';
 
+const User = require('../models/User');
 const FactionCollectiveObjective = require('../models/FactionCollectiveObjective');
 const { FACTION_CATALOG, keyFor } = require('./factionCatalog');
 const { maybeAnnounceObjectiveProgress } = require('./factionObjectiveSocial');
@@ -24,6 +25,13 @@ async function ensureDefaultObjectives(factionKey) {
 async function listObjectivesForFaction(factionKey) {
   await ensureDefaultObjectives(factionKey);
   return FactionCollectiveObjective.find({ factionKey }).sort({ status: 1, updatedAt: -1 }).lean();
+}
+
+async function recordAiAgentObjectiveContribution({ factionKey, outriderAgentId }) {
+  if (process.env.NODE_ENV !== 'staging' || !factionKey || !outriderAgentId) return null;
+  const bridge = await User.findOne({ outriderAgentId, isAiActor: true }).select('_id').lean();
+  if (!bridge?._id) return null;
+  return recordContribution({ factionKey, userId: bridge._id, points: 1, source: 'ai' });
 }
 
 async function recordContribution({ factionKey, userId, points, source = 'human' }) {
@@ -72,6 +80,7 @@ function publicObjectiveView(objective) {
 module.exports = {
   listObjectivesForFaction,
   recordContribution,
+  recordAiAgentObjectiveContribution,
   publicObjectiveView,
   ensureDefaultObjectives,
 };

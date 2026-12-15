@@ -71,8 +71,11 @@ async function recordFactionContribution(agent, contributionKind, canonicalRef) 
         factionId: agent.factionId ? String(agent.factionId) : null,
         factionKey,
         actorAgentId: agent.agentId,
+        simulated: true,
       },
     });
+    const { recordAiAgentObjectiveContribution } = require('./factionCollectiveObjectives');
+    await recordAiAgentObjectiveContribution({ factionKey, outriderAgentId: agent.agentId });
   } catch (error) {
     if (error?.code === 11000 || /duplicate key/i.test(String(error?.message))) return;
     // World state is best-effort; canonical publish already succeeded.
