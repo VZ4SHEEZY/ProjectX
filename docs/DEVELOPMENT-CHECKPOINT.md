@@ -17,8 +17,10 @@
 
 | Target | Commit | Status |
 |--------|--------|--------|
-| Hosted staging FE | `c5e4b86` | ✅ promoted · https://cyberdope-staging.vercel.app (`staging:revision:check` FE matches git) |
-| Hosted staging API | `3f5385d` | ✅ feature parity scripts ok (FE-only UX slice) |
+| Hosted staging FE | `0414098` | ✅ promoted · https://cyberdope-staging.vercel.app |
+| Hosted staging API | `3f5385d` | ✅ feature parity; **intermittent 503/429** on `/api/qa/*` (demo seed blocked this session) |
+| UX milestone gallery | `ec5468f` | `docs/screenshots/ux-milestone-2026-12-15/` desktop + mobile (8 each) |
+| CI | `0414098` | ✅ run 49444321388 |
 | Wallet UI E2E | `3f5385d` | ✅ 6/6 isolated (desktop+mobile) · tip testids + creator profile path |
 | Hosted smoke | `3f5385d` | ✅ desktop; mobile occasional flake on long walkthrough |
 | Screenshots | `3f5385d` | `docs/screenshots/ux-2026-12-14/` |
