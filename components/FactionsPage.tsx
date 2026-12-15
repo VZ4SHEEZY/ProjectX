@@ -14,7 +14,7 @@ type DiplomacyEdge = { relationId:string; counterpartyFactionKey:string; kind:st
 type AiActivityRow = { eventId:string; eventType:string; occurredAt:string; contributionKind:string|null; canonicalRef:string|null; actorAgentId:string|null; simulated:boolean; label:string };
 type LeaderMemoryRow = { eventId:string; eventType:string; occurredAt:string; label:string; narrative:string|null; canonicalRef:string|null; simulated:boolean };
 type MembershipBenefits = { progression:string; social:string; responsibilities:string; safeguards:string };
-type CollectiveObjective = { objectiveId:string; title:string; narrative:string; status:string; targetPoints:number; currentPoints:number; progressPercent:number; topContributors:{userId:string; points:number; source:string}[]; simulated:boolean };
+type CollectiveObjective = { objectiveId:string; title:string; narrative:string; status:string; targetPoints:number; currentPoints:number; progressPercent:number; topContributors:{userId:string; points:number; source:string; username?:string|null; displayName?:string|null; isAiActor?:boolean}[]; simulated:boolean };
 type FactionDetail = FactionSummary & { foundingLeader?:FoundingLeader|null; foundingLeaderMemory?:LeaderMemoryRow[]; membershipBenefits?:MembershipBenefits; collectiveObjectives?:CollectiveObjective[]; members:any[]; activity:any[]; aiActivity?:AiActivityRow[]; diplomacy?:DiplomacyEdge[]; announcements:any[] };
 
 const Relationship = ({ value }:{value:FactionSummary['relationship']}) => {
@@ -99,6 +99,7 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
           <p className="mt-2 text-sm text-gray-300">{obj.narrative}</p>
           <div className="mt-3 h-2 bg-white/10 overflow-hidden rounded-full"><div className="h-full bg-[#39FF14]" style={{ width: `${obj.progressPercent}%` }} /></div>
           <p className="mt-2 text-xs text-gray-400 tabular-nums">{obj.currentPoints} / {obj.targetPoints} collective signal</p>
+          {(obj.topContributors?.length??0)>0&&<div className="mt-3" data-testid="faction-objective-contributors"><p className="text-[10px] uppercase tracking-widest text-gray-500">Top contributors</p><ol className="mt-2 space-y-1">{obj.topContributors!.slice(0,5).map(row=><li key={`${obj.objectiveId}-${row.userId}`} className="flex justify-between gap-2 text-xs"><span className="text-gray-300">{row.username?<>@{row.username}{row.isAiActor&&<span className="ml-1 text-cyan-400">· AI</span>}</>:<span className="text-gray-600">Member</span>}<span className="text-[10px] text-gray-600 ml-1">{row.source?.replace(/_/g,' ')}</span></span><span className="font-bold tabular-nums text-[#39FF14]">{row.points}</span></li>)}</ol></div>}
         </li>)}</ul>
       </section>}
       <section data-testid="faction-recruitment" className="mt-5 border border-white/10 bg-black/40 p-5">

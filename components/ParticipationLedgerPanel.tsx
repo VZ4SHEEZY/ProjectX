@@ -51,7 +51,16 @@ const ParticipationLedgerPanel: React.FC<{ ownProfile?: boolean }> = ({ ownProfi
       </section>
     );
   }
-  if (state === 'error' || !data) return null;
+  if (state === 'error' || !data) {
+    return (
+      <section data-testid="participation-ledger-panel" className="mb-4 border border-white/10 bg-black/50 px-4 py-3">
+        <p className="text-xs font-black uppercase tracking-[.2em] text-gray-400">Participation rewards</p>
+        <p className="mt-2 text-xs text-gray-500">
+          Ledger sync paused—eligible activity still routes through progression policy. Refresh to retry.
+        </p>
+      </section>
+    );
+  }
 
   const hasActivity = data.counts.pending + data.counts.processed > 0;
 

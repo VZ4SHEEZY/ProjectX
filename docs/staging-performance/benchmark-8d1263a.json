@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-15T11:04:28.757Z",
+  "commit": "8d1263aadd60f6ed163ee248d5378cabd92d1063",
+  "wake": {
+    "ready": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "ok": true,
+        "status": 200,
+        "durationMs": 574,
+        "revision": "8d1263aadd60f6ed163ee248d5378cabd92d1063"
+      }
+    ],
+    "apiOrigin": "https://cyberdope-api-staging.onrender.com"
+  },
+  "burstAfterWarm": [
+    { "ok": true, "status": 200, "durationMs": 202 },
+    { "ok": true, "status": 200, "durationMs": 166 },
+    { "ok": true, "status": 200, "durationMs": 93 },
+    { "ok": true, "status": 200, "durationMs": 96 },
+    { "ok": true, "status": 200, "durationMs": 95 }
+  ],
+  "login": { "status": 200, "durationMs": 2373 },
+  "feed": { "status": 200, "durationMs": 3179, "count": 20, "total": 193 },
+  "qaProbe": { "label": "qa_demo_head", "status": 204, "durationMs": 89 }
+}

@@ -21,6 +21,30 @@ const { listObjectivesForFaction, publicObjectiveView } = require('../services/f
 
 const router = express.Router();
 
+async function enrichObjectiveContributorLabels(objectives) {
+  const ids = new Set();
+  for (const objective of objectives) {
+    for (const row of objective.topContributors || []) ids.add(row.userId);
+  }
+  if (!ids.size) return objectives;
+  const users = await User.find({ _id: { $in: [...ids] } })
+    .select('username displayName avatar isAiActor')
+    .lean();
+  const byId = Object.fromEntries(users.map(u => [String(u._id), publicUserProjection(u)]));
+  return objectives.map(objective => ({
+    ...objective,
+    topContributors: (objective.topContributors || []).map(row => {
+      const profile = byId[row.userId];
+      return {
+        ...row,
+        username: profile?.username || null,
+        displayName: profile?.displayName || null,
+        isAiActor: profile?.isAiActor === true,
+      };
+    }),
+  }));
+}
+
 async function foundingLeaderMemory(factionKey, limit = 8) {
   const agentId = leaderAgentId(factionKey);
   if (!agentId) return [];
@@ -263,7 +287,9 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
           responsibilities: 'Represent the community; no combat obligations on staging.',
           safeguards: 'One active faction at a time; leave before switching.',
         },
-        collectiveObjectives: (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
+        collectiveObjectives: await enrichObjectiveContributorLabels(
+          (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
+        ),
       },
     });
   } catch (error) { next(error); }

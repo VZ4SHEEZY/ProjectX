@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginHostedStaging } from './hosted-staging-login';
 import { wakeHostedStagingApi } from './hosted-staging-wake';
+import { stagingApiRequest } from './hosted-staging-api';
 
 const email = process.env.STAGING_LOGIN_EMAIL || '';
 const password = process.env.STAGING_LOGIN_PASSWORD || '';
@@ -27,7 +28,7 @@ async function apiLogin(request: import('@playwright/test').APIRequestContext) {
 }
 
 async function anchorPost(request: import('@playwright/test').APIRequestContext, auth: Record<string, string>) {
-  const anchorRes = await request.get(`${stagingApi}/api/ai-inhabitants/social-anchor`, { headers: auth });
+  const anchorRes = await stagingApiRequest(request, 'GET', '/api/ai-inhabitants/social-anchor', { headers: auth });
   expect(anchorRes.ok()).toBeTruthy();
   const anchor = (await anchorRes.json()).data;
   expect(anchor?.postId, 'Run npm run staging:ai-social:anchor after API deploy').toBeTruthy();
