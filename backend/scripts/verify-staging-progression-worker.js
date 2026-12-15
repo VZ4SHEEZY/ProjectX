@@ -17,7 +17,7 @@ const REQUIRED = [
 async function renderEnv() {
   const renderKey = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/render-api-key'), 'utf8').trim();
   const res = await fetch(`https://api.render.com/v1/services/${SERVICE}/env-vars?limit=100`, {
-    headers: { Authorization: `Bearer ${RENDER_KEY}` },
+    headers: { Authorization: `Bearer ${renderKey}` },
   });
   const rows = await res.json();
   const map = Object.fromEntries(rows.map(row => [row.envVar.key, row.envVar.value]));
