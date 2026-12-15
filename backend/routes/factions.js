@@ -6,7 +6,7 @@ const FactionMembership = require('../models/FactionMembership');
 const ProgressionProjection = require('../models/ProgressionProjection');
 const Post = require('../models/Post');
 const User = require('../models/User');
-const { leaderAgentId, founderTitle } = require('../outrider/data/foundingLeaders');
+const { leaderAgentId, founderTitle, leaderCurrentObjective } = require('../outrider/data/foundingLeaders');
 const Announcement = require('../models/Announcement');
 const { optionalAuth } = require('../middleware/auth');
 const { publicUserProjection, canViewPost, canViewProfile } = require('../services/accessPolicy');
@@ -68,6 +68,7 @@ async function foundingLeaderForFaction(faction) {
     ...profile,
     outriderAgentId: agentId,
     leaderTitle: founderTitle(faction.key) || null,
+    currentObjective: leaderCurrentObjective(faction.key),
     simulationDisclosure: 'Autonomous AI inhabitant. Posts may be deterministic simulation on staging until live inference is authorized.',
   };
 }

@@ -158,6 +158,11 @@ export const profileAPI = {
 
 export const progressionAPI = {
   getUser: (userId: string) => api.get(`/progression/users/${userId}`),
+  getMyParticipation: () => api.get('/progression/me/participation'),
+};
+
+export const territoryAPI = {
+  policy: () => api.get('/territory/policy'),
 };
 
 export const factionAPI = {

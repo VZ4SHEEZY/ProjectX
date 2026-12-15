@@ -12,6 +12,7 @@ import ProfileV2Modules, { ProfileV2Module } from './ProfileV2Modules';
 import { factionVisualClass, profileThemeStyle, resolveProfileTheme, type ProfileThemeTokens } from '../profileV2Themes';
 import VideoModal from './VideoModal';
 import ProgressionPanel from './ProgressionPanel';
+import ParticipationLedgerPanel from './ParticipationLedgerPanel';
 
 interface ProfileGridProps {
   onOpenAdmin?: () => void;
@@ -391,6 +392,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
       </div>
 
       <div className="relative z-20 w-full max-w-5xl mb-4"><ProgressionPanel userId={user.id} /></div>
+      <div className="relative z-20 w-full max-w-5xl mb-4"><ParticipationLedgerPanel ownProfile /></div>
 
       <div className={`
         sticky top-16 md:top-0 z-20 w-full max-w-5xl flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6

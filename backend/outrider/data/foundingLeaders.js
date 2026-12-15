@@ -76,6 +76,13 @@ function founderTitle(factionKey) {
   return FACTION_FOUNDERS.find(f => f.factionKey === factionKey)?.title || null;
 }
 
+function leaderCurrentObjective(factionKey) {
+  const founder = FACTION_FOUNDERS.find(f => f.factionKey === factionKey);
+  if (!founder) return null;
+  const factionLabel = founder.factionKey.replace(/_/g, ' ');
+  return `Recruit observers to ${factionLabel} while advancing diplomacy without combat.`;
+}
+
 function buildFactionLeaderAgent(faction, founder) {
   const key = slug(faction.key || faction.name);
   const spaceId = headquartersSpaceId(faction.key);
@@ -103,6 +110,7 @@ module.exports = {
   slug,
   leaderAgentId,
   founderTitle,
+  leaderCurrentObjective,
   headquartersSpaceId,
   buildFactionLeaderAgent,
 };

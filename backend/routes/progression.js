@@ -6,9 +6,20 @@ const { protect } = require('../middleware/auth');
 const User = require('../models/User');
 const { canViewProfile } = require('../services/accessPolicy');
 const { userFacingProgressionEnabled, getUserProgression } = require('../progression/product/read-service');
+const { getParticipationLedger } = require('../progression/product/participation-ledger');
 const { rolloutEnabledFor } = require('../progression/operations/rollout');
 
 const router = express.Router();
+
+router.get('/me/participation', protect, async (req, res, next) => {
+  try {
+    if (!userFacingProgressionEnabled() || !rolloutEnabledFor(req.user)) {
+      return res.status(404).json({ success: false, message: 'Route not found' });
+    }
+    const data = await getParticipationLedger(req.user._id);
+    return res.json({ success: true, data });
+  } catch (error) { return next(error); }
+});
 
 router.get('/users/:userId', protect, async (req, res, next) => {
   try {

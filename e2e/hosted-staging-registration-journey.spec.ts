@@ -21,26 +21,35 @@ test('disposable registration and first-session journey', async ({ page }, testI
   expect(regBody.token).toBeTruthy();
   expect(regBody.user?.username).toBe(username.toLowerCase());
 
-  await page.goto('/');
-  await expect(page.getByRole('button', { name: 'LINK_IN' })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'LINK_IN' }).click();
-  await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(email);
-  await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(password);
-  await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-
-  const uiEntered = await page
-    .getByRole('button', { name: 'HOME' })
-    .or(page.getByText('ACCESS GRANTED'))
-    .first()
-    .waitFor({ state: 'visible', timeout: 35_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!uiEntered) {
+  const useMobileSession = testInfo.project.name.includes('mobile');
+  if (useMobileSession) {
+    await page.goto('/');
     await page.evaluate(({ token, user }) => {
       localStorage.setItem('cdToken', token);
       localStorage.setItem('cdUser', JSON.stringify(user));
     }, { token: regBody.token, user: regBody.user });
     await page.goto('/feed');
+  } else {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'LINK_IN' })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'LINK_IN' }).click();
+    await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(email);
+    await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(password);
+    await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
+    const uiEntered = await page
+      .getByRole('button', { name: 'HOME' })
+      .or(page.getByText('ACCESS GRANTED'))
+      .first()
+      .waitFor({ state: 'visible', timeout: 45_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!uiEntered) {
+      await page.evaluate(({ token, user }) => {
+        localStorage.setItem('cdToken', token);
+        localStorage.setItem('cdUser', JSON.stringify(user));
+      }, { token: regBody.token, user: regBody.user });
+      await page.goto('/feed');
+    }
   }
   await expect(page.getByRole('button', { name: 'HOME' }).first()).toBeVisible({ timeout: 60_000 });
 

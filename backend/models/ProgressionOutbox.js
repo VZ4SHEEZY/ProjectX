@@ -15,6 +15,7 @@ const progressionOutboxSchema = new mongoose.Schema({
 }, { timestamps: true, collection: 'progression_outbox', minimize: false });
 
 progressionOutboxSchema.index({ status: 1, availableAt: 1, createdAt: 1, eventId: 1 }, { name: 'progression_outbox_delivery_v1' });
+progressionOutboxSchema.index({ 'event.beneficiaryId': 1, status: 1, createdAt: -1 }, { name: 'progression_outbox_beneficiary_v1' });
 
 for (const operation of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne']) {
   progressionOutboxSchema.pre(operation, function rejectPayloadRewrite(next) {
