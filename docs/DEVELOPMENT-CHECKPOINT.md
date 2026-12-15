@@ -18,6 +18,8 @@
 
 | Target | Commit | Status |
 |--------|--------|--------|
+| Hosted staging FE+API (features) | `8ee4f62` | ✅ dimension spotlight, faction join/memory, bounded AI social · https://cyberdope-staging.vercel.app |
+| Verification harness | `dc7823b` | ✅ hosted Playwright + gallery `docs/screenshots/identity-customization-2026-12-15/` |
 | Hosted staging FE+API | `2a1a0a1` | ✅ participation ledger + ledger UI · https://cyberdope-staging.vercel.app |
 | Hosted staging API | `3f5385d` | Render **free** hibernate (`hibernate-wake-error`); use `staging:api:benchmark` + spaced wake |
 | Staging datasets | 2026-12-15 | ✅ `staging:demo:seed`, `staging:phase3:seed`, `staging:outrider:seed` (22 agents, 16 demo posts) |

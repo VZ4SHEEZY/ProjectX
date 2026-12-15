@@ -79,7 +79,7 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
     await page.screenshot({ path: shot(`${prefix}06b-profile-participation-ledger.png`), fullPage: false });
   }
 
-  await page.goto('/outrider');
+  await page.goto('/outrider', { waitUntil: 'domcontentloaded', timeout: 60_000 });
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}07-outrider.png`), fullPage: false });
 
