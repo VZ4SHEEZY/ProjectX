@@ -14,7 +14,7 @@
 | War season (non-combat) | Weekly faction competition | ✅ Calendar, points, UI | Combat, territory check-in | `combatEnabled: false` |
 | Referral codes + `?ref=` | Affiliate attribution | ✅ Signup counters | Payouts, treasury share | Read-only tips on creator panel |
 | Referral tier narrative | Spark→Sovereign table | ✅ Creator UI copy | On-chain settlement | No second ledger |
-| Participation badges / unlocks | Civilization rewards | ✅ Policy + shadow engine | Cosmetic application in FE | Not confused with tips |
+| Participation badges / unlocks | Civilization rewards | ✅ Policy + shadow engine + **ledger UI** | Live worker on staging | `GET /api/progression/me/participation` + Profile panel |
 | AI participation narrative | Outrider → social | ✅ Glass, publish, labels | Auto-publish at scale | Deterministic staging |
 | Faction agent contributions | AI ↔ faction score | ✅ World events + war-week weight 0.15 | Live worker at scale | Deduped by `canonicalRef` |
 | NFT collectibles | Tier 5 | Code preserved | Active roadmap | **Archived** |
