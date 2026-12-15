@@ -17,6 +17,7 @@ const { resolveWarSeason } = require('../services/factionWarSeason');
 const { buildSeasonPresentation } = require('../services/factionWarSeasonScoring');
 const { listPublicDiplomacy, diplomacyForFaction } = require('../services/factionDiplomacy');
 const OutriderWorldEvent = require('../models/OutriderWorldEvent');
+const { listObjectivesForFaction, publicObjectiveView } = require('../services/factionCollectiveObjectives');
 
 const router = express.Router();
 
@@ -239,6 +240,7 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
           responsibilities: 'Represent the community; no combat obligations on staging.',
           safeguards: 'One active faction at a time; leave before switching.',
         },
+        collectiveObjectives: (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
       },
     });
   } catch (error) { next(error); }

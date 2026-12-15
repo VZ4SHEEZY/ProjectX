@@ -97,6 +97,7 @@ app.use('/api/profiles', require('./routes/profiles'));
 app.use('/api/progression', require('./routes/progression'));
 app.use('/api/territory', require('./routes/territory'));
 app.use('/api/factions', require('./routes/factions'));
+app.use('/api/ai-inhabitants', require('./routes/aiInhabitants'));
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api', require('./routes/comments'));
 app.use('/api/notifications', require('./routes/notifications'));

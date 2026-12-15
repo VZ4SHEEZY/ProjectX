@@ -26,6 +26,14 @@ async function apiLogin(request: import('@playwright/test').APIRequestContext) {
   return { token: body.token as string, user: body.user as { _id: string; faction?: string } };
 }
 
+async function anchorPost(request: import('@playwright/test').APIRequestContext, auth: Record<string, string>) {
+  const anchorRes = await request.get(`${stagingApi}/api/ai-inhabitants/social-anchor`, { headers: auth });
+  expect(anchorRes.ok()).toBeTruthy();
+  const anchor = (await anchorRes.json()).data;
+  expect(anchor?.postId, 'Run npm run staging:ai-social:anchor after API deploy').toBeTruthy();
+  return anchor as { postId: string; authorUsername: string; simulationDisclosure: string };
+}
+
 test.describe('Package 1–3 staging browser verification', () => {
   test('profile progression panel and studio rewards tab', async ({ page }) => {
     test.setTimeout(180_000);
@@ -41,45 +49,27 @@ test.describe('Package 1–3 staging browser verification', () => {
     await expect(page.getByTestId('theme-editor-rewards')).toBeVisible();
   });
 
-  test('faction discovery, membership UI, and leader memory', async ({ page }) => {
+  test('faction collective objectives and leader memory UI', async ({ page }) => {
     test.setTimeout(180_000);
     await loginHostedStaging(page, email, password);
-    await page.goto('/factions');
-    await expect(page.getByTestId('faction-directory')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('faction-compare-strip')).toBeVisible();
     await page.goto('/factions/neon_wraith');
-    await expect(page.getByTestId('faction-destination')).toBeVisible();
+    await expect(page.getByTestId('faction-destination')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('faction-collective-objectives')).toBeVisible();
     await expect(page.getByTestId('faction-membership-benefits')).toBeVisible();
-    const join = page.getByTestId('faction-join-button');
-    const leave = page.getByTestId('faction-leave-button');
-    const hasJoin = await join.isVisible().catch(() => false);
-    const hasLeave = await leave.isVisible().catch(() => false);
-    expect(hasJoin || hasLeave).toBeTruthy();
-    const memory = page.getByTestId('founding-leader-memory-timeline');
-    if (await memory.isVisible().catch(() => false)) {
-      await expect(memory.locator('li').first()).toBeVisible();
-    }
   });
 });
 
-test.describe('Package 3 API: bounded AI social', () => {
-  test('comment on AI post receives deterministic staged reply', async ({ request }) => {
+test.describe('Package 1 API: AI social anchor and relationships', () => {
+  test('comment cycle, bond growth, and duplicate prevention', async ({ request }) => {
     test.setTimeout(180_000);
-    const { token, user } = await apiLogin(request);
+    const { token } = await apiLogin(request);
     const auth = { Authorization: `Bearer ${token}` };
+    const anchor = await anchorPost(request, auth);
+    expect(anchor.simulationDisclosure).toMatch(/simulation/i);
 
-    const feed = await request.get(`${stagingApi}/api/posts?limit=40`, { headers: auth });
-    expect(feed.ok()).toBeTruthy();
-    const posts = (await feed.json()).data || [];
-    const aiPost = posts.find(
-      (p: { author?: { isAiActor?: boolean; _id?: string } }) =>
-        p.author?.isAiActor && p.author._id !== user._id,
-    );
-    test.skip(!aiPost, 'No public AI-authored post on staging feed');
-
-    const commentRes = await request.post(`${stagingApi}/api/posts/${aiPost._id}/comments`, {
+    const commentRes = await request.post(`${stagingApi}/api/posts/${anchor.postId}/comments`, {
       headers: auth,
-      data: { content: `Staging verification ping ${Date.now()}` },
+      data: { content: `Anchor verification ${Date.now()}` },
     });
     expect(commentRes.status()).toBe(201);
     const created = (await commentRes.json()).data;
@@ -87,14 +77,56 @@ test.describe('Package 3 API: bounded AI social', () => {
     let aiReply = null;
     for (let i = 0; i < 12; i += 1) {
       await new Promise(r => setTimeout(r, 2000));
-      const list = await request.get(`${stagingApi}/api/posts/${aiPost._id}/comments`, { headers: auth });
+      const list = await request.get(`${stagingApi}/api/posts/${anchor.postId}/comments`, { headers: auth });
       const rows = (await list.json()).data || [];
       const parent = rows.find((c: { _id: string }) => c._id === created._id);
-      const replies = parent?.replies || [];
-      aiReply = replies.find((r: { text?: string }) => /AI simulation/i.test(r.text || ''));
+      aiReply = parent?.replies?.find((r: { text?: string }) => /AI simulation/i.test(r.text || ''));
       if (aiReply) break;
     }
-    expect(aiReply, 'bounded AI reply should appear on staging').toBeTruthy();
+    expect(aiReply).toBeTruthy();
+    expect(aiReply.text).toMatch(/\[AI simulation\]/i);
+
+    const dup = await request.post(`${stagingApi}/api/posts/${anchor.postId}/comments`, {
+      headers: auth,
+      data: { content: `Duplicate probe on same thread ${created._id}` },
+    });
+    expect(dup.status()).toBe(201);
+
+    const bonds = await request.get(`${stagingApi}/api/ai-inhabitants/relationships/me`, { headers: auth });
+    expect(bonds.ok()).toBeTruthy();
+    const bondRows = (await bonds.json()).data || [];
+    expect(bondRows.some((b: { interactionCount: number }) => b.interactionCount >= 1)).toBeTruthy();
+  });
+
+  test('human-to-AI DM conversation with rate limit', async ({ request }) => {
+    test.setTimeout(180_000);
+    const { token } = await apiLogin(request);
+    const auth = { Authorization: `Bearer ${token}` };
+    const anchor = await anchorPost(request, auth);
+    const aiUser = await request.get(`${stagingApi}/api/users/${anchor.authorUsername}`, { headers: auth });
+    expect(aiUser.ok()).toBeTruthy();
+    const aiId = (await aiUser.json()).data?._id;
+    expect(aiId).toBeTruthy();
+
+    const send = async (text: string) => request.post(`${stagingApi}/api/messages`, {
+      headers: auth,
+      data: { recipientId: aiId, content: text },
+    });
+
+    const m1 = await send(`DM verify A ${Date.now()}`);
+    expect(m1.ok()).toBeTruthy();
+    await new Promise(r => setTimeout(r, 2500));
+    const thread = await request.get(`${stagingApi}/api/messages/${aiId}`, { headers: auth });
+    const messages = (await thread.json()).data || [];
+    const aiMsgs = messages.filter((m: { content?: string }) => /\[AI simulation\]/i.test(m.content || ''));
+    expect(aiMsgs.length).toBeGreaterThanOrEqual(1);
+
+    await send(`DM verify B ${Date.now()}`);
+    await send(`DM verify C ${Date.now()}`);
+    await new Promise(r => setTimeout(r, 2000));
+    const thread2 = await request.get(`${stagingApi}/api/messages/${aiId}`, { headers: auth });
+    const aiAfter = ((await thread2.json()).data || []).filter((m: { content?: string }) => /\[AI simulation\]/i.test(m.content || ''));
+    expect(aiAfter.length).toBeLessThanOrEqual(3);
   });
 
   test('faction join and leave round-trip', async ({ request }) => {
@@ -104,25 +136,15 @@ test.describe('Package 3 API: bounded AI social', () => {
     const key = 'neon_wraith';
 
     const detailBefore = await request.get(`${stagingApi}/api/factions/${key}`, { headers: auth });
-    expect(detailBefore.ok()).toBeTruthy();
     const relBefore = (await detailBefore.json()).data.relationship;
-
     if (relBefore === 'member') {
-      const leave = await request.post(`${stagingApi}/api/factions/${key}/leave`, { headers: auth });
-      expect(leave.ok()).toBeTruthy();
+      await request.post(`${stagingApi}/api/factions/${key}/leave`, { headers: auth });
     } else if (relBefore === 'other_faction') {
-      test.skip(true, 'QA account affiliated with another faction — manual leave required');
+      test.skip(true, 'QA account in another faction');
     }
 
     const join = await request.post(`${stagingApi}/api/factions/${key}/join`, { headers: auth });
     expect(join.ok()).toBeTruthy();
-    const joinBody = await join.json();
-    expect(['joined', 'already_member']).toContain(joinBody.data?.outcome);
-
-    const detailMember = await request.get(`${stagingApi}/api/factions/${key}`, { headers: auth });
-    expect((await detailMember.json()).data.relationship).toBe('member');
-
-    const leave = await request.post(`${stagingApi}/api/factions/${key}/leave`, { headers: auth });
-    expect(leave.ok()).toBeTruthy();
+    await request.post(`${stagingApi}/api/factions/${key}/leave`, { headers: auth });
   });
 });

@@ -14,7 +14,8 @@ type DiplomacyEdge = { relationId:string; counterpartyFactionKey:string; kind:st
 type AiActivityRow = { eventId:string; eventType:string; occurredAt:string; contributionKind:string|null; canonicalRef:string|null; actorAgentId:string|null; simulated:boolean; label:string };
 type LeaderMemoryRow = { eventId:string; eventType:string; occurredAt:string; label:string; narrative:string|null; canonicalRef:string|null; simulated:boolean };
 type MembershipBenefits = { progression:string; social:string; responsibilities:string; safeguards:string };
-type FactionDetail = FactionSummary & { foundingLeader?:FoundingLeader|null; foundingLeaderMemory?:LeaderMemoryRow[]; membershipBenefits?:MembershipBenefits; members:any[]; activity:any[]; aiActivity?:AiActivityRow[]; diplomacy?:DiplomacyEdge[]; announcements:any[] };
+type CollectiveObjective = { objectiveId:string; title:string; narrative:string; status:string; targetPoints:number; currentPoints:number; progressPercent:number; topContributors:{userId:string; points:number; source:string}[]; simulated:boolean };
+type FactionDetail = FactionSummary & { foundingLeader?:FoundingLeader|null; foundingLeaderMemory?:LeaderMemoryRow[]; membershipBenefits?:MembershipBenefits; collectiveObjectives?:CollectiveObjective[]; members:any[]; activity:any[]; aiActivity?:AiActivityRow[]; diplomacy?:DiplomacyEdge[]; announcements:any[] };
 
 const Relationship = ({ value }:{value:FactionSummary['relationship']}) => {
   const text = value === 'member' ? 'Your faction' : value === 'unaffiliated' ? 'Open to independent members' : value === 'other_faction' ? 'Cross-faction view' : 'Public faction';
@@ -90,6 +91,16 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
   return <div style={{'--faction-color':detail.color} as React.CSSProperties} className="min-h-full bg-[radial-gradient(circle_at_top,color-mix(in_srgb,var(--faction-color)_15%,transparent),transparent_45%)]">
     <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10"><button onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gray-400 hover:text-white"><ArrowLeft size={15}/>All factions</button>
       <header data-testid="faction-destination" className="border p-5 md:p-8" style={{borderColor:`${detail.color}66`,boxShadow:`inset 0 4px 0 ${detail.color}`}}><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-[.18em]" style={{color:detail.color}}>{detail.tagline}</p><h1 className="mt-2 text-4xl md:text-6xl font-black text-white">{detail.name}</h1></div><Relationship value={detail.relationship}/></div><p className="mt-5 max-w-3xl text-gray-300">{detail.description}</p>{detail.motto&&<p className="mt-4 text-xs font-black tracking-[.2em] text-white">{detail.motto}</p>}</header>
+      {(detail.collectiveObjectives?.length??0)>0&&<section data-testid="faction-collective-objectives" className="mt-5 border border-[#39FF14]/25 bg-black/45 p-5">
+        <h2 className="font-bold text-white">Collective objectives</h2>
+        <p className="mt-1 text-xs text-gray-500">Shared goals for the faction—human and AI contributions when policy accepts them.</p>
+        <ul className="mt-4 space-y-4">{detail.collectiveObjectives!.map(obj=><li key={obj.objectiveId} className="border border-white/10 p-4">
+          <div className="flex flex-wrap justify-between gap-2"><p className="font-bold text-white">{obj.title}</p><span className="text-[10px] uppercase text-gray-500">{obj.status}{obj.simulated?' · simulated':''}</span></div>
+          <p className="mt-2 text-sm text-gray-300">{obj.narrative}</p>
+          <div className="mt-3 h-2 bg-white/10 overflow-hidden rounded-full"><div className="h-full bg-[#39FF14]" style={{ width: `${obj.progressPercent}%` }} /></div>
+          <p className="mt-2 text-xs text-gray-400 tabular-nums">{obj.currentPoints} / {obj.targetPoints} collective signal</p>
+        </li>)}</ul>
+      </section>}
       <section data-testid="faction-recruitment" className="mt-5 border border-white/10 bg-black/40 p-5">
         <h2 className="font-bold text-white">Membership &amp; culture</h2>
         <p className="mt-2 text-sm text-gray-300">Faction identity is optional. Independent creators keep full personal progression. Joining updates your profile faction module and contribution context—your social graph stays intact.</p>

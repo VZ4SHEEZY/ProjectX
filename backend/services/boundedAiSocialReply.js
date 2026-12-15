@@ -5,10 +5,16 @@ const Comment = require('../models/Comment');
 const Post = require('../models/Post');
 const Message = require('../models/Message');
 const User = require('../models/User');
-const OutriderWorldEvent = require('../models/OutriderWorldEvent');
-const { CONTRACT_VERSION } = require('../outrider/contracts');
 const { leaderAgentId } = require('../outrider/data/foundingLeaders');
 const { keyFor } = require('./factionCatalog');
+const {
+  getOrCreateBond,
+  recordBondInteraction,
+  hasRepliedToComment,
+  markCommentReplied,
+  dmRateLimited,
+} = require('./aiInhabitantBond');
+const { recordContribution } = require('./factionCollectiveObjectives');
 
 const COMMENT_TEMPLATES = [
   'Your signal reached the founding line. We answer in character—no paid inference on staging.',
@@ -34,37 +40,15 @@ function pickLine(templates, seed, actorKey) {
   return templates[digest[0] % templates.length];
 }
 
-async function recordInteractionMemory({ agentId, factionKey, kind, canonicalRef, narrative }) {
-  if (!agentId) return;
-  const eventId = `evt_${crypto.randomUUID()}`;
-  try {
-    await OutriderWorldEvent.create({
-      eventId,
-      contractVersion: CONTRACT_VERSION,
-      eventType: 'cyberdope.activity.mirrored',
-      spaceId: 'cyberdope-social',
-      actorAgentIds: [agentId],
-      visibility: 'public',
-      occurredAt: new Date(),
-      payload: {
-        factionKey: factionKey || null,
-        activityKind: `human_ai.${kind}`,
-        canonicalRef,
-        narrative,
-        simulated: true,
-      },
-    });
-  } catch {
-    /* duplicate or append-only race — memory is best-effort */
-  }
-}
-
 async function maybeReplyToCommentOnAiPost({ post, comment, humanUserId }) {
   if (!boundedAiSocialEnabled()) return null;
   const author = await User.findById(post.author).select('isAiActor outriderAgentId username aiEntityRole faction');
   if (!author?.isAiActor) return null;
   if (String(author._id) === String(humanUserId)) return null;
   if (comment.parentComment) return null;
+
+  const bond = await getOrCreateBond(humanUserId, author);
+  if (await hasRepliedToComment(bond, comment._id)) return null;
 
   const existing = await Comment.findOne({
     post: post._id,
@@ -85,12 +69,17 @@ async function maybeReplyToCommentOnAiPost({ post, comment, humanUserId }) {
   await Post.updateOne({ _id: post._id }, { $inc: { 'stats.comments': 1 } });
 
   const factionKey = author.faction && author.faction !== 'Unaffiliated' ? keyFor(author.faction) : null;
-  await recordInteractionMemory({
-    agentId: author.outriderAgentId || (factionKey ? leaderAgentId(factionKey) : null),
-    factionKey,
-    kind: 'comment_reply',
+  if (factionKey) {
+    await recordContribution({ factionKey, userId: humanUserId, points: 1, source: 'human' }).catch(() => {});
+  }
+  await markCommentReplied(bond, comment._id);
+  await recordBondInteraction({
+    humanUserId,
+    aiUser: author,
+    kind: 'comment',
+    agentId: author.outriderAgentId || (factionKey ? leaderAgentId(factionKey) : ''),
+    publicSummary: `Replied to your comment on staging simulation.`,
     canonicalRef: `comment:${reply._id}`,
-    narrative: line,
   });
   return reply;
 }
@@ -100,12 +89,8 @@ async function maybeReplyToDm({ humanUser, recipient, inboundMessage }) {
   if (!recipient?.isAiActor) return null;
   if (String(recipient._id) === String(humanUser._id)) return null;
 
-  const recentAiReplies = await Message.countDocuments({
-    sender: recipient._id,
-    recipient: humanUser._id,
-    createdAt: { $gte: new Date(Date.now() - 60_000) },
-  });
-  if (recentAiReplies >= 2) return null;
+  const bond = await getOrCreateBond(humanUser._id, recipient);
+  if (await dmRateLimited(bond)) return null;
 
   const line = pickLine(DM_TEMPLATES, String(inboundMessage._id), recipient.username);
   const reply = await Message.create({
@@ -116,12 +101,13 @@ async function maybeReplyToDm({ humanUser, recipient, inboundMessage }) {
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
 
-  await recordInteractionMemory({
+  await recordBondInteraction({
+    humanUserId: humanUser._id,
+    aiUser: recipient,
+    kind: 'dm',
     agentId: recipient.outriderAgentId,
-    factionKey: null,
-    kind: 'dm_reply',
+    publicSummary: 'Direct message exchange (content private).',
     canonicalRef: `message:${reply._id}`,
-    narrative: line,
   });
   return reply;
 }

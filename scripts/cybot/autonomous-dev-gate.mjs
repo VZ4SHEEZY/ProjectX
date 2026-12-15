@@ -74,9 +74,8 @@ async function runGate(gateId, sha) {
       return { ok, detail: r.stdout.slice(-500) || r.stderr.slice(-300) };
     }
     case 'hosted_verify': {
-      run('node -e "require(\\'./backend/scripts/lib/staging-api-wake\\').waitForStagingApiReady({maxAttempts:12,intervalMs:10000}).then(r=>process.exit(r.ready?0:1))"', {
-        timeout: 3 * 60_000,
-      });
+      run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
+      run('npm run staging:ai-social:anchor', { timeout: 3 * 60_000 });
       const r = run(
         'npm run test:e2e:hosted-staging -- e2e/hosted-staging-identity-factions-ai.spec.ts --project=desktop-hosted',
         { timeout: 18 * 60_000 },
@@ -84,9 +83,7 @@ async function runGate(gateId, sha) {
       return { ok: r.code === 0, detail: `exit=${r.code}` };
     }
     case 'screenshot_gallery': {
-      run('node -e "require(\\'./backend/scripts/lib/staging-api-wake\\').waitForStagingApiReady({maxAttempts:12,intervalMs:10000}).then(r=>process.exit(r.ready?0:1))"', {
-        timeout: 3 * 60_000,
-      });
+      run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
       const r = run(
         'npm run test:e2e:hosted-staging -- e2e/capture-staging-screenshots.spec.ts --project=desktop-hosted --retries=1',
         { timeout: 22 * 60_000 },

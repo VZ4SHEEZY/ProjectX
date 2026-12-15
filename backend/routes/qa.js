@@ -417,5 +417,16 @@ router.post('/earnings-creator', asyncHandler(async (req, res) => {
   });
 }));
 
+router.post('/ai-social-anchor', asyncHandler(async (_req, res) => {
+  const { ensureStagingAiSocialAnchor, anchorPublicPayload } = require('../services/stagingAiSocialAnchor');
+  const result = await ensureStagingAiSocialAnchor();
+  res.status(result.created ? 201 : 200).json({
+    ok: true,
+    ...anchorPublicPayload({ _id: result.postId }, result.author),
+    created: result.created,
+    refreshed: result.refreshed || false,
+  });
+}));
+
 module.exports = router;
 module.exports.findOrCreateFaction = findOrCreateFaction; // tests
