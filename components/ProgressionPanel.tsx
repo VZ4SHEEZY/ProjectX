@@ -59,6 +59,8 @@ export const ProgressionPanel: React.FC<{ userId: string }> = ({ userId }) => {
   const updatedAt = new Date(data.updatedAt);
   const stale = data.freshness.state === 'stale';
   const strongest = [...data.dimensions].sort((a, b) => b.contribution - a.contribution).slice(0, 4);
+  const dimensionSpotlight = data.unlocks.unlocked.some(item => item.id === 'dimension_spotlight');
+  const spotlightKey = dimensionSpotlight ? strongest[0]?.key : null;
   return <section data-testid="progression-panel" className="w-full border border-[var(--profile-primary,#39FF14)]/30 bg-black/75 backdrop-blur-md p-4 md:p-5 shadow-[0_0_28px_rgba(57,255,20,0.08)]">
     {data.dataSource === 'staging_demonstration' && <p data-testid="progression-demo-label" className="mb-3 text-[10px] uppercase tracking-[.22em] text-amber-200/90 border border-amber-400/25 bg-amber-950/30 px-3 py-2">Demonstration checkpoint — seeded progression sample. New activity still flows through the live participation pipeline when workers are enabled.</p>}
     <div className="flex items-start gap-4">
@@ -74,7 +76,7 @@ export const ProgressionPanel: React.FC<{ userId: string }> = ({ userId }) => {
       </div>
     </div>
     <div className="mt-4 grid gap-4 md:grid-cols-[1.25fr_.75fr]">
-      <div><p className="text-[10px] uppercase tracking-[.18em] text-gray-500 mb-2">Personal dimensions</p><div className="grid grid-cols-2 gap-2">{strongest.map(item => <div key={item.key} className="flex items-center justify-between border border-white/10 bg-white/[.025] px-3 py-2 text-xs"><span className="text-gray-300">{item.label}</span><strong className="text-white tabular-nums">{item.contribution}</strong></div>)}</div></div>
+      <div><p className="text-[10px] uppercase tracking-[.18em] text-gray-500 mb-2">Personal dimensions{dimensionSpotlight && spotlightKey && <span className="ml-2 text-[#ff00ff]" data-testid="dimension-spotlight-label">· spotlight</span>}</p><div className="grid grid-cols-2 gap-2">{strongest.map(item => <div key={item.key} data-testid={item.key === spotlightKey ? 'dimension-spotlight' : undefined} className={`flex items-center justify-between border px-3 py-2 text-xs ${item.key === spotlightKey ? 'border-[#ff00ff]/50 bg-[#ff00ff]/10 shadow-[0_0_16px_rgba(255,0,255,0.12)]' : 'border-white/10 bg-white/[.025]'}`}><span className="text-gray-300">{item.label}</span><strong className="text-white tabular-nums">{item.contribution}</strong></div>)}</div></div>
       <div data-testid="faction-contribution"><p className="text-[10px] uppercase tracking-[.18em] text-gray-500 mb-2">Faction contribution · separate</p>{data.faction.state === 'affiliated' ? <a href={`/factions/${data.faction.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')}`} className="border border-white/10 px-3 py-2.5 flex items-center gap-3 hover:border-white/30"><Users size={16} style={{ color: data.faction.color }}/><div className="min-w-0"><p className="text-xs text-white truncate">{data.faction.name}</p><p className="text-[10px] text-gray-500">{data.faction.contribution} legitimate activity contributed</p></div></a> : <div className="border border-dashed border-white/15 px-3 py-2.5"><p className="text-xs text-gray-300">Unaffiliated · Independent</p><p className="text-[10px] text-gray-500">Full personal progression. No faction score is assigned.</p></div>}</div>
     </div>
     <div className="mt-4 border-t border-white/10 pt-3" data-testid="participation-unlocks">

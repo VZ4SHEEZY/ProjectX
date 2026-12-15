@@ -49,6 +49,11 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
   await page.goto('/profile');
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}06-profile-progression.png`), fullPage: false });
+  const ledger = page.getByTestId('participation-ledger-panel');
+  if (await ledger.isVisible().catch(() => false)) {
+    await ledger.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: shot(`${prefix}06b-profile-participation-ledger.png`), fullPage: false });
+  }
 
   await page.goto('/outrider');
   await settle(page, 2000);
