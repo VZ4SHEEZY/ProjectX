@@ -65,7 +65,7 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
   await page.goto('/profile');
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}06-profile-progression.png`), fullPage: false });
-  await page.getByTestId('open-profile-studio').click().catch(() => undefined);
+  await page.getByTestId('open-profile-studio').or(page.getByRole('button', { name: /open profile studio/i })).first().click().catch(() => undefined);
   const studio = page.getByTestId('profile-v2-studio');
   if (await studio.isVisible().catch(() => false)) {
     await page.getByRole('button', { name: 'rewards' }).click();

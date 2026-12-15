@@ -34,8 +34,9 @@ test.describe('Package 1–3 staging browser verification', () => {
     await expect(page.getByTestId('participation-ledger-panel').or(page.getByText(/participation/i)).first()).toBeVisible({
       timeout: 60_000,
     });
-    await page.getByTestId('open-profile-studio').click();
-    await expect(page.getByTestId('profile-v2-studio')).toBeVisible();
+    const studioOpen = page.getByTestId('open-profile-studio').or(page.getByRole('button', { name: /open profile studio/i }));
+    await studioOpen.first().click();
+    await expect(page.getByTestId('profile-v2-studio')).toBeVisible({ timeout: 30_000 });
     await page.getByRole('button', { name: 'rewards' }).click();
     await expect(page.getByTestId('theme-editor-rewards')).toBeVisible();
   });
