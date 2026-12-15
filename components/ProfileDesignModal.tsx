@@ -104,7 +104,10 @@ const ProfileDesignModal: React.FC<ProfileDesignModalProps> = ({ isOpen, onClose
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 backdrop-blur-xl">
-      <div className="relative w-full max-w-3xl mx-4 bg-[#0a0a0a] border-2 border-[#39FF14] shadow-[0_0_50px_rgba(57,255,20,0.2)] flex flex-col max-h-[80vh]">
+      <div
+        data-testid="profile-v2-studio"
+        className="relative w-full max-w-3xl mx-4 bg-[#0a0a0a] border-2 border-[#39FF14] shadow-[0_0_50px_rgba(57,255,20,0.2)] flex flex-col max-h-[80vh]"
+      >
         
         {/* Header */}
         <div className="flex items-center justify-between p-4 bg-[#39FF14]/10 border-b-2 border-[#39FF14]/30">
