@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-15T12:05:24.146Z",
+  "wake": {
+    "ready": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "ok": true,
+        "status": 200,
+        "durationMs": 543,
+        "routing": null,
+        "bodyLength": 202,
+        "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+      }
+    ],
+    "apiOrigin": "https://cyberdope-api-staging.onrender.com"
+  },
+  "burstAfterWarm": [
+    {
+      "ok": true,
+      "status": 200,
+      "durationMs": 85,
+      "routing": null,
+      "bodyLength": 202,
+      "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+    },
+    {
+      "ok": true,
+      "status": 200,
+      "durationMs": 123,
+      "routing": null,
+      "bodyLength": 202,
+      "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+    },
+    {
+      "ok": true,
+      "status": 200,
+      "durationMs": 92,
+      "routing": null,
+      "bodyLength": 202,
+      "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+    },
+    {
+      "ok": true,
+      "status": 200,
+      "durationMs": 106,
+      "routing": null,
+      "bodyLength": 202,
+      "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+    },
+    {
+      "ok": true,
+      "status": 200,
+      "durationMs": 85,
+      "routing": null,
+      "bodyLength": 202,
+      "revision": "4abdf9804db2443bcc8fd530b36300c5dfb19d90"
+    }
+  ],
+  "login": {
+    "status": 200,
+    "durationMs": 2121,
+    "routing": null
+  },
+  "feed": {
+    "status": 200,
+    "durationMs": 2238,
+    "routing": null,
+    "count": 20,
+    "total": 194
+  },
+  "qaProbe": {
+    "label": "qa_demo_head",
+    "status": 204,
+    "durationMs": 83,
+    "routing": null,
+    "json": null,
+    "bodyLength": 0
+  },
+  "diagnosis": {
+    "renderPlan": "free (hibernates when idle)",
+    "hibernateHeader": "x-render-routing: hibernate-wake-error",
+    "appHealthExemptFromRateLimit": true
+  },
+  "commit": "4abdf98"
+}

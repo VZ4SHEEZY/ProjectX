@@ -43,11 +43,11 @@ test.describe('Package 1–3 staging browser verification', () => {
     await expect(page.getByTestId('participation-ledger-panel').or(page.getByText(/participation/i)).first()).toBeVisible({
       timeout: 60_000,
     });
-    const studioOpen = page.getByTestId('open-profile-studio').or(page.getByRole('button', { name: /open profile studio|design/i }));
-    await studioOpen.first().scrollIntoViewIfNeeded();
-    await studioOpen.first().click();
+    const studioOpen = page.getByTestId('open-profile-studio');
+    await studioOpen.scrollIntoViewIfNeeded();
+    await studioOpen.click();
     await expect(page.getByTestId('profile-v2-studio')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('button', { name: /appearance/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /APPEARANCE/i })).toBeVisible({ timeout: 15_000 });
   });
 
   test('faction collective objectives and leader memory UI', async ({ page }) => {
