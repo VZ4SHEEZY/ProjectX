@@ -172,6 +172,7 @@ export const factionAPI = {
   civilizationSeason: () => api.get('/factions/civilization/season'),
   civilizationAiInhabitants: () => api.get('/factions/civilization/ai-inhabitants'),
   civilizationFeed: () => api.get('/factions/civilization/feed'),
+  civilizationRelationships: () => api.get('/factions/civilization/relationships'),
   join: (key: string) => api.post(`/factions/${encodeURIComponent(key)}/join`),
   leave: (key: string) => api.post(`/factions/${encodeURIComponent(key)}/leave`),
 };

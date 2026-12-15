@@ -165,4 +165,9 @@ async function publishProposal({ proposalId, adminUserId, simulated = true }) {
   }
 }
 
-module.exports = { publishProposal, publishProposalPost, ensureBridgeUser };
+module.exports = {
+  publishProposal,
+  publishProposalPost,
+  ensureBridgeUser,
+  recordFactionContribution,
+};

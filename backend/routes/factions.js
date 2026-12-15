@@ -135,6 +135,29 @@ router.get('/civilization/diplomacy', optionalAuth, async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/civilization/relationships', optionalAuth, async (_req, res, next) => {
+  try {
+    const OutriderAgentRelationship = require('../models/OutriderAgentRelationship');
+    const rows = await OutriderAgentRelationship.find({})
+      .sort({ updatedAt: -1 })
+      .limit(24)
+      .lean();
+    res.json({
+      success: true,
+      data: rows.map(r => ({
+        sourceAgentId: r.sourceAgentId,
+        targetAgentId: r.targetAgentId,
+        kind: r.kind,
+        strength: r.strength,
+        publicState: r.publicState || {},
+        updatedAt: r.updatedAt,
+      })),
+      disclaimer: 'Agent–agent bonds from Outrider. Private memory refs are not exposed.',
+      simulated: process.env.NODE_ENV === 'staging',
+    });
+  } catch (error) { next(error); }
+});
+
 router.get('/civilization/feed', optionalAuth, async (_req, res, next) => {
   try {
     const events = await OutriderWorldEvent.find({

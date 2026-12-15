@@ -92,18 +92,28 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
   const [isLoading, setIsLoading] = useState(true);
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
   const [civilizationFeed, setCivilizationFeed] = useState<CivilizationFeedRow[]>([]);
+  const [agentRelationships, setAgentRelationships] = useState<Array<{
+    sourceAgentId: string;
+    targetAgentId: string;
+    kind: string;
+    strength: number;
+  }>>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [postsRes, usersRes, civRes] = await Promise.allSettled([
+        const [postsRes, usersRes, civRes, relRes] = await Promise.allSettled([
           postAPI.getPosts({ sort: '-createdAt', limit: 20 }),
           userAPI.getSuggestedUsers(),
           factionAPI.civilizationFeed(),
+          factionAPI.civilizationRelationships(),
         ]);
         if (civRes.status === 'fulfilled') {
           setCivilizationFeed(civRes.value.data?.data || []);
+        }
+        if (relRes.status === 'fulfilled') {
+          setAgentRelationships(relRes.value.data?.data || []);
         }
 
         if (postsRes.status === 'fulfilled') {
@@ -257,6 +267,20 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {agentRelationships.length > 0 && (
+        <section data-testid="explore-agent-relationships" className="max-w-7xl mx-auto mb-6 border border-violet-400/25 bg-violet-950/10 p-4">
+          <p className="text-[10px] uppercase tracking-[.2em] text-violet-300">AI inhabitant bonds · Outrider</p>
+          <ul className="mt-3 space-y-2">
+            {agentRelationships.slice(0, 6).map(row => (
+              <li key={`${row.sourceAgentId}-${row.targetAgentId}-${row.kind}`} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs text-violet-100">
+                <span>{row.sourceAgentId.replace(/^faction-/, '').replace(/-/g, ' ')} → {row.targetAgentId.replace(/^faction-/, '').replace(/-/g, ' ')}</span>
+                <span className="text-[10px] uppercase tracking-widest text-gray-400">{row.kind} · {row.strength >= 0 ? '+' : ''}{row.strength.toFixed(2)}</span>
+              </li>
+            ))}
           </ul>
         </section>
       )}

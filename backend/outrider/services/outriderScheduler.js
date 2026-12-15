@@ -59,12 +59,23 @@ async function runSchedulerTick(config) {
   if (process.env.NODE_ENV === 'staging') {
     const Faction = require('../../models/Faction');
     const { maybeEmitRecruitmentPost } = require('../../services/factionRecruitmentSocial');
+    const { recordFactionContribution } = require('../../services/outriderAgentPublisher');
+    const { recordCyberdopeActivityMirror } = require('./worldSocialBridge');
     for (const agentId of slice) {
       const agent = await repository.findAgent(agentId);
       if (agent?.agentType !== 'faction' || !agent.factionId) continue;
       const faction = await Faction.findById(agent.factionId).select('key').lean();
       if (faction?.key) {
         await maybeEmitRecruitmentPost({ factionKey: faction.key }).catch(() => {});
+        const tickRef = `scheduler_tick:${runId}:${agentId}`;
+        await recordFactionContribution(agent, 'scheduler_tick', tickRef).catch(() => {});
+        await recordCyberdopeActivityMirror({
+          repository,
+          agentId: agent.agentId,
+          activityKind: 'scheduler.autonomous_tick',
+          canonicalRef: tickRef,
+          metadata: { simulated: true, factionKey: faction.key },
+        }).catch(() => {});
       }
     }
   }

@@ -1,0 +1,274 @@
+
+> cyberdope@0.0.0 staging:integrity:verify
+> node backend/scripts/verify-staging-data-integrity.js
+
+(node:1782968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[staging-wake] attempt=1 status=200 ms=499 routing=—
+{
+  "ok": false,
+  "apiUrl": "https://cyberdope-api-staging.onrender.com",
+  "inventory": {
+    "collectedAt": "2026-12-15T08:11:03.326Z",
+    "datasetId": "cyberdope_v1_demo",
+    "demonstration": {
+      "creators": 20,
+      "creatorUsernames": [
+        "demo_azurephant_jax_runner",
+        "demo_binaryghos_bit_ghost",
+        "demo_chromelegi_unit_713",
+        "demo_copperthro_king_copper",
+        "demo_crimsonsta_ren_flare",
+        "demo_emberproto_rio_embers",
+        "demo_goldsyndic_amara_gold",
+        "demo_infernogri_ash_inferno",
+        "demo_ironveil_marcus_steel",
+        "demo_neonwraith_kira_volt",
+        "demo_novarift_skye_rift",
+        "demo_obsidianpa_lyra_obsidian",
+        "demo_phantomsig_echo_null",
+        "demo_quantumvei_theo_quantum",
+        "demo_scarletdom_vex_dominion",
+        "demo_silverwrai_mira_wraith",
+        "demo_steelcoven_hana_covenant",
+        "demo_toxicbloom_dr_elara",
+        "demo_violetsurg_nova_violet",
+        "demo_voidcircui_yuki_cipher"
+      ],
+      "posts": 32,
+      "videos": 20,
+      "images": 12,
+      "text": 0,
+      "comments": 64,
+      "likesOnDemoPosts": 128,
+      "playableVideoUrls": 20
+    },
+    "permanentAccounts": {
+      "review52": [
+        {
+          "username": "qa_review52_access",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_cert_creator",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_creator",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction01",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction02",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction03",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction04",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction05",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction06",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction07",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction08",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction09",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction10",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction11",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction12",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction13",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction14",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction15",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction16",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction17",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction18",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction19",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_faction20",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend1",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend2",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend3",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend4",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend5",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend6",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend7",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_friend8",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_obsidian_a",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_obsidian_b",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_obsidian_c",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_peer",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_primary",
+          "isQaAccount": true,
+          "isActive": true
+        },
+        {
+          "username": "qa_review52_unaffiliated",
+          "isQaAccount": true,
+          "isActive": true
+        }
+      ],
+      "qaEphemeralAccounts": 11
+    },
+    "platform": {
+      "aiInhabitants": 22,
+      "publishedPostsTotal": 193,
+      "feedEligiblePublicVideos": 22,
+      "factionMembershipsDemo": 20
+    },
+    "socialGraph": {
+      "demoFollowEdges": 68,
+      "review52FollowsDemoCreators": 0
+    }
+  },
+  "gaps": [
+    {
+      "path": "permanentAccounts.review52Users",
+      "minimum": 2
+    },
+    {
+      "path": "socialGraph.review52FollowsDemoCreators",
+      "minimum": 4,
+      "actual": 0
+    }
+  ],
+  "mediaProbes": [
+    {
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "ok": false,
+      "status": 403,
+      "durationMs": 430
+    },
+    {
+      "url": "https://picsum.photos/seed/demo-neon-alley/1080/1350",
+      "ok": false,
+      "status": 405,
+      "durationMs": 334
+    }
+  ],
+  "baselineSchema": 1,
+  "generatedAt": "2026-12-15T08:11:04.142Z"
+}

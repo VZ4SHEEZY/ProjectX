@@ -31,8 +31,10 @@ async function main() {
     }),
     signal: AbortSignal.timeout(180_000),
   });
-  const body = await res.json();
-  console.log(JSON.stringify({ ok: res.ok, status: res.status, mode: body.mode, posts: body.posts, creators: body.creators?.length }, null, 2));
+  const text = await res.text();
+  let body;
+  try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 240) }; }
+  console.log(JSON.stringify({ ok: res.ok, status: res.status, mode: body.mode, posts: body.posts, creators: body.creators?.length, error: body.error || body.message }, null, 2));
   if (!res.ok) process.exitCode = 1;
 }
 

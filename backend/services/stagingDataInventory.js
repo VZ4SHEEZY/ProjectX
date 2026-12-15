@@ -41,6 +41,33 @@ function isPlayableVideoUrl(url) {
   return String(url).includes('gtv-videos-bucket/sample/');
 }
 
+async function analyzeDemoPostDuplicates(datasetId) {
+  const users = await User.find({ isStagingDemo: true, stagingDemoDataset: datasetId }).select('_id').lean();
+  const ids = users.map(u => u._id);
+  if (!ids.length) return { duplicateGroups: 0, extraDuplicatePosts: 0, note: 'no_demo_users' };
+  const posts = await Post.find({ author: { $in: ids } }).select('author type mediaUrl tags').lean();
+  const groups = new Map();
+  for (const post of posts) {
+    const key = `${post.author}:${post.type}:${post.mediaUrl || ''}`;
+    groups.set(key, (groups.get(key) || 0) + 1);
+  }
+  let duplicateGroups = 0;
+  let extraDuplicatePosts = 0;
+  for (const count of groups.values()) {
+    if (count > 1) {
+      duplicateGroups += 1;
+      extraDuplicatePosts += count - 1;
+    }
+  }
+  const untaggedDataset = posts.filter(p => !(p.tags || []).some(t => String(t).startsWith('demo_dataset_'))).length;
+  return {
+    duplicateGroups,
+    extraDuplicatePosts,
+    untaggedDatasetPosts: untaggedDataset,
+    note: 'Investigation only — additive seed reconciles tags; no destructive delete.',
+  };
+}
+
 async function collectStagingDataInventory(options = {}) {
   const datasetId = options.datasetId || DATASET_ID;
   const demoUsers = await User.find({ isStagingDemo: true, stagingDemoDataset: datasetId })
@@ -101,6 +128,7 @@ async function collectStagingDataInventory(options = {}) {
       demoFollowEdges: followsInvolvingDemo,
       review52FollowsDemoCreators: reviewerFollowsDemo,
     },
+    duplicateInvestigation: await analyzeDemoPostDuplicates(datasetId),
   };
 }
 
