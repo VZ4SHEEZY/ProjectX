@@ -22,6 +22,7 @@
     "staging:product:env": "node backend/scripts/apply-render-staging-product-env.js",
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
     "staging:demo:seed": "node backend/scripts/run-staging-demo-dataset.js",
+    "staging:api:benchmark": "node backend/scripts/staging-api-benchmark.js",
     "staging:outrider:seed": "node backend/scripts/run-staging-outrider-seed.js",
     "staging:outrider:cycle": "node backend/scripts/validate-staging-outrider-cycle.js",
     "staging:platform-owner:bootstrap": "node backend/scripts/run-staging-platform-owner-bootstrap.js",

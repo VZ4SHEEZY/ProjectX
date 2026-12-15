@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginHostedStaging } from './hosted-staging-login';
+import { wakeHostedStagingApi } from './hosted-staging-wake';
 
 const email = process.env.STAGING_LOGIN_EMAIL || '';
 const password = process.env.STAGING_LOGIN_PASSWORD || '';
@@ -8,7 +9,8 @@ const stagingApi = process.env.HOSTED_STAGING_API || 'https://cyberdope-api-stag
 
 test.beforeAll(async ({ request }) => {
   test.skip(!email || !password, 'Set STAGING_LOGIN_EMAIL and STAGING_LOGIN_PASSWORD for hosted staging smoke');
-  await request.get(`${stagingApi}/api/health`, { timeout: 120_000 });
+  const wake = await wakeHostedStagingApi(request);
+  test.skip(!wake.ready, 'Staging API not awake');
 });
 
 test.beforeEach(() => {

@@ -37,8 +37,11 @@ async function qa(method, route, body) {
   return { status: res.status, body: json };
 }
 
+const { waitForStagingApiReady } = require('./lib/staging-api-wake');
+
 async function main() {
-  await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(120_000) });
+  const wake = await waitForStagingApiReady({ apiOrigin: API });
+  if (!wake.ready) throw new Error('Staging API did not become ready (hibernate/wake or edge rate limit)');
 
   const progression = await qa('POST', '/api/qa/progression-demo', {
     usernames: ['qa_review52_primary'],

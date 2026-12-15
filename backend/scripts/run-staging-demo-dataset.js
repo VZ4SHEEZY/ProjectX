@@ -25,8 +25,11 @@ async function resolveQaSecret() {
   return value;
 }
 
+const { waitForStagingApiReady } = require('./lib/staging-api-wake');
+
 async function main() {
-  await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(120_000) });
+  const wake = await waitForStagingApiReady({ apiOrigin: API });
+  if (!wake.ready) throw new Error('Staging API did not become ready (hibernate/wake or edge rate limit)');
   const secret = await resolveQaSecret();
   const res = await fetch(`${API}/api/qa/demo`, {
     method: 'POST',
