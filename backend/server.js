@@ -13,6 +13,7 @@ const { validateEnv, createCorsOrigin } = require('./config/env');
 const { registerAuthorizedSocketHandlers } = require('./services/socketAuthorization');
 const observability = require('./services/observability');
 const { startShadowWorker } = require('./progression/runtime/worker');
+const { resolveApiShadowWorkerStart } = require('./progression/operations/api-worker');
 require('dotenv').config();
 
 validateEnv();
@@ -268,13 +269,17 @@ connectDB().then(() => {
       observability.write('info', 'outrider_scheduler_loop_started', { intervalMs: started.intervalMs });
     }
   }
-  if (process.env.PROGRESSION_SHADOW_WORKER_ENABLED === 'true' && process.env.PROGRESSION_OPERATIONS_ENABLED === 'true') {
+  const progressionWorker = resolveApiShadowWorkerStart();
+  if (progressionWorker.start) {
     stopProgressionWorker = startShadowWorker({
-      intervalMs: process.env.PROGRESSION_WORKER_POLL_MS,
-      batchSize: process.env.PROGRESSION_WORKER_BATCH_SIZE,
-      concurrency: process.env.PROGRESSION_WORKER_CONCURRENCY,
-      maxAttempts: process.env.PROGRESSION_WORKER_MAX_ATTEMPTS,
-      onError: error => observability.recordError('progression_shadow_worker_error', error)
+      ...progressionWorker.options,
+      onError: error => observability.recordError('progression_shadow_worker_error', error),
+    });
+    observability.write('info', 'progression_shadow_worker_started', { mode: progressionWorker.mode });
+  } else if (process.env.PROGRESSION_SHADOW_WORKER_ENABLED === 'true' && process.env.PROGRESSION_OPERATIONS_ENABLED === 'true') {
+    observability.write('warn', 'progression_shadow_worker_skipped', {
+      reason: progressionWorker.reason,
+      message: progressionWorker.message || null,
     });
   }
   httpServer.listen(PORT, () => {

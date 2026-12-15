@@ -101,6 +101,8 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         status: 'published',
       });
       onPublish(response.data.data);
+      const { notifyParticipationActivity } = await import('../utils/participationActivity');
+      notifyParticipationActivity('post');
       onClose();
       setCaption('');
       setTags([]);

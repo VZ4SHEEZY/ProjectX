@@ -9,30 +9,37 @@ type Ledger = {
   earningRules: Array<{ id: string; label: string; detail: string }>;
   separation: { participation: string; referral: string; tips: string };
   pipelineEstimate?: { approximatePoints: number; disclaimer: string } | null;
-  safeguards: { duplicatePrevention: string; antiAbuse: string; workerState: string };
+  safeguards: { duplicatePrevention: string; antiAbuse: string; workerState: 'live' | 'processing_queued' | 'queued_only' };
 };
 
 const ParticipationLedgerPanel: React.FC<{ ownProfile?: boolean }> = ({ ownProfile }) => {
   const [state, setState] = useState<'hidden' | 'loading' | 'ready' | 'error'>('hidden');
   const [data, setData] = useState<Ledger | null>(null);
 
-  useEffect(() => {
+  const load = () => {
     if (!USER_FACING_PROGRESSION_ENABLED || !ownProfile) {
       setState('hidden');
       return;
     }
-    let active = true;
     setState('loading');
     progressionAPI
       .getMyParticipation()
       .then(res => {
-        if (!active) return;
         setData(res.data?.data || null);
         setState(res.data?.data ? 'ready' : 'error');
       })
-      .catch(() => active && setState('error'));
+      .catch(() => setState('error'));
+  };
+
+  useEffect(() => {
+    let active = true;
+    const wrapped = () => active && load();
+    wrapped();
+    const onActivity = () => wrapped();
+    window.addEventListener('cyberdopeParticipationActivity', onActivity);
     return () => {
       active = false;
+      window.removeEventListener('cyberdopeParticipationActivity', onActivity);
     };
   }, [ownProfile]);
 
@@ -58,7 +65,10 @@ const ParticipationLedgerPanel: React.FC<{ ownProfile?: boolean }> = ({ ownProfi
           <div className="mt-3 flex flex-wrap gap-2 text-[10px] uppercase tracking-wider">
             <span className="border border-amber-400/30 px-2 py-1 text-amber-200">Queued {data.counts.pending}</span>
             <span className="border border-white/15 px-2 py-1 text-gray-300">Counted {data.counts.processed}</span>
-            {data.pipelineEstimate && (
+            {data.safeguards.workerState === 'live' && (
+              <span className="border border-[#39FF14]/40 px-2 py-1 text-[#39FF14]">Live processing</span>
+            )}
+            {data.pipelineEstimate && data.safeguards.workerState !== 'live' && (
               <span className="border border-cyan-400/30 px-2 py-1 text-cyan-200" title={data.pipelineEstimate.disclaimer}>
                 Pipeline ~{data.pipelineEstimate.approximatePoints} pts
               </span>

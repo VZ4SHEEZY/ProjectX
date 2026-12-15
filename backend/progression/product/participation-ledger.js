@@ -38,6 +38,9 @@ async function getParticipationLedger(userId) {
   }));
 
   const workerEnabled = process.env.PROGRESSION_OPERATIONS_ENABLED === 'true';
+  const livePipeline = process.env.PROGRESSION_LIVE_PIPELINE_ENABLED === 'true'
+    && process.env.CYBERDOPE_STAGING_PROGRESSION_LIVE === 'true'
+    && process.env.NODE_ENV === 'staging';
   let pipelineEstimate = null;
   if (process.env.NODE_ENV === 'staging' && !workerEnabled && pending > 0) {
     const pendingRows = await ProgressionOutbox.find({
@@ -64,7 +67,7 @@ async function getParticipationLedger(userId) {
     safeguards: {
       duplicatePrevention: 'Each activity emits a stable eventId; duplicates return the existing outbox row.',
       antiAbuse: 'Velocity, reciprocal rings, sybil, and undisclosed bot signals diminish or reject rewards in policy evaluation.',
-      workerState: workerEnabled ? 'live' : 'queued_only',
+      workerState: workerEnabled && livePipeline ? 'live' : workerEnabled ? 'processing_queued' : 'queued_only',
     },
     counts: { pending, processed, failed },
     recentActivity,

@@ -13,6 +13,10 @@ import { factionVisualClass, profileThemeStyle, resolveProfileTheme, type Profil
 import VideoModal from './VideoModal';
 import ProgressionPanel from './ProgressionPanel';
 import ParticipationLedgerPanel from './ParticipationLedgerPanel';
+import { USER_FACING_PROGRESSION_ENABLED } from '../config';
+import { progressionAPI } from '../services/api';
+import { progressionUnlockClassNames } from '../utils/progressionUnlockCosmetics';
+import { notifyParticipationActivity } from '../utils/participationActivity';
 
 interface ProfileGridProps {
   onOpenAdmin?: () => void;
@@ -230,6 +234,15 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
   const [v2Modules, setV2Modules] = useState<ProfileV2Module[]>([]);
   const [v2Owner, setV2Owner] = useState<Record<string, unknown> | null>(null);
   const [v2Layout, setV2Layout] = useState<Record<string, unknown> | null>(null);
+  const [progressionCosmeticClass, setProgressionCosmeticClass] = useState('');
+
+  useEffect(() => {
+    if (!USER_FACING_PROGRESSION_ENABLED || !user?.id) return;
+    progressionAPI.getUser(user.id).then(res => {
+      const unlocked = res.data?.data?.unlocks?.unlocked;
+      if (unlocked?.length) setProgressionCosmeticClass(progressionUnlockClassNames(unlocked));
+    }).catch(() => undefined);
+  }, [user?.id]);
 
   const handleFollow = async () => {
     try {
@@ -239,6 +252,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
         setIsFollowing(response.data.isFollowing);
         // Trigger refresh of following list across app
         window.dispatchEvent(new Event('followingUpdated'));
+        notifyParticipationActivity('follow');
       } else {
         console.error('Follow response error:', response.data);
       }
@@ -365,7 +379,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
 
   return (
     <div
-      className="w-full min-h-full flex flex-col items-center p-2 md:p-8 relative transition-all duration-500"
+      className={`w-full min-h-full flex flex-col items-center p-2 md:p-8 relative transition-all duration-500 ${progressionCosmeticClass}`}
       id="profile-root"
       style={{ backgroundColor: localTheme.backgroundColor }}
     >

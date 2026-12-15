@@ -136,7 +136,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         await postAPI.likePost(video.id);
         setLikeCount(prev => prev + 1);
         setIsLiked(true);
-        // Show like animation
+        const { notifyParticipationActivity } = await import('../utils/participationActivity');
+        notifyParticipationActivity('like');
         setShowLikeAnimation(true);
         setTimeout(() => setShowLikeAnimation(false), 800);
       }
@@ -152,6 +153,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         await postAPI.likePost(video.id);
         setLikeCount(prev => prev + 1);
         setIsLiked(true);
+        const { notifyParticipationActivity } = await import('../utils/participationActivity');
+        notifyParticipationActivity('like');
         setShowLikeAnimation(true);
         setTimeout(() => setShowLikeAnimation(false), 800);
       } catch (error) {

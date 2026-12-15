@@ -41,6 +41,7 @@ const OutriderGlass = lazy(() => import('./components/OutriderGlass'));
 const CreatorDiscovery = lazy(() => import('./components/CreatorDiscovery'));
 const CreatorStudio = lazy(() => import('./components/CreatorStudio'));
 const FactionsPage = lazy(() => import('./components/FactionsPage'));
+const ParticipationSignalToast = lazy(() => import('./components/ParticipationSignalToast'));
 
 type OnboardingStep = 'auth' | 'profile-setup' | 'app';
 type MainView = 'feed' | 'explore' | 'factions' | 'messages' | 'profile' | 'userprofile' | 'admin' | 'outrider' | 'creator' | 'creators';
@@ -693,7 +694,7 @@ const App: React.FC = () => {
             />
           </div>
         )}
-        {currentView === 'factions' && <div className="h-full w-full overflow-y-auto"><FactionsPage currentUser={user} factionKey={selectedFactionKey} onOpen={(key) => navigateTo('factions', key)} onBack={() => navigateTo('factions')} onUserClick={handleViewUserProfile}/></div>}
+        {currentView === 'factions' && <div className="h-full w-full overflow-y-auto"><FactionsPage currentUser={user} factionKey={selectedFactionKey} onOpen={(key) => navigateTo('factions', key)} onBack={() => navigateTo('factions')} onUserClick={handleViewUserProfile} onOpenPost={(postId) => { setActivePostId(postId); setIsCommentsOpen(true); navigateTo('feed'); }} onOpenOutrider={() => navigateTo('outrider')} /></div>}
         
         {/* MESSAGES VIEW */}
         {currentView === 'messages' && (
@@ -755,6 +756,8 @@ const App: React.FC = () => {
           </div>
         )}
       </main>
+
+      <Suspense fallback={null}><ParticipationSignalToast /></Suspense>
 
       {/* Notification Panel */}
       {isNotificationsOpen && <NotificationPanel

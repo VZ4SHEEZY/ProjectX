@@ -691,3 +691,7 @@ input:focus-visible {
 @media(max-width:1023px){.profile-studio-workspace{display:flex;flex-direction:column;overflow:hidden}.profile-studio-controls{flex:0 0 min(48vh,28rem);border-right:0;border-bottom:1px solid rgb(31 41 55)}.profile-studio-preview{flex:1;min-height:0}.profile-studio-header p{display:none}}
 @media(max-width:480px){.profile-studio-header h1{font-size:.8rem}.profile-studio-header button{min-width:2.5rem;min-height:2.5rem}.profile-studio-header button svg+span{display:none}}
 @media(prefers-reduced-motion:reduce){.profile-v2-page *{animation:none!important;transition:none!important}}
+.progression-cosmetic-signal-mark #profile-root .border-\[\#39FF14\]\/50{box-shadow:0 0 22px color-mix(in srgb,#39FF14 18%,transparent)}
+.progression-cosmetic-profile-accent #profile-root{--profile-secondary:#ff4fd8}
+.progression-cosmetic-signal-aura #profile-root:after{content:"";pointer-events:none;position:fixed;inset:0;z-index:2;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,#39FF14 12%,transparent),transparent 55%)}
+.progression-cosmetic-legend-mark #profile-root h2{text-shadow:0 0 12px color-mix(in srgb,#39FF14 35%,transparent)}

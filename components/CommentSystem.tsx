@@ -171,6 +171,8 @@ const CommentSystem: React.FC<CommentSystemProps> = ({ isOpen, onClose, contentI
       setComments([mapApiComment(response.data.data), ...comments]);
       setNewComment('');
       setError('');
+      const { notifyParticipationActivity } = await import('../utils/participationActivity');
+      notifyParticipationActivity('comment');
     } catch {
       setError('Comment could not be posted.');
     }
