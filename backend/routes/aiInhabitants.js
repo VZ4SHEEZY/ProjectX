@@ -6,6 +6,7 @@ const { optionalAuth, protect } = require('../middleware/auth');
 const { findAnchorPost, anchorPublicPayload } = require('../services/stagingAiSocialAnchor');
 const { listBondsForHuman, publicBondView } = require('../services/aiInhabitantBond');
 const OutriderWorldEvent = require('../models/OutriderWorldEvent');
+const OutriderAgentRelationship = require('../models/OutriderAgentRelationship');
 
 const router = express.Router();
 
@@ -30,6 +31,30 @@ router.get('/relationships/me', protect, async (req, res, next) => {
     res.json({
       success: true,
       data: bonds.map(b => publicBondView(b, byId[String(b.aiUser)])),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/agent-relationships/:agentId', optionalAuth, async (req, res, next) => {
+  try {
+    const agentId = String(req.params.agentId || '').trim();
+    if (!agentId) return res.status(400).json({ success: false, message: 'agentId required' });
+    const rows = await OutriderAgentRelationship.find({
+      $or: [{ sourceAgentId: agentId }, { targetAgentId: agentId }],
+    }).sort({ updatedAt: -1 }).limit(24).lean();
+    res.json({
+      success: true,
+      data: rows.map(r => ({
+        sourceAgentId: r.sourceAgentId,
+        targetAgentId: r.targetAgentId,
+        kind: r.kind,
+        strength: r.strength,
+        publicState: r.publicState || {},
+        updatedAt: r.updatedAt,
+      })),
+      simulationDisclosure: 'Agent–agent bonds are persisted in Outrider; private memory refs are not exposed.',
     });
   } catch (error) {
     next(error);

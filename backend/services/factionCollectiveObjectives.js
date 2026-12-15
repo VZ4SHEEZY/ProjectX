@@ -2,6 +2,7 @@
 
 const FactionCollectiveObjective = require('../models/FactionCollectiveObjective');
 const { FACTION_CATALOG, keyFor } = require('./factionCatalog');
+const { maybeAnnounceObjectiveProgress } = require('./factionObjectiveSocial');
 
 async function ensureDefaultObjectives(factionKey) {
   const existing = await FactionCollectiveObjective.countDocuments({ factionKey, status: 'active' });
@@ -43,7 +44,9 @@ async function recordContribution({ factionKey, userId, points, source = 'human'
   doc.currentPoints = Math.min(doc.targetPoints, doc.currentPoints + points);
   if (doc.currentPoints >= doc.targetPoints) doc.status = 'completed';
   await doc.save();
-  return doc.toObject();
+  const saved = doc.toObject();
+  await maybeAnnounceObjectiveProgress({ factionKey, objective: saved }).catch(() => {});
+  return saved;
 }
 
 function publicObjectiveView(objective) {

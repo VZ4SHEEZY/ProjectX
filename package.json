@@ -34,7 +34,7 @@
     "staging:review52:seed": "node backend/scripts/run-staging-review52-seed.js",
     "staging:revision:check": "node backend/scripts/verify-staging-revision-parity.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
-    "test:e2e:install": "playwright install chromium"
+    "test:e2e:install": "node node_modules/playwright/cli.js install chromium"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

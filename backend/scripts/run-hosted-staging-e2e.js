@@ -40,9 +40,10 @@ env.STAGING_LOGIN_PASSWORD = unquote(env.STAGING_LOGIN_PASSWORD);
 env.STAGING_OWNER_PASSWORD = unquote(env.STAGING_OWNER_PASSWORD);
 
 const repoRoot = path.join(__dirname, '..', '..');
+const playwrightBin = path.join(repoRoot, 'node_modules', '.bin', 'playwright');
 const result = spawnSync(
-  'npx',
-  ['playwright', 'test', '-c', 'e2e/playwright.hosted-staging.config.ts', ...process.argv.slice(2)],
+  playwrightBin,
+  ['test', '-c', 'e2e/playwright.hosted-staging.config.ts', ...process.argv.slice(2)],
   { cwd: repoRoot, env, stdio: 'inherit', shell: false },
 );
 

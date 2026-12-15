@@ -96,6 +96,14 @@ test.describe('Package 1 API: AI social anchor and relationships', () => {
     expect(bonds.ok()).toBeTruthy();
     const bondRows = (await bonds.json()).data || [];
     expect(bondRows.some((b: { interactionCount: number }) => b.interactionCount >= 1)).toBeTruthy();
+
+    const aiUser = await request.get(`${stagingApi}/api/users/${anchor.authorUsername}`, { headers: auth });
+    const aiId = (await aiUser.json()).data?._id;
+    const timeline = await request.get(`${stagingApi}/api/ai-inhabitants/relationships/${aiId}/timeline`, { headers: auth });
+    const tl = await timeline.json();
+    expect(tl.simulationDisclosure).toMatch(/private DM/i);
+    expect(tl.bondVisible).toBeTruthy();
+    expect((tl.data || []).some((e: { label?: string }) => e.label === 'comment')).toBeTruthy();
   });
 
   test('human-to-AI DM conversation with rate limit', async ({ request }) => {
