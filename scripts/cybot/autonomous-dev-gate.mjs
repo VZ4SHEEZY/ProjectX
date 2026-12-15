@@ -18,6 +18,7 @@ const GATES = [
   { id: 'tree_clean', label: 'Working tree matches last shipped commit', maxMinutes: 2 },
   { id: 'backend_test', label: 'backend npm test', maxMinutes: 15 },
   { id: 'ci_green', label: 'GitHub Actions green for HEAD', maxMinutes: 25 },
+  { id: 'vercel_preview', label: 'Vercel git preview READY (project-x)', maxMinutes: 20 },
   { id: 'staging_parity', label: 'staging revision parity', maxMinutes: 8 },
   { id: 'staging_data_integrity', label: 'staging demo inventory vs baseline', maxMinutes: 6 },
   { id: 'staging_performance', label: 'staging API benchmark capture', maxMinutes: 6 },
@@ -69,6 +70,11 @@ async function runGate(gateId, sha) {
     case 'ci_green': {
       const short = sha.slice(0, 7);
       const r = run(`node scripts/cybot/watch-github-ci.mjs ${short} discover-direct`, { timeout: 24 * 60_000 });
+      return { ok: r.code === 0 && r.stdout.includes('DONE:'), detail: (r.stdout + r.stderr).trim().slice(-400) };
+    }
+    case 'vercel_preview': {
+      const short = sha.slice(0, 7);
+      const r = run(`node scripts/cybot/watch-vercel-preview.mjs ${short} discover-direct`, { timeout: 19 * 60_000 });
       return { ok: r.code === 0 && r.stdout.includes('DONE:'), detail: (r.stdout + r.stderr).trim().slice(-400) };
     }
     case 'staging_parity': {
