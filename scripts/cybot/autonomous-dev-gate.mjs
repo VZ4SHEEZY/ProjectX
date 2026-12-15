@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * Bounded autonomous development gates — one gate per invocation.
+ * Survives ACP/Cursor turn timeouts; OpenClaw launches the next gate on a fresh turn.
+ */
+import { spawnSync } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO = process.env.CYBOT_JOB_CWD || path.resolve(__dirname, '../..');
+const STATE = path.join(process.env.HOME || '/tmp', '.local/state/cybot/autonomous/cyberdope-direct');
+const checkpointPath = path.join(STATE, 'gate-checkpoint.json');
+
+const GATES = [
+  { id: 'tree_clean', label: 'Working tree matches last shipped commit', maxMinutes: 2 },
+  { id: 'backend_test', label: 'backend npm test', maxMinutes: 15 },
+  { id: 'ci_green', label: 'GitHub Actions green for HEAD', maxMinutes: 25 },
+  { id: 'staging_parity', label: 'staging revision parity', maxMinutes: 8 },
+  { id: 'hosted_verify', label: 'hosted Playwright identity/factions/AI', maxMinutes: 20 },
+  { id: 'screenshot_gallery', label: 'hosted screenshot gallery', maxMinutes: 25 },
+];
+
+async function readCp() {
+  if (!existsSync(checkpointPath)) {
+    return { commit: null, completed: [], lastGate: null, updatedAt: null };
+  }
+  return JSON.parse(await readFile(checkpointPath, 'utf8'));
+}
+
+async function writeCp(patch) {
+  await mkdir(STATE, { recursive: true });
+  const prev = await readCp();
+  const next = { ...prev, ...patch, updatedAt: new Date().toISOString() };
+  await writeFile(checkpointPath, `${JSON.stringify(next, null, 2)}\n`);
+  return next;
+}
+
+function gitSha() {
+  const r = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' });
+  return r.stdout?.trim() || null;
+}
+
+function run(cmd, opts = {}) {
+  const r = spawnSync(cmd, { shell: true, cwd: REPO, encoding: 'utf8', stdio: 'pipe', ...opts });
+  return { code: r.status ?? 1, stdout: r.stdout || '', stderr: r.stderr || '' };
+}
+
+async function runGate(gateId, sha) {
+  switch (gateId) {
+    case 'tree_clean': {
+      const status = run('git status --porcelain');
+      if (status.code !== 0) return { ok: false, detail: status.stderr };
+      if (status.stdout.trim()) {
+        return { ok: false, detail: `uncommitted changes:\n${status.stdout.slice(0, 400)}` };
+      }
+      return { ok: true, detail: 'clean' };
+    }
+    case 'backend_test': {
+      const r = run('cd backend && npm test', { timeout: 14 * 60_000 });
+      const fail = /ℹ fail ([1-9])/m.exec(r.stdout + r.stderr);
+      return { ok: r.code === 0 && !fail, detail: fail ? fail[0] : `exit=${r.code}` };
+    }
+    case 'ci_green': {
+      const short = sha.slice(0, 7);
+      const r = run(`node scripts/cybot/watch-github-ci.mjs ${short} discover-direct`, { timeout: 24 * 60_000 });
+      return { ok: r.code === 0 && r.stdout.includes('DONE:'), detail: (r.stdout + r.stderr).trim().slice(-400) };
+    }
+    case 'staging_parity': {
+      const r = run('node backend/scripts/verify-staging-revision-parity.js', { timeout: 6 * 60_000 });
+      const ok = r.code === 0 && r.stdout.includes('"ok": true');
+      return { ok, detail: r.stdout.slice(-500) || r.stderr.slice(-300) };
+    }
+    case 'hosted_verify': {
+      run('node -e "require(\\'./backend/scripts/lib/staging-api-wake\\').waitForStagingApiReady({maxAttempts:12,intervalMs:10000}).then(r=>process.exit(r.ready?0:1))"', {
+        timeout: 3 * 60_000,
+      });
+      const r = run(
+        'npm run test:e2e:hosted-staging -- e2e/hosted-staging-identity-factions-ai.spec.ts --project=desktop-hosted',
+        { timeout: 18 * 60_000 },
+      );
+      return { ok: r.code === 0, detail: `exit=${r.code}` };
+    }
+    case 'screenshot_gallery': {
+      run('node -e "require(\\'./backend/scripts/lib/staging-api-wake\\').waitForStagingApiReady({maxAttempts:12,intervalMs:10000}).then(r=>process.exit(r.ready?0:1))"', {
+        timeout: 3 * 60_000,
+      });
+      const r = run(
+        'npm run test:e2e:hosted-staging -- e2e/capture-staging-screenshots.spec.ts --project=desktop-hosted --retries=1',
+        { timeout: 22 * 60_000 },
+      );
+      return { ok: r.code === 0, detail: `exit=${r.code}` };
+    }
+    default:
+      return { ok: false, detail: 'unknown gate' };
+  }
+}
+
+const [mode, arg] = process.argv.slice(2);
+const sha = gitSha();
+
+if (mode === 'list') {
+  const cp = await readCp();
+  for (const g of GATES) {
+    const done = cp.completed?.includes(`${sha}:${g.id}`);
+    console.log(`${done ? '✓' : '○'} ${g.id} — ${g.label} (~${g.maxMinutes}m)`);
+  }
+  process.exit(0);
+}
+
+if (mode === 'next') {
+  const cp = await readCp();
+  if (cp.commit && cp.commit !== sha) {
+    await writeCp({ commit: sha, completed: [], lastGate: null });
+  } else if (!cp.commit) {
+    await writeCp({ commit: sha });
+  }
+  const fresh = await readCp();
+  const next = GATES.find(g => !fresh.completed?.includes(`${sha}:${g.id}`));
+  if (!next) {
+    console.log(`DONE: all gates complete for ${sha}`);
+    process.exit(0);
+  }
+  console.log(`NEXT_GATE: ${next.id} sha=${sha}`);
+  process.exit(0);
+}
+
+if (mode === 'run' && arg) {
+  const gate = GATES.find(g => g.id === arg);
+  if (!gate) {
+    console.error(`Unknown gate ${arg}`);
+    process.exit(2);
+  }
+  const cp = await readCp();
+  const key = `${sha}:${gate.id}`;
+  if (cp.completed?.includes(key)) {
+    console.log(`SKIP: ${gate.id} already complete for ${sha}`);
+    process.exit(0);
+  }
+  await writeCp({ commit: sha, lastGate: gate.id, phase: 'running' });
+  const result = await runGate(gate.id, sha);
+  if (result.ok) {
+    const completed = [...(cp.completed || []).filter(k => !k.startsWith(`${sha}:`)), key];
+    await writeCp({ completed, lastGate: gate.id, phase: 'completed', lastDetail: result.detail });
+    console.log(`DONE: gate ${gate.id} sha=${sha}`);
+    process.exit(0);
+  }
+  await writeCp({ phase: 'failed', lastGate: gate.id, lastDetail: result.detail });
+  console.log(`FAILED: gate ${gate.id} sha=${sha} ${result.detail}`);
+  process.exit(1);
+}
+
+console.error('Usage: autonomous-dev-gate.mjs list|next|run <gate-id>');
+process.exit(2);

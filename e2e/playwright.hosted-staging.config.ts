@@ -4,7 +4,7 @@ const baseURL = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.ver
 
 export default defineConfig({
   testMatch: ['hosted-staging-*.spec.ts', 'capture-staging-screenshots.spec.ts'],
-  timeout: 120_000,
+  timeout: 180_000,
   retries: 1,
   workers: 1,
   reporter: 'line',

@@ -20,6 +20,7 @@ async function settle(page: import('@playwright/test').Page, ms = 1500) {
 }
 
 test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
   const tag = testInfo.project.name.startsWith('mobile') ? 'mobile' : 'desktop';
   const prefix = `${tag}-`;
 

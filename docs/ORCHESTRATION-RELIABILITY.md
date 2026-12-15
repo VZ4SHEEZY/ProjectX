@@ -46,3 +46,21 @@ node scripts/cybot/watch-github-ci.mjs $(git rev-parse --short HEAD) discover-di
 ## Package autonomy
 
 Approved packages chain via `docs/DEVELOPMENT-CHECKPOINT.md`: push → CI watcher `DONE` → staging parity → next package. Do not restart completed gates unless tree or staging DB changed.
+
+## ACP / 3600s turn ceiling (do not “fix” by raising timeout)
+
+OpenClaw `agents.defaults.timeoutSeconds=3600` caps **one conversational turn**, not total project time. A single turn that runs **backend suite (~8 min) + deploy + hosted Playwright (~15–25 min) + screenshots** can exceed 3600s even when work succeeds — the bridge then reports **timeout** while subprocesses finish in the background.
+
+**Correct pattern:**
+
+1. **One bounded gate per turn** — `node scripts/cybot/autonomous-dev-gate.mjs next` then `run <gate-id>`, or `durable-job.mjs` for ad-hoc commands.
+2. **Persist progress** — `~/.local/state/cybot/autonomous/cyberdope-direct/gate-checkpoint.json` records `sha:gate` completions; skip finished gates on resume.
+3. **No duplicate jobs** — durable-job `lock.pid`; autonomous gate refuses re-run of completed `sha:gate`.
+4. **Handoff message** — end turn with `NEXT_GATE: …` / checkpoint path so Telegram/ACP can spawn a fresh turn without redoing green CI.
+5. **Never pipe gates to `tail`** — false green + wasted re-runs.
+
+```bash
+node scripts/cybot/autonomous-dev-gate.mjs list
+node scripts/cybot/autonomous-dev-gate.mjs next
+node scripts/cybot/autonomous-dev-gate.mjs run staging_parity
+```
