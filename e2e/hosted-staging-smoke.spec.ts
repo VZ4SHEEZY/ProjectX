@@ -42,6 +42,8 @@ test('staging auth, feed, explore, factions, profile', async ({ page }) => {
       .or(page.locator('video'))
       .or(page.getByRole('button', { name: 'HOME' }))
       .or(page.getByText(/feed is empty/i))
+      .or(page.getByTestId('civilization-welcome-banner'))
+      .or(page.getByTestId('feed-empty-state'))
       .first(),
   ).toBeVisible({ timeout: 30_000 });
 

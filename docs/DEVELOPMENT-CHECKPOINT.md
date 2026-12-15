@@ -17,9 +17,10 @@
 
 | Target | Commit | Status |
 |--------|--------|--------|
-| `discover-direct` CI | `01cfb71` | ✅ Actions run 49420172218 (Frontend, Backend, Isolated E2E) |
-| Vercel preview (branch) | `01cfb71` | ✅ GitHub commit status **success** (project-x preview) |
-| `feature/cyberdope-current` | `01cfb71` | pushed; Render staging API deploy manual if autoDeploy off |
+| Hosted staging FE+API | `3f5385d` | ✅ `staging:revision:check` parity · https://cyberdope-staging.vercel.app |
+| Wallet UI E2E | `3f5385d` | ✅ 6/6 isolated (desktop+mobile) · tip testids + creator profile path |
+| Hosted smoke | `3f5385d` | ✅ desktop; mobile occasional flake on long walkthrough |
+| Screenshots | `3f5385d` | `docs/screenshots/ux-2026-12-14/` |
 
 ## Last completed gates
 

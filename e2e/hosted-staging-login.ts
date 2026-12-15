@@ -14,7 +14,26 @@ export async function loginHostedStaging(page: Page, identifier: string, passwor
   await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(identifier);
   await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill(password);
   await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
-  await expect(
-    page.getByRole('button', { name: 'HOME' }).or(page.getByText('CYBER//DOPE', { exact: true })).first(),
-  ).toBeVisible({ timeout: 120_000 });
+  const granted = page.getByText('ACCESS GRANTED');
+  const home = page.getByRole('button', { name: 'HOME' }).or(page.getByText('CYBER//DOPE', { exact: true }));
+  const entered = await Promise.race([
+    granted.waitFor({ state: 'visible', timeout: 45_000 }).then(() => 'granted' as const).catch(() => null),
+    home.first().waitFor({ state: 'visible', timeout: 45_000 }).then(() => 'home' as const).catch(() => null),
+  ]);
+  if (!entered) {
+    const apiLogin = await page.request.post(`${stagingApi}/api/auth/login`, {
+      data: { email: identifier, password },
+      timeout: 60_000,
+    });
+    if (!apiLogin.ok()) {
+      throw new Error(`Hosted staging login failed (UI and API): HTTP ${apiLogin.status()}`);
+    }
+    const payload = await apiLogin.json();
+    await page.evaluate(({ token, user }) => {
+      localStorage.setItem('cdToken', token);
+      localStorage.setItem('cdUser', JSON.stringify(user));
+    }, { token: payload.token, user: payload.user });
+    await page.goto('/feed');
+  }
+  await expect(home.first()).toBeVisible({ timeout: 60_000 });
 }

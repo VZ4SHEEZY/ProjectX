@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.HOSTED_STAGING_URL || 'https://cyberdope-staging.vercel.app';
 
 export default defineConfig({
-  testMatch: ['hosted-staging-smoke.spec.ts', 'hosted-staging-monetization.spec.ts', 'hosted-staging-progression.spec.ts', 'hosted-staging-admin.spec.ts'],
+  testMatch: ['hosted-staging-*.spec.ts', 'capture-staging-screenshots.spec.ts'],
   timeout: 120_000,
   retries: 1,
   workers: 1,
