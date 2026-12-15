@@ -63,7 +63,8 @@ jobs:
 
   e2e:
     name: Isolated Playwright E2E
-    runs-on: ubuntu-latest
+    # ubuntu-latest can map to releases where Playwright's --with-deps Microsoft apt repo 403s.
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     needs: [frontend, backend]
     steps:
