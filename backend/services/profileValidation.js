@@ -3,7 +3,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const URL_FIELDS = new Set(['avatar', 'banner', 'website', 'backgroundImage']);
 const THEME_KEYS = new Set(['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','cursorEffect','layoutStyle','borderStyle','borderRadius','spacing','effectIntensity']);
 const LAYOUT_KEYS = new Set(['leftZone','rightZone','bottomZone','hiddenWidgets','mobileOrder']);
-const MODULES = new Set(['identity','bio','faction','top_friends','posts','media','links','creator_summary']);
+const MODULES = new Set(['identity','bio','faction','top_friends','posts','media','links','creator_summary','dimension_spotlight']);
 const THEME_ENUMS = {
   fontFamily: new Set(['mono','sans','serif','display']), fontSize: new Set(['small','medium','large']),
   cursorEffect: new Set(['none','glow','trail']), layoutStyle: new Set(['single','sidebar-left','sidebar-right','masonry']),
@@ -96,7 +96,8 @@ function validateLayoutUpdate(body) {
 
 const MODULE_CONFIG = {
   identity: { tagline: ['string', 120] }, bio: { text: ['string', 500] }, faction: {}, top_friends: {}, posts: {},
-  media: { limit: ['number', 12] }, links: {}, creator_summary: { heading: ['string', 100], description: ['string', 300] }
+  media: { limit: ['number', 12] }, links: {},   creator_summary: { heading: ['string', 100], description: ['string', 300] },
+  dimension_spotlight: {},
 };
 function validateModuleConfig(type, config = {}) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return { error: 'Module config must be an object' };

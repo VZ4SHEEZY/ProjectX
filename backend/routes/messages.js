@@ -111,6 +111,22 @@ router.post('/', protect, async (req, res) => {
       io
     );
 
+    const { maybeReplyToDm } = require('../services/boundedAiSocialReply');
+    maybeReplyToDm({ humanUser: req.user, recipient, inboundMessage: message })
+      .then(aiReply => {
+        if (aiReply) {
+          io?.to(`user:${req.user._id}`).emit('message', aiReply);
+          createNotification(
+            req.user._id,
+            recipient._id,
+            'message',
+            { message: `${recipient.displayName || recipient.username}: ${aiReply.content.slice(0, 120)}` },
+            io,
+          ).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
     res.json({
       success: true,
       data: message,

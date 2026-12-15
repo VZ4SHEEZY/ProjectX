@@ -41,10 +41,25 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
   await page.goto('/factions');
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}04-factions-directory.png`), fullPage: false });
+  const compare = page.getByTestId('faction-compare-strip');
+  if (await compare.isVisible().catch(() => false)) {
+    await compare.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: shot(`${prefix}04b-faction-compare.png`), fullPage: false });
+  }
 
   await page.goto('/factions/neon_wraith');
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}05-faction-detail.png`), fullPage: false });
+  const memory = page.getByTestId('founding-leader-memory-timeline');
+  if (await memory.isVisible().catch(() => false)) {
+    await memory.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: shot(`${prefix}05b-faction-leader-memory.png`), fullPage: false });
+  }
+  const benefits = page.getByTestId('faction-membership-benefits');
+  if (await benefits.isVisible().catch(() => false)) {
+    await benefits.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: shot(`${prefix}05c-faction-membership.png`), fullPage: false });
+  }
 
   await page.goto('/profile');
   await settle(page, 2000);

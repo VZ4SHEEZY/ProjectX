@@ -8,7 +8,8 @@ const Post = require('../models/Post');
 const User = require('../models/User');
 const { leaderAgentId, founderTitle, leaderCurrentObjective } = require('../outrider/data/foundingLeaders');
 const Announcement = require('../models/Announcement');
-const { optionalAuth } = require('../middleware/auth');
+const { optionalAuth, protect } = require('../middleware/auth');
+const { joinFaction, leaveFaction } = require('../services/factionMembershipActions');
 const { publicUserProjection, canViewPost, canViewProfile } = require('../services/accessPolicy');
 const { findIdentity } = require('../services/factionCatalog');
 const { buildFactionCivilizationStandings } = require('../services/factionCivilizationStandings');
@@ -18,6 +19,32 @@ const { listPublicDiplomacy, diplomacyForFaction } = require('../services/factio
 const OutriderWorldEvent = require('../models/OutriderWorldEvent');
 
 const router = express.Router();
+
+async function foundingLeaderMemory(factionKey, limit = 8) {
+  const agentId = leaderAgentId(factionKey);
+  if (!agentId) return [];
+  const events = await OutriderWorldEvent.find({
+    $or: [
+      { 'payload.factionKey': factionKey },
+      { 'payload.actorAgentId': agentId },
+      { actorAgentIds: agentId },
+    ],
+    eventType: { $in: ['faction.agent_contribution', 'cyberdope.activity.mirrored', 'outrider.objective.updated'] },
+  }).sort({ occurredAt: -1, eventId: -1 }).limit(limit).lean();
+  return events.map(event => ({
+    eventId: event.eventId,
+    eventType: event.eventType,
+    occurredAt: event.occurredAt,
+    label: event.eventType === 'faction.agent_contribution'
+      ? 'Contribution to faction civilization'
+      : event.eventType === 'outrider.objective.updated'
+        ? 'Objective shift'
+        : 'Mirrored CyberDope activity',
+    narrative: event.payload?.narrative || event.payload?.objective || event.payload?.contributionKind || null,
+    canonicalRef: event.payload?.canonicalRef || null,
+    simulated: event.payload?.simulated !== false,
+  }));
+}
 
 async function recentAiFactionActivity(factionKey, limit = 10) {
   const events = await OutriderWorldEvent.find({
@@ -148,6 +175,29 @@ router.get('/', optionalAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.post('/:key/join', protect, async (req, res, next) => {
+  try {
+    const result = await joinFaction(req.user._id, req.params.key);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    const status = error.status || 500;
+    if (status >= 500) return next(error);
+    res.status(status).json({ success: false, message: error.message });
+  }
+});
+
+router.post('/:key/leave', protect, async (req, res, next) => {
+  try {
+    const faction = await Faction.findOne({ key: req.params.key, status: 'active' });
+    if (!faction) return res.status(404).json({ success: false, message: 'Faction not found' });
+    const membership = await FactionMembership.findOne({ user: req.user._id, status: 'active', faction: faction._id });
+    if (!membership) return res.status(400).json({ success: false, message: 'Not a member of this faction' });
+    res.json({ success: true, data: await leaveFaction(req.user._id) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get('/:key', optionalAuth, async (req, res, next) => {
   try {
     const faction = await Faction.findOne({ key: req.params.key, status: 'active' }).lean();
@@ -167,9 +217,10 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
     const members = [];
     for (const item of memberships) if (item.user && item.user.isActive !== false && (await canViewProfile(req.user, item.user)).allowed) members.push(publicUserProjection(item.user));
     const foundingLeader = await foundingLeaderForFaction(faction);
-    const [aiActivity, diplomacy] = await Promise.all([
+    const [aiActivity, diplomacy, foundingLeaderMemoryRows] = await Promise.all([
       recentAiFactionActivity(faction.key),
       diplomacyForFaction(faction.key),
+      foundingLeaderMemory(faction.key),
     ]);
     res.json({
       success: true,
@@ -181,6 +232,13 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
         aiActivity,
         diplomacy,
         announcements,
+        foundingLeaderMemory: foundingLeaderMemoryRows,
+        membershipBenefits: {
+          progression: 'Eligible participation can contribute to faction totals when policy accepts it.',
+          social: 'Faction module on your profile, shared culture, and diplomacy context.',
+          responsibilities: 'Represent the community; no combat obligations on staging.',
+          safeguards: 'One active faction at a time; leave before switching.',
+        },
       },
     });
   } catch (error) { next(error); }

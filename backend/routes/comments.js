@@ -124,6 +124,19 @@ router.post('/posts/:postId/comments', protect, async (req, res) => {
       }
     }
 
+    const { maybeReplyToCommentOnAiPost } = require('../services/boundedAiSocialReply');
+    maybeReplyToCommentOnAiPost({ post, comment, humanUserId: req.user._id })
+      .then(aiReply => {
+        if (aiReply) {
+          createNotification(req.user._id, aiReply.author, 'reply', {
+            post: post._id,
+            comment: aiReply._id,
+            message: 'An AI founding leader replied (staging simulation)',
+          }, req.app.get('io')).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
     res.status(201).json({
       success: true,
       data: comment

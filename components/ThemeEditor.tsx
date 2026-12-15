@@ -571,6 +571,19 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                     {!unlocked.has("dimension_spotlight") && (
                       <p className="text-[10px] text-gray-500 mt-2">Unlocks at L26 · Influential tier.</p>
                     )}
+                    {unlocked.has("dimension_spotlight") && !modules.some((m) => m.type === "dimension_spotlight") && (
+                      <button
+                        type="button"
+                        className="mt-3 w-full border border-[#ff00ff]/50 text-xs py-2 text-[#ff9cf7] hover:bg-[#ff00ff]/10"
+                        data-testid="add-dimension-spotlight-module"
+                        onClick={() => {
+                          addModule("dimension_spotlight");
+                          setTab("modules");
+                        }}
+                      >
+                        Add Dimension Spotlight module to profile
+                      </button>
+                    )}
                   </fieldset>
                   <label className="flex items-center gap-2 text-xs text-gray-300">
                     <input
@@ -832,10 +845,11 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             </div>
             <ProfileV2Modules
               modules={previewModules as ProfileV2Module[]}
-              userId={String(profile.user || "preview")}
+              userId={String(profile.user || owner._id || "preview")}
               owner={previewOwner}
               posts={[]}
               preview
+              progressionCosmetics={progressionCosmetics}
             />
           </div>
         </main>
