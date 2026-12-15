@@ -8,6 +8,7 @@ const ProfileLayout = require('../models/ProfileLayout');
 const ProfileModule = require('../models/ProfileModule');
 const AccountCapability = require('../models/AccountCapability');
 const { validateProfileUpdate, validateLayoutUpdate, validateModuleConfig, MODULES } = require('../services/profileValidation');
+const { authorizeProgressionCosmetics } = require('../services/progressionCosmeticsValidation');
 const { canViewProfile, buildContext, evaluateAccessExpression, validateAccessExpression, publicUserProjection } = require('../services/accessPolicy');
 
 const router = express.Router();
@@ -45,7 +46,14 @@ router.put('/me', protect, async (req, res) => {
   if (req.body.layout) {
     const layoutValidation = validateLayoutUpdate(req.body.layout);
     if (layoutValidation.error) return res.status(400).json({ success: false, message: layoutValidation.error });
-    await ProfileLayout.findOneAndUpdate({ profile: profile._id }, { $set: layoutValidation.update }, { upsert: true, new: true, runValidators: true });
+    const layoutUpdate = { ...layoutValidation.update };
+    if (layoutUpdate.progressionCosmetics !== undefined) {
+      layoutUpdate.progressionCosmetics = await authorizeProgressionCosmetics(
+        String(req.user._id),
+        layoutUpdate.progressionCosmetics,
+      );
+    }
+    await ProfileLayout.findOneAndUpdate({ profile: profile._id }, { $set: layoutUpdate }, { upsert: true, new: true, runValidators: true });
   }
   res.json({ success: true, data: profile });
 });

@@ -5,7 +5,7 @@ import path from 'node:path';
 const email = process.env.STAGING_LOGIN_EMAIL || '';
 const password = process.env.STAGING_LOGIN_PASSWORD || '';
 
-const MILESTONE_DIR = process.env.SCREENSHOT_MILESTONE_DIR || 'docs/screenshots/ux-milestone-2026-12-15';
+const MILESTONE_DIR = process.env.SCREENSHOT_MILESTONE_DIR || 'docs/screenshots/identity-customization-2026-12-15';
 
 function shot(file: string) {
   return path.join(process.cwd(), MILESTONE_DIR, file);
@@ -49,6 +49,14 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
   await page.goto('/profile');
   await settle(page, 2000);
   await page.screenshot({ path: shot(`${prefix}06-profile-progression.png`), fullPage: false });
+  await page.getByTestId('open-profile-studio').click().catch(() => undefined);
+  const studio = page.getByTestId('profile-v2-studio');
+  if (await studio.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: 'rewards' }).click();
+    await settle(page, 800);
+    await page.screenshot({ path: shot(`${prefix}06c-profile-studio-rewards.png`), fullPage: false });
+    await page.getByRole('button', { name: 'Close' }).click().catch(() => page.keyboard.press('Escape'));
+  }
   const ledger = page.getByTestId('participation-ledger-panel');
   if (await ledger.isVisible().catch(() => false)) {
     await ledger.scrollIntoViewIfNeeded();

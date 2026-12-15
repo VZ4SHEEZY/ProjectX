@@ -171,6 +171,7 @@ export const factionAPI = {
   civilizationStandings: () => api.get('/factions/civilization/standings'),
   civilizationSeason: () => api.get('/factions/civilization/season'),
   civilizationAiInhabitants: () => api.get('/factions/civilization/ai-inhabitants'),
+  civilizationFeed: () => api.get('/factions/civilization/feed'),
 };
 
 export const referralAPI = {

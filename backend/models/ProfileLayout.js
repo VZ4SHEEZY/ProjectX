@@ -10,6 +10,12 @@ const profileLayoutSchema = new mongoose.Schema({
     borderStyle: String, borderRadius: String, spacing: String, effectIntensity: String
   },
   factionStarterTheme: { type: String, enum: ['full', 'partial', 'off'], default: 'full' },
+  progressionCosmetics: {
+    activeBadgeId: { type: String, default: null },
+    accentSource: { type: String, enum: ['off', 'progression', 'apex'], default: 'off' },
+    spotlightDimension: { type: String, default: null },
+    auraEnabled: { type: Boolean, default: false },
+  },
   version: { type: Number, default: 1 },
   migrationRunId: { type: String, index: true },
   sourceLegacyId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }

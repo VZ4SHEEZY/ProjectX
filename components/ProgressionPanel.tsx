@@ -32,7 +32,7 @@ export interface UnavailableProgressionView {
 
 export interface ProgressionUnlock { id: string; level: number; type: string; name: string; description: string }
 
-export const ProgressionPanel: React.FC<{ userId: string }> = ({ userId }) => {
+export const ProgressionPanel: React.FC<{ userId: string; spotlightDimensionOverride?: string | null }> = ({ userId, spotlightDimensionOverride = null }) => {
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'hidden'>('loading');
   const [data, setData] = useState<ProgressionView | UnavailableProgressionView | null>(null);
   const [resolvedUserId, setResolvedUserId] = useState<string | null>(null);
@@ -60,7 +60,11 @@ export const ProgressionPanel: React.FC<{ userId: string }> = ({ userId }) => {
   const stale = data.freshness.state === 'stale';
   const strongest = [...data.dimensions].sort((a, b) => b.contribution - a.contribution).slice(0, 4);
   const dimensionSpotlight = data.unlocks.unlocked.some(item => item.id === 'dimension_spotlight');
-  const spotlightKey = dimensionSpotlight ? strongest[0]?.key : null;
+  const spotlightKey = dimensionSpotlight
+    ? (spotlightDimensionOverride && data.dimensions.some(d => d.key === spotlightDimensionOverride)
+      ? spotlightDimensionOverride
+      : strongest[0]?.key)
+    : null;
   return <section data-testid="progression-panel" className="w-full border border-[var(--profile-primary,#39FF14)]/30 bg-black/75 backdrop-blur-md p-4 md:p-5 shadow-[0_0_28px_rgba(57,255,20,0.08)]">
     {data.dataSource === 'staging_demonstration' && <p data-testid="progression-demo-label" className="mb-3 text-[10px] uppercase tracking-[.22em] text-amber-200/90 border border-amber-400/25 bg-amber-950/30 px-3 py-2">Demonstration checkpoint — seeded progression sample. New activity still flows through the live participation pipeline when workers are enabled.</p>}
     <div className="flex items-start gap-4">

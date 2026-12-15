@@ -4,7 +4,8 @@ import {
   EyeOff, Lock, DollarSign, Check, Video, Image as ImageIcon,
   MessageSquare, Music, Mic, Link2, Loader2, UserPlus
 } from 'lucide-react';
-import { postAPI, userAPI } from '../services/api';
+import { factionAPI, postAPI, userAPI } from '../services/api';
+import { OUTRIDER_ENABLED } from '../config';
 import VideoModal from './VideoModal';
 import { User } from '../types';
 import { ExploreSkeleton } from './LoadingStates';
@@ -19,10 +20,22 @@ const useFollowRefresh = () => {
   }, []);
 };
 
+type CivilizationFeedRow = {
+  eventId: string;
+  label: string;
+  factionKey: string | null;
+  canonicalRef: string | null;
+  occurredAt: string;
+  simulated?: boolean;
+};
+
 interface ExplorePageProps {
   isAgeVerified: boolean;
   currentUser: User;
   onUsernameClick?: (username: string) => void;
+  onOpenFactions?: () => void;
+  onOpenPost?: (postId: string) => void;
+  onOpenOutrider?: () => void;
 }
 
 interface ContentItem {
@@ -64,7 +77,7 @@ const CATEGORIES = [
   { id: 'nsfw', label: 'NSFW 🔞', icon: EyeOff },
 ];
 
-const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, onUsernameClick }) => {
+const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, onUsernameClick, onOpenFactions, onOpenPost, onOpenOutrider }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -78,15 +91,20 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
+  const [civilizationFeed, setCivilizationFeed] = useState<CivilizationFeedRow[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [postsRes, usersRes] = await Promise.allSettled([
+        const [postsRes, usersRes, civRes] = await Promise.allSettled([
           postAPI.getPosts({ sort: '-createdAt', limit: 20 }),
           userAPI.getSuggestedUsers(),
+          factionAPI.civilizationFeed(),
         ]);
+        if (civRes.status === 'fulfilled') {
+          setCivilizationFeed(civRes.value.data?.data || []);
+        }
 
         if (postsRes.status === 'fulfilled') {
           // API returns { data: { data: [...posts], count, total, ... } }
@@ -217,6 +235,31 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
         <h1 className="text-3xl font-bold text-white mb-2 tracking-wider">EXPLORE</h1>
         <p className="text-gray-500 text-sm">Discover creators and content from the CyberDope network</p>
       </div>
+
+      {civilizationFeed.length > 0 && (
+        <section data-testid="explore-civilization-feed" className="max-w-7xl mx-auto mb-6 border border-cyan-400/25 bg-cyan-950/15 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Living civilization</p>
+            <div className="flex gap-2">
+              {onOpenFactions && <button type="button" onClick={onOpenFactions} className="text-[10px] font-bold uppercase tracking-widest text-[#39FF14]">Factions</button>}
+              {OUTRIDER_ENABLED && onOpenOutrider && <button type="button" onClick={onOpenOutrider} className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Outrider</button>}
+            </div>
+          </div>
+          <ul className="mt-3 space-y-2">
+            {civilizationFeed.slice(0, 4).map(row => {
+              const postId = row.canonicalRef?.startsWith('post:') ? row.canonicalRef.slice(5) : null;
+              return (
+                <li key={row.eventId} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs">
+                  <span className="text-cyan-100">{row.label}{row.simulated ? ' · simulated' : ''}{row.factionKey ? ` · ${row.factionKey.replace(/_/g, ' ')}` : ''}</span>
+                  {postId && onOpenPost ? (
+                    <button type="button" onClick={() => onOpenPost(postId)} className="text-[10px] font-bold uppercase tracking-widest text-[#39FF14]">Open post</button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* Search Bar */}
       <div className="max-w-7xl mx-auto mb-6">

@@ -107,6 +107,29 @@ router.get('/civilization/diplomacy', optionalAuth, async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/civilization/feed', optionalAuth, async (_req, res, next) => {
+  try {
+    const events = await OutriderWorldEvent.find({
+      eventType: { $in: ['cyberdope.activity.mirrored', 'faction.agent_contribution'] },
+    }).sort({ occurredAt: -1, eventId: -1 }).limit(15).lean();
+    res.json({
+      success: true,
+      data: events.map(event => ({
+        eventId: event.eventId,
+        eventType: event.eventType,
+        occurredAt: event.occurredAt,
+        factionKey: event.payload?.factionKey || null,
+        canonicalRef: event.payload?.canonicalRef || null,
+        actorAgentId: event.payload?.actorAgentId || event.actorAgentIds?.[0] || null,
+        contributionKind: event.payload?.contributionKind || event.payload?.activityKind || null,
+        label: event.eventType === 'faction.agent_contribution' ? 'AI faction contribution' : 'Outrider ↔ CyberDope mirror',
+        simulated: event.payload?.simulated !== false,
+      })),
+      disclaimer: 'Civilization activity links to CyberDope when canonical references exist. Staging may label simulated AI contributions.',
+    });
+  } catch (error) { next(error); }
+});
+
 router.get('/civilization/season', optionalAuth, async (_req, res, next) => {
   try {
     const season = await resolveWarSeason();

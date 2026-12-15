@@ -695,3 +695,4 @@ input:focus-visible {
 .progression-cosmetic-profile-accent #profile-root{--profile-secondary:#ff4fd8}
 .progression-cosmetic-signal-aura #profile-root:after{content:"";pointer-events:none;position:fixed;inset:0;z-index:2;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,#39FF14 12%,transparent),transparent 55%)}
 .progression-cosmetic-legend-mark #profile-root h2{text-shadow:0 0 12px color-mix(in srgb,#39FF14 35%,transparent)}
+.progression-cosmetic-apex-signature .profile-v2-card{border-color:color-mix(in srgb,#ffd166 35%,transparent)}

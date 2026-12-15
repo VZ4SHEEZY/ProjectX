@@ -16,6 +16,7 @@ import ParticipationLedgerPanel from './ParticipationLedgerPanel';
 import { USER_FACING_PROGRESSION_ENABLED } from '../config';
 import { progressionAPI } from '../services/api';
 import { progressionUnlockClassNames } from '../utils/progressionUnlockCosmetics';
+import { normalizeCosmeticsPrefs } from '../utils/applyProgressionCosmetics';
 import { notifyParticipationActivity } from '../utils/participationActivity';
 
 interface ProfileGridProps {
@@ -235,14 +236,17 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
   const [v2Owner, setV2Owner] = useState<Record<string, unknown> | null>(null);
   const [v2Layout, setV2Layout] = useState<Record<string, unknown> | null>(null);
   const [progressionCosmeticClass, setProgressionCosmeticClass] = useState('');
+  const cosmeticsPrefs = normalizeCosmeticsPrefs(
+    (v2Layout as { progressionCosmetics?: Record<string, unknown> } | null)?.progressionCosmetics,
+  );
 
   useEffect(() => {
     if (!USER_FACING_PROGRESSION_ENABLED || !user?.id) return;
     progressionAPI.getUser(user.id).then(res => {
-      const unlocked = res.data?.data?.unlocks?.unlocked;
-      if (unlocked?.length) setProgressionCosmeticClass(progressionUnlockClassNames(unlocked));
+      const unlocked = res.data?.data?.unlocks?.unlocked || [];
+      setProgressionCosmeticClass(progressionUnlockClassNames(unlocked, cosmeticsPrefs));
     }).catch(() => undefined);
-  }, [user?.id]);
+  }, [user?.id, v2Layout]);
 
   const handleFollow = async () => {
     try {
@@ -405,7 +409,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
         <MarqueeText text="THANKS FOR VISITING MY PROFILE! DROP A COMMENT BELOW!" user={user} />
       </div>
 
-      <div className="relative z-20 w-full max-w-5xl mb-4"><ProgressionPanel userId={user.id} /></div>
+      <div className="relative z-20 w-full max-w-5xl mb-4"><ProgressionPanel userId={user.id} spotlightDimensionOverride={cosmeticsPrefs.spotlightDimension} /></div>
       <div className="relative z-20 w-full max-w-5xl mb-4"><ParticipationLedgerPanel ownProfile /></div>
 
       <div className={`
@@ -442,7 +446,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({ user, onTip, onProfileUpdate,
           <button onClick={() => setIsHudVisible(false)} className="px-3 py-2 border border-gray-700 text-gray-400 hover:text-white bg-black/50" title="Hide Interface">
             <EyeOff size={14} />
           </button>
-          <button onClick={() => setIsDesignOpen(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-700 text-gray-400 text-xs font-bold hover:border-[#39FF14] hover:text-[#39FF14] transition-all bg-black/50">
+          <button type="button" data-testid="open-profile-studio" onClick={() => setIsDesignOpen(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-700 text-gray-400 text-xs font-bold hover:border-[#39FF14] hover:text-[#39FF14] transition-all bg-black/50">
             <PaintBucket size={14} /> DESIGN
           </button>
           <button onClick={() => onTip?.(user.id)} className="flex items-center gap-2 px-4 py-2 bg-[#FF00FF]/10 border border-[#FF00FF] text-[#FF00FF] text-xs font-bold hover:bg-[#FF00FF] hover:text-black transition-all">

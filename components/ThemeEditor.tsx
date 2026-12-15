@@ -29,7 +29,22 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { profileAPI } from "../services/api";
+import { profileAPI, progressionAPI } from "../services/api";
+import { USER_FACING_PROGRESSION_ENABLED } from "../config";
+import {
+  BADGE_SELECT_OPTIONS,
+  PROGRESSION_DIMENSION_OPTIONS,
+  PROGRESSION_UNLOCK_CATALOG,
+  defaultProgressionCosmetics,
+  unlockIdSet,
+  type ProgressionCosmeticsPrefs,
+} from "../utils/progressionUnlockCatalog";
+import {
+  badgePresentation,
+  progressionCosmeticClassNames,
+  themeWithProgressionAccent,
+} from "../utils/applyProgressionCosmetics";
+import type { ProgressionUnlock } from "./ProgressionPanel";
 import { PROFILE_MODULE_REGISTRY, ProfileV2Module } from "./ProfileV2Modules";
 import ProfileV2Modules from "./ProfileV2Modules";
 import TopFriendsEditor from "./TopFriendsEditor";
@@ -293,7 +308,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
     [saving, setSaving] = useState(false),
     [status, setStatus] = useState("");
   const [tab, setTab] = useState<
-      "design" | "modules" | "access" | "friends" | "social"
+      "design" | "rewards" | "modules" | "access" | "friends" | "social"
     >("design"),
     [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [profile, setProfile] = useState<any>({}),
@@ -305,6 +320,10 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
     [influence, setInfluence] = useState<FactionInfluence>("full");
   const [modules, setModules] = useState<any[]>([]),
     [rules, setRules] = useState<Rule[]>([]);
+  const [progressionCosmetics, setProgressionCosmetics] = useState<ProgressionCosmeticsPrefs>(
+    defaultProgressionCosmetics(),
+  );
+  const [progressionUnlocks, setProgressionUnlocks] = useState<ProgressionUnlock[]>([]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -345,14 +364,36 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             id: String(r._id),
           })),
         );
+        setProgressionCosmetics({
+          ...defaultProgressionCosmetics(),
+          ...(data.layout?.progressionCosmetics || {}),
+        });
+        if (USER_FACING_PROGRESSION_ENABLED && data.owner?._id) {
+          progressionAPI
+            .getUser(String(data.owner._id))
+            .then((res) => setProgressionUnlocks(res.data?.data?.unlocks?.unlocked || []))
+            .catch(() => setProgressionUnlocks([]));
+        }
       })
       .catch(() => setStatus("Could not load Profile V2."))
       .finally(() => setLoading(false));
   }, [isOpen]);
-  const resolved = useMemo(
-    () => resolveProfileTheme(owner.faction, influence, theme),
-    [owner.faction, influence, theme],
+  const resolved = useMemo(() => {
+    const base = resolveProfileTheme(owner.faction, influence, theme);
+    return themeWithProgressionAccent(base, progressionCosmetics, progressionUnlocks);
+  }, [owner.faction, influence, theme, progressionCosmetics, progressionUnlocks]);
+  const previewOwner = useMemo(
+    () => ({
+      ...owner,
+      progressionBadge: badgePresentation(progressionCosmetics, progressionUnlocks),
+    }),
+    [owner, progressionCosmetics, progressionUnlocks],
   );
+  const previewCosmeticClass = useMemo(
+    () => progressionCosmeticClassNames(progressionCosmetics, progressionUnlocks),
+    [progressionCosmetics, progressionUnlocks],
+  );
+  const unlocked = useMemo(() => unlockIdSet(progressionUnlocks), [progressionUnlocks]);
   const previewModules = modules
     .filter((m) => m.enabled)
     .map((m) => ({ ...m, config: m.config || {} }));
@@ -384,7 +425,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
       }));
       await profileAPI.updateMine(
         {},
-        { theme, factionStarterTheme: influence },
+        { theme, factionStarterTheme: influence, progressionCosmetics },
       );
       await profileAPI.saveModules(outgoing);
       setStatus("Profile published.");
@@ -442,8 +483,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
       </header>
       <div className="profile-studio-workspace flex-1 grid lg:grid-cols-[380px_1fr] overflow-hidden">
         <aside className="profile-studio-controls border-r border-gray-800 overflow-y-auto p-3 md:p-4">
-          <nav className="sticky top-0 z-10 bg-black/95 grid grid-cols-5 gap-1 mb-5 pb-2">
-            {(["design", "modules", "access", "friends", "social"] as const).map(
+          <nav className="sticky top-0 z-10 bg-black/95 grid grid-cols-3 md:grid-cols-6 gap-1 mb-5 pb-2">
+            {(["design", "rewards", "modules", "access", "friends", "social"] as const).map(
               (value) => (
                 <button
                   key={value}
@@ -459,6 +500,96 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             <p className="text-gray-500">Loading normalized profile…</p>
           ) : (
             <>
+              {tab === "rewards" && (
+                <div className="space-y-5" data-testid="theme-editor-rewards">
+                  <p className="text-xs text-gray-300">
+                    Participation rewards earned through legitimate activity. Locked options stay visible as goals—they cannot be forged.
+                  </p>
+                  <fieldset>
+                    <legend className="text-xs text-gray-400 mb-2">Profile badge</legend>
+                    <div className="grid gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setProgressionCosmetics((c) => ({ ...c, activeBadgeId: null }))}
+                        className={`p-2 border text-xs rounded text-left ${!progressionCosmetics.activeBadgeId ? "border-[#39FF14] text-white" : "border-gray-800 text-gray-500"}`}
+                      >
+                        No badge
+                      </button>
+                      {BADGE_SELECT_OPTIONS.map((option) => {
+                        const locked = !unlocked.has(option.unlockId);
+                        const active = progressionCosmetics.activeBadgeId === option.id;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            disabled={locked}
+                            onClick={() => setProgressionCosmetics((c) => ({ ...c, activeBadgeId: option.id }))}
+                            className={`p-2 border text-xs rounded text-left flex items-center justify-between ${active ? "border-[#ff00ff] text-white" : "border-gray-800 text-gray-400"} ${locked ? "opacity-40" : ""}`}
+                          >
+                            {option.label}
+                            {locked ? <LockKeyhole size={12} /> : <Check size={12} className="text-[#39FF14]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="text-xs text-gray-400 mb-2">Progression accent</legend>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(["off", "progression", "apex"] as const).map((value) => {
+                        const locked = value === "progression" ? !unlocked.has("profile_accent") : value === "apex" ? !unlocked.has("apex_signature") : false;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            disabled={locked}
+                            onClick={() => setProgressionCosmetics((c) => ({ ...c, accentSource: value }))}
+                            className={`p-2 border text-[10px] uppercase rounded ${progressionCosmetics.accentSource === value ? "border-[#ff00ff] text-white" : "border-gray-800 text-gray-500"} ${locked ? "opacity-40" : ""}`}
+                          >
+                            {value === "off" ? "Off" : value === "progression" ? "Accent" : "Apex"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="text-xs text-gray-400 mb-2">Dimension spotlight</legend>
+                    <select
+                      disabled={!unlocked.has("dimension_spotlight")}
+                      value={progressionCosmetics.spotlightDimension || ""}
+                      onChange={(e) => setProgressionCosmetics((c) => ({
+                        ...c,
+                        spotlightDimension: e.target.value || null,
+                      }))}
+                      className="w-full bg-gray-950 border border-gray-800 text-xs text-gray-200 p-2 rounded"
+                    >
+                      <option value="">Strongest dimension (default)</option>
+                      {PROGRESSION_DIMENSION_OPTIONS.map(([key, label]) => (
+                        <option key={key} value={key}>{label}</option>
+                      ))}
+                    </select>
+                    {!unlocked.has("dimension_spotlight") && (
+                      <p className="text-[10px] text-gray-500 mt-2">Unlocks at L26 · Influential tier.</p>
+                    )}
+                  </fieldset>
+                  <label className="flex items-center gap-2 text-xs text-gray-300">
+                    <input
+                      type="checkbox"
+                      disabled={!unlocked.has("signal_aura")}
+                      checked={Boolean(progressionCosmetics.auraEnabled)}
+                      onChange={(e) => setProgressionCosmetics((c) => ({ ...c, auraEnabled: e.target.checked }))}
+                    />
+                    Signal Aura {!unlocked.has("signal_aura") && <span className="text-gray-600">(L51)</span>}
+                  </label>
+                  <ul className="text-[10px] text-gray-500 space-y-1">
+                    {PROGRESSION_UNLOCK_CATALOG.map((item) => (
+                      <li key={item.id} className={unlocked.has(item.id) ? "text-[#39FF14]" : ""}>
+                        {unlocked.has(item.id) ? "✓" : "○"} L{item.level} · {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {tab === "design" && (
                 <div className="space-y-5">
                   <fieldset>
@@ -685,7 +816,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
         </aside>
         <main className="profile-studio-preview overflow-auto bg-[#030303] p-3 md:p-8">
           <div
-            className={`${device === "mobile" ? "max-w-[390px]" : "max-w-6xl"} ${factionVisualClass(owner.faction)} profile-layout-${resolved.layoutStyle} profile-border-${resolved.borderStyle} mx-auto transition-all profile-v2-page min-h-full p-3 md:p-6`}
+            className={`${device === "mobile" ? "max-w-[390px]" : "max-w-6xl"} ${factionVisualClass(owner.faction)} profile-layout-${resolved.layoutStyle} profile-border-${resolved.borderStyle} ${previewCosmeticClass} mx-auto transition-all profile-v2-page min-h-full p-3 md:p-6`}
             style={profileThemeStyle(resolved)}
           >
             <div
@@ -702,7 +833,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             <ProfileV2Modules
               modules={previewModules as ProfileV2Module[]}
               userId={String(profile.user || "preview")}
-              owner={owner}
+              owner={previewOwner}
               posts={[]}
               preview
             />

@@ -691,6 +691,9 @@ const App: React.FC = () => {
               isAgeVerified={user.isAgeVerified || false}
               currentUser={user}
               onUsernameClick={handleViewUserProfile}
+              onOpenFactions={() => navigateTo('factions')}
+              onOpenPost={(postId) => { setActivePostId(postId); setIsCommentsOpen(true); }}
+              onOpenOutrider={() => navigateTo('outrider')}
             />
           </div>
         )}
