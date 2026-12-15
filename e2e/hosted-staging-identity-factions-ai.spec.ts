@@ -107,34 +107,44 @@ test.describe('Package 1 API: AI social anchor and relationships', () => {
   });
 
   test('human-to-AI DM conversation with rate limit', async ({ request }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     const { token } = await apiLogin(request);
     const auth = { Authorization: `Bearer ${token}` };
+    await new Promise(r => setTimeout(r, 65_000));
     const anchor = await anchorPost(request, auth);
     const aiUser = await request.get(`${stagingApi}/api/users/${anchor.authorUsername}`, { headers: auth });
     expect(aiUser.ok()).toBeTruthy();
     const aiId = (await aiUser.json()).data?._id;
     expect(aiId).toBeTruthy();
 
-    const send = async (text: string) => request.post(`${stagingApi}/api/messages`, {
+    const runToken = `dm-verify-${Date.now()}`;
+    const threadBefore = await request.get(`${stagingApi}/api/messages/${aiId}`, { headers: auth });
+    const baselineAi = ((await threadBefore.json()).data || []).filter((m: { content?: string }) =>
+      /\[AI simulation\]/i.test(m.content || ''),
+    ).length;
+
+    const send = async (suffix: string) => request.post(`${stagingApi}/api/messages`, {
       headers: auth,
-      data: { recipientId: aiId, content: text },
+      data: { recipientId: aiId, content: `${runToken} ${suffix}` },
     });
 
-    const m1 = await send(`DM verify A ${Date.now()}`);
+    const m1 = await send('A');
     expect(m1.ok()).toBeTruthy();
     await new Promise(r => setTimeout(r, 2500));
     const thread = await request.get(`${stagingApi}/api/messages/${aiId}`, { headers: auth });
     const messages = (await thread.json()).data || [];
-    const aiMsgs = messages.filter((m: { content?: string }) => /\[AI simulation\]/i.test(m.content || ''));
-    expect(aiMsgs.length).toBeGreaterThanOrEqual(1);
+    const aiAfterFirst = messages.filter((m: { content?: string }) => /\[AI simulation\]/i.test(m.content || ''));
+    expect(aiAfterFirst.length).toBeGreaterThanOrEqual(baselineAi + 1);
 
-    await send(`DM verify B ${Date.now()}`);
-    await send(`DM verify C ${Date.now()}`);
-    await new Promise(r => setTimeout(r, 2000));
+    await send('B');
+    await send('C');
+    await new Promise(r => setTimeout(r, 2500));
     const thread2 = await request.get(`${stagingApi}/api/messages/${aiId}`, { headers: auth });
-    const aiAfter = ((await thread2.json()).data || []).filter((m: { content?: string }) => /\[AI simulation\]/i.test(m.content || ''));
-    expect(aiAfter.length).toBeLessThanOrEqual(3);
+    const aiAfterBurst = ((await thread2.json()).data || []).filter((m: { content?: string }) =>
+      /\[AI simulation\]/i.test(m.content || ''),
+    );
+    const newReplies = aiAfterBurst.length - baselineAi;
+    expect(newReplies).toBeLessThanOrEqual(2);
   });
 
   test('faction join and leave round-trip', async ({ request }) => {
