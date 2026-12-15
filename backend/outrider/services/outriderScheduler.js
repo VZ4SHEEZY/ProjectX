@@ -56,6 +56,18 @@ async function runSchedulerTick(config) {
   const runtime = buildRuntime(config);
   const runId = `sched_${crypto.randomUUID()}`;
   const result = await runtime.run({ runId, agentIds: slice, tick: Date.now() });
+  if (process.env.NODE_ENV === 'staging') {
+    const Faction = require('../../models/Faction');
+    const { maybeEmitRecruitmentPost } = require('../../services/factionRecruitmentSocial');
+    for (const agentId of slice) {
+      const agent = await repository.findAgent(agentId);
+      if (agent?.agentType !== 'faction' || !agent.factionId) continue;
+      const faction = await Faction.findById(agent.factionId).select('key').lean();
+      if (faction?.key) {
+        await maybeEmitRecruitmentPost({ factionKey: faction.key }).catch(() => {});
+      }
+    }
+  }
   return { ok: true, runId, agentIds: slice, result };
 }
 
