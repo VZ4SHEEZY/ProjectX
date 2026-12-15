@@ -10,10 +10,10 @@ Preserve `docs/CYBERDOPE_BLUEPRINT_SUMMARY.md` visual language (neon green `#39F
 | ID | Area | Issue | Acceptance criteria | Effort |
 |----|------|-------|---------------------|--------|
 | UX-001 | Discover feed | Staging often feels empty | Non-QA path shows demo dataset or honest empty state with CTA | M |
-| UX-002 | Global nav | Mobile vs desktop IA drift | Same mental model; active states consistent | S |
-| UX-003 | Loading | Generic “Loading…” everywhere | Skeleton or branded pulse per surface | S · in progress (`FullPageLoader`) |
-| UX-004 | Errors | Opaque failures | Actionable copy + retry; no raw API errors | S |
-| UX-005 | Onboarding | Post-auth drop into feed | First-run or soft tour for factions + progression | M · partial (welcome banner) |
+| UX-002 | Global nav | Mobile vs desktop IA drift | Same mental model; active states consistent | S · partial (menu highlight + welcome IA copy) |
+| UX-003 | Loading | Generic “Loading…” everywhere | Skeleton or branded pulse per surface | S · `SurfaceLoader`, Explore/DM/Factions |
+| UX-004 | Errors | Opaque failures | Actionable copy + retry; no raw API errors | S · shipped (`describeFeedLoadError`) |
+| UX-005 | Onboarding | Post-auth drop into feed | First-run or soft tour for factions + progression | M · welcome + Outrider CTA |
 
 ## P1 — civilization loop visibility
 

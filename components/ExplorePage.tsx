@@ -7,6 +7,7 @@ import {
 import { postAPI, userAPI } from '../services/api';
 import VideoModal from './VideoModal';
 import { User } from '../types';
+import { ExploreSkeleton } from './LoadingStates';
 
 // Listen for follow updates to refresh
 const useFollowRefresh = () => {
@@ -308,10 +309,9 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
         </div>
       </div>
 
-      {/* Loading Spinner */}
       {isLoading && (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="text-[#39FF14] animate-spin" size={40} />
+        <div data-testid="explore-loading">
+          <ExploreSkeleton />
         </div>
       )}
 

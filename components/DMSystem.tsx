@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, X, ArrowLeft } from 'lucide-react';
 import DMChat from './DMChat';
 import { userAPI, messageAPI } from '../services/api';
+import { DMSkeleton } from './LoadingStates';
 
 interface DMSystemProps {
   isOpen: boolean;
@@ -158,7 +159,11 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
           ) : (
             // Recent Conversations
             isLoading ? (
-              <div className="p-4 text-center text-gray-500 text-sm">Loading...</div>
+              <div data-testid="dm-loading" className="py-2">
+                <DMSkeleton />
+                <DMSkeleton />
+                <DMSkeleton />
+              </div>
             ) : conversations.length === 0 ? (
               <div className="p-4 text-center text-gray-500 text-sm">
                 No conversations yet. Search for someone to message!

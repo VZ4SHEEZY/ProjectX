@@ -13,6 +13,7 @@ const progressionRolloutStage = Number.parseInt(import.meta.env.VITE_PROGRESSION
 export const USER_FACING_PROGRESSION_ENABLED = import.meta.env.VITE_USER_FACING_PROGRESSION_ENABLED === 'true'
   && Number.isInteger(progressionRolloutStage) && progressionRolloutStage >= 1 && progressionRolloutStage <= 4;
 export const OUTRIDER_ENABLED = import.meta.env.VITE_OUTRIDER_ENABLED === 'true';
+export const IS_STAGING_DEPLOY = import.meta.env.VITE_DEPLOYMENT_ENV === 'staging';
 
 // No API keys here! They're safely stored on the backend server only.
 export const OPENAI_CONFIG = {

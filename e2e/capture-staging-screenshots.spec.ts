@@ -5,20 +5,56 @@ import path from 'node:path';
 const email = process.env.STAGING_LOGIN_EMAIL || '';
 const password = process.env.STAGING_LOGIN_PASSWORD || '';
 
+const MILESTONE_DIR = process.env.SCREENSHOT_MILESTONE_DIR || 'docs/screenshots/ux-milestone-2026-12-15';
+
+function shot(file: string) {
+  return path.join(process.cwd(), MILESTONE_DIR, file);
+}
+
 test.beforeEach(() => {
   test.skip(!email || !password, 'STAGING_LOGIN_EMAIL and STAGING_LOGIN_PASSWORD required');
 });
 
-test('capture UX screenshots on hosted staging', async ({ page }) => {
-  const out = path.join(process.cwd(), 'docs/screenshots/ux-2026-12-14');
+async function settle(page: import('@playwright/test').Page, ms = 1500) {
+  await page.waitForTimeout(ms);
+}
+
+test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo) => {
+  const tag = testInfo.project.name.startsWith('mobile') ? 'mobile' : 'desktop';
+  const prefix = `${tag}-`;
+
   await loginHostedStaging(page, email, password);
+
   await page.goto('/feed');
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: path.join(out, '01-feed-welcome.png'), fullPage: false });
-  await page.goto('/factions/neon_wraith');
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: path.join(out, '02-faction-founding-leader.png'), fullPage: false });
+  await settle(page);
+  await page.screenshot({ path: shot(`${prefix}01-feed.png`), fullPage: false });
+
+  const welcome = page.getByTestId('civilization-welcome-banner');
+  if (await welcome.isVisible().catch(() => false)) {
+    await page.screenshot({ path: shot(`${prefix}02-feed-welcome.png`), fullPage: false });
+  }
+
   await page.goto('/explore');
-  await page.waitForTimeout(1000);
-  await page.screenshot({ path: path.join(out, '03-explore.png'), fullPage: false });
+  await settle(page, 2000);
+  await page.screenshot({ path: shot(`${prefix}03-explore.png`), fullPage: false });
+
+  await page.goto('/factions');
+  await settle(page, 2000);
+  await page.screenshot({ path: shot(`${prefix}04-factions-directory.png`), fullPage: false });
+
+  await page.goto('/factions/neon_wraith');
+  await settle(page, 2000);
+  await page.screenshot({ path: shot(`${prefix}05-faction-detail.png`), fullPage: false });
+
+  await page.goto('/profile');
+  await settle(page, 2000);
+  await page.screenshot({ path: shot(`${prefix}06-profile-progression.png`), fullPage: false });
+
+  await page.goto('/outrider');
+  await settle(page, 2000);
+  await page.screenshot({ path: shot(`${prefix}07-outrider.png`), fullPage: false });
+
+  await page.goto('/messages');
+  await settle(page);
+  await page.screenshot({ path: shot(`${prefix}08-messages.png`), fullPage: false });
 });

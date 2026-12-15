@@ -452,7 +452,11 @@ const App: React.FC = () => {
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? 'Close navigation' : 'Open navigation'}
-            className="md:hidden w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white rounded-lg transition-colors"
+            className={`md:hidden w-10 h-10 flex items-center justify-center rounded-lg transition-colors ${
+              ['factions', 'outrider', 'creator'].includes(currentView)
+                ? 'text-[#39FF14] bg-[#39FF14]/10'
+                : 'text-gray-400 hover:text-white'
+            }`}
           >
             {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -653,7 +657,11 @@ const App: React.FC = () => {
               </button>
             </div>
             <Suspense fallback={null}>
-              <CivilizationWelcomeBanner onOpenExplore={() => navigateTo('explore')} onOpenFactions={() => navigateTo('factions')} />
+              <CivilizationWelcomeBanner
+                onOpenExplore={() => navigateTo('explore')}
+                onOpenFactions={() => navigateTo('factions')}
+                onOpenOutrider={() => navigateTo('outrider')}
+              />
             </Suspense>
             {/* Feed Content */}
             <div className="flex-1 overflow-y-auto">

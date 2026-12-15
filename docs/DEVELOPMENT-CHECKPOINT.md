@@ -17,7 +17,8 @@
 
 | Target | Commit | Status |
 |--------|--------|--------|
-| Hosted staging FE+API | `3f5385d` | ✅ `staging:revision:check` parity · https://cyberdope-staging.vercel.app |
+| Hosted staging FE | `c5e4b86` | ✅ promoted · https://cyberdope-staging.vercel.app (`staging:revision:check` FE matches git) |
+| Hosted staging API | `3f5385d` | ✅ feature parity scripts ok (FE-only UX slice) |
 | Wallet UI E2E | `3f5385d` | ✅ 6/6 isolated (desktop+mobile) · tip testids + creator profile path |
 | Hosted smoke | `3f5385d` | ✅ desktop; mobile occasional flake on long walkthrough |
 | Screenshots | `3f5385d` | `docs/screenshots/ux-2026-12-14/` |

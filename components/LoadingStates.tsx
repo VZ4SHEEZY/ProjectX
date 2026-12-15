@@ -168,6 +168,20 @@ export const LoadingSpinner: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size =
   );
 };
 
+// In-surface branded loader (feed child routes, factions, explore)
+export const SurfaceLoader: React.FC<{ message?: string; testId?: string }> = ({
+  message = 'Syncing signal…',
+  testId = 'branded-surface-loader',
+}) => (
+  <div data-testid={testId} className="min-h-[40vh] w-full flex flex-col items-center justify-center bg-black py-16">
+    <div className="relative mb-6">
+      <div className="w-14 h-14 rounded-full border-2 border-gray-800" />
+      <div className="absolute inset-0 rounded-full border-2 border-[#39FF14] border-t-transparent animate-spin" />
+    </div>
+    <p className="text-[#39FF14] font-mono text-xs uppercase tracking-widest animate-pulse">{message}</p>
+  </div>
+);
+
 // Full Page Loader
 export const FullPageLoader: React.FC<{ message?: string }> = ({ message = 'Loading...' }) => (
   <div data-testid="branded-page-loader" className="fixed inset-0 z-[300] bg-black/90 backdrop-blur flex flex-col items-center justify-center">
@@ -248,6 +262,7 @@ export default {
   DMSkeleton,
   SearchResultSkeleton,
   LoadingSpinner,
+  SurfaceLoader,
   FullPageLoader,
   ButtonLoader,
   ImageLoader,

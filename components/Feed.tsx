@@ -5,6 +5,8 @@ import DesktopFeedWrapper from './DesktopFeedWrapper';
 import AnnouncementBanner from './AnnouncementBanner';
 import { postAPI } from '../services/api';
 import { generateSystemMessage } from '../services/aiService';
+import { IS_STAGING_DEPLOY } from '../config';
+import { describeFeedLoadError } from '../utils/describeFeedLoadError';
 import { User, Video } from '../types';
 import { ChevronUp, ChevronDown, Radio, Wifi, Battery } from 'lucide-react';
 
@@ -211,9 +213,8 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         setHasMore(response.data?.hasMore ?? nextPage < (response.data?.totalPages || 1));
       } catch (err: any) {
         if (requestId !== feedRequestId.current) return;
-        const msg = err?.response?.data?.message || err?.message || 'Unknown error';
         console.error(`Feed error [${activeTab}]:`, err);
-        setFeedError(`${err?.response?.status || 'ERR'}: ${msg}`);
+        setFeedError(describeFeedLoadError(err));
         if (replace) setApiVideos([]);
       } finally {
         if (requestId !== feedRequestId.current) return;
@@ -367,14 +368,16 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
               <div className="border-2 border-[#39FF14] p-8 max-w-sm">
                   <h2 className="text-[#39FF14] font-bold text-lg mb-3 tracking-wider">{independentFactionFeed ? 'INDEPENDENT BY CHOICE' : hasNonPlayablePosts ? 'NO VIDEO SIGNALS' : 'NO CONTENT YET'}</h2>
                   {feedError && (
-                    <p className="text-red-400 text-[10px] font-mono mb-3 break-all">{feedError}</p>
+                    <p data-testid="feed-error-message" className="text-amber-200/90 text-xs mb-3 leading-relaxed">{feedError}</p>
                   )}
                   <p className="text-gray-400 text-xs font-mono mb-6 leading-relaxed">
                       {independentFactionFeed
                         ? 'Your personal progression and social connections stand on their own. Explore faction communities without joining one.'
                         : hasNonPlayablePosts
                           ? 'This tab prioritizes video transmissions. Browse Explore for images and mixed media.'
-                          : 'The feed is empty. Be the first to post and shape the network.'}
+                          : IS_STAGING_DEPLOY
+                            ? 'Discover is quiet for your graph. Explore creators and factions — staging demo personas are labeled in profiles.'
+                            : 'The feed is empty. Be the first to post and shape the network.'}
                   </p>
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
                   <button onClick={feedError ? () => loadFeed(1, true) : hasNonPlayablePosts ? onDiscoverPeople : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="min-h-11 px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
