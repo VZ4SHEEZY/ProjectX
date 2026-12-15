@@ -106,4 +106,5 @@ test('faction detail exposes membership benefits and memory timeline arrays', as
   assert.equal(response.status, 200);
   assert.ok(response.body.data.membershipBenefits?.safeguards);
   assert.ok(Array.isArray(response.body.data.foundingLeaderMemory));
+  assert.ok(Array.isArray(response.body.data.civilizationHistory));
 });

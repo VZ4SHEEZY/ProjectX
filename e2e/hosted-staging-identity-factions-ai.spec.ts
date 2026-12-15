@@ -56,6 +56,9 @@ test.describe('Package 1–3 staging browser verification', () => {
     await page.goto('/factions/neon_wraith');
     await expect(page.getByTestId('faction-destination')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('faction-collective-objectives')).toBeVisible();
+    await expect(
+      page.getByTestId('faction-civilization-history').or(page.getByTestId('faction-founding-leader-memory-timeline')),
+    ).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('faction-membership-benefits')).toBeVisible();
   });
 });

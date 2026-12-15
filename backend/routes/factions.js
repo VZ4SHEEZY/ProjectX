@@ -45,6 +45,40 @@ async function enrichObjectiveContributorLabels(objectives) {
   }));
 }
 
+function mapFactionWorldEventRow(event) {
+  const kind = event.payload?.contributionKind || event.payload?.activityKind || null;
+  let label = 'Civilization signal';
+  if (event.eventType === 'faction.agent_contribution') {
+    label = kind ? `Faction contribution · ${kind.replace(/_/g, ' ')}` : 'Faction contribution';
+  } else if (event.eventType === 'outrider.objective.updated') {
+    label = 'Collective objective shift';
+  } else if (event.eventType === 'cyberdope.activity.mirrored') {
+    label = 'CyberDope activity mirrored';
+  }
+  return {
+    eventId: event.eventId,
+    eventType: event.eventType,
+    occurredAt: event.occurredAt,
+    label,
+    narrative: event.payload?.narrative || event.payload?.objective || null,
+    canonicalRef: event.payload?.canonicalRef || null,
+    contributionKind: kind,
+    actorAgentId: event.payload?.actorAgentId || event.actorAgentIds?.[0] || null,
+    simulated: event.payload?.simulated !== false,
+  };
+}
+
+async function factionCivilizationHistory(factionKey, limit = 14) {
+  const events = await OutriderWorldEvent.find({
+    'payload.factionKey': factionKey,
+    eventType: { $in: ['faction.agent_contribution', 'cyberdope.activity.mirrored', 'outrider.objective.updated'] },
+  })
+    .sort({ occurredAt: -1, eventId: -1 })
+    .limit(limit)
+    .lean();
+  return events.map(mapFactionWorldEventRow);
+}
+
 async function foundingLeaderMemory(factionKey, limit = 8) {
   const agentId = leaderAgentId(factionKey);
   if (!agentId) return [];
@@ -56,19 +90,7 @@ async function foundingLeaderMemory(factionKey, limit = 8) {
     ],
     eventType: { $in: ['faction.agent_contribution', 'cyberdope.activity.mirrored', 'outrider.objective.updated'] },
   }).sort({ occurredAt: -1, eventId: -1 }).limit(limit).lean();
-  return events.map(event => ({
-    eventId: event.eventId,
-    eventType: event.eventType,
-    occurredAt: event.occurredAt,
-    label: event.eventType === 'faction.agent_contribution'
-      ? 'Contribution to faction civilization'
-      : event.eventType === 'outrider.objective.updated'
-        ? 'Objective shift'
-        : 'Mirrored CyberDope activity',
-    narrative: event.payload?.narrative || event.payload?.objective || event.payload?.contributionKind || null,
-    canonicalRef: event.payload?.canonicalRef || null,
-    simulated: event.payload?.simulated !== false,
-  }));
+  return events.map(mapFactionWorldEventRow);
 }
 
 async function recentAiFactionActivity(factionKey, limit = 10) {
@@ -265,10 +287,11 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
     const members = [];
     for (const item of memberships) if (item.user && item.user.isActive !== false && (await canViewProfile(req.user, item.user)).allowed) members.push(publicUserProjection(item.user));
     const foundingLeader = await foundingLeaderForFaction(faction);
-    const [aiActivity, diplomacy, foundingLeaderMemoryRows] = await Promise.all([
+    const [aiActivity, diplomacy, foundingLeaderMemoryRows, civilizationHistory] = await Promise.all([
       recentAiFactionActivity(faction.key),
       diplomacyForFaction(faction.key),
       foundingLeaderMemory(faction.key),
+      factionCivilizationHistory(faction.key),
     ]);
     res.json({
       success: true,
@@ -281,6 +304,7 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
         diplomacy,
         announcements,
         foundingLeaderMemory: foundingLeaderMemoryRows,
+        civilizationHistory,
         membershipBenefits: {
           progression: 'Eligible participation can contribute to faction totals when policy accepts it.',
           social: 'Faction module on your profile, shared culture, and diplomacy context.',
