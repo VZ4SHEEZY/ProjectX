@@ -380,7 +380,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
                   <button onClick={feedError ? () => loadFeed(1, true) : hasNonPlayablePosts ? onDiscoverPeople : independentFactionFeed ? onDiscoverFactions : activeTab === 'following' ? onDiscoverPeople : onCreate} className="min-h-11 px-6 py-2 border border-[#39FF14] text-[#39FF14] text-xs font-bold hover:bg-[#39FF14] hover:text-black transition-all">
                       {feedError ? 'RETRY' : hasNonPlayablePosts ? 'OPEN EXPLORE' : independentFactionFeed ? 'EXPLORE FACTIONS' : activeTab === 'following' ? 'DISCOVER PEOPLE' : 'CREATE POST'}
                   </button>
-                  {!feedError && !hasNonPlayablePosts && activeTab === 'foryou' && (
+                  {!feedError && !hasNonPlayablePosts && activeTab === 'discover' && (
                     <button type="button" onClick={onDiscoverPeople} className="min-h-11 px-6 py-2 border border-white/25 text-gray-200 text-xs font-bold hover:border-white/50">EXPLORE CREATORS</button>
                   )}
                   </div>
