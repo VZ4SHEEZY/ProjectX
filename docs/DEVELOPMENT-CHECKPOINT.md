@@ -8,7 +8,8 @@
 |---------|---------|--------|
 | `Await` task **aborted** on long shell | UI/context watcher timeout | Read terminal log + `NPM_TEST_EXIT=` / exit code — **not** a failed test unless exit ≠ 0 |
 | Backend suite ~8–9 min on Bob | Normal | Use `tee` log; poll `ℹ fail 0` in log |
-| Staging HTTP **429** | Rate limit on rapid health/login polls | Space requests 2–3s; use single login token per verification script |
+| Staging HTTP **429** | Cloudflare burst or app limiter | `docs/STAGING-API-RELIABILITY.md` — space wake probes **≥10s** |
+| Staging HTTP **503** empty | `hibernate-wake-error` | Render **free** plan sleep; `npm run staging:api:benchmark` |
 | Piped to `tail` shows exit 0 | **False green** | Use `durable-job.mjs` or `tee` + real exit code |
 
 **Durable jobs:** `docs/ORCHESTRATION-RELIABILITY.md` · `node scripts/cybot/durable-job.mjs <id> '<cmd>'`
