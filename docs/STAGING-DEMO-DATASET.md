@@ -36,7 +36,7 @@ curl -sS -X POST "https://cyberdope-api-staging.onrender.com/api/qa/demo" \
   -d '{"datasetId":"cyberdope_v1_demo","preserveReviewUsername":"qa_review52_primary"}'
 ```
 
-Re-running the command **replaces** only `isStagingDemo` data for that dataset id (idempotent). It does **not** delete `qa_*` QA accounts.
+Re-running the command **upserts additively** by default (creators/posts by stable tags; no wipe). Pass `"replace": true` only when an operator intentionally rebuilds demo rows. It does **not** delete `qa_*` QA accounts or `qa_review52_*` permanent review users.
 
 Remove demonstration data:
 

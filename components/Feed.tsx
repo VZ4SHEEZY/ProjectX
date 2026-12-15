@@ -126,6 +126,8 @@ const VideoCounter: React.FC<{ current: number; total: number }> = ({ current, t
 const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, activeTab, onTabChange, onCreate, onDiscoverPeople, onDiscoverFactions, onCreatorClick }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const feedRequestId = useRef(0);
+  const feedLoadAttempts = useRef(0);
+  const feedLoadAttempts = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [systemMsg, setSystemMsg] = useState("SYSTEM_ONLINE");
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -181,8 +183,8 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
       if (replace) setFeedLoading(true);
       else setIsRefreshing(true);
       if (replace) { setApiVideos([]); setActiveIndex(0); setIsTransitioning(true); }
-      setFeedError(null);
-      
+      if (replace) setFeedError(null);
+
       try {
         let response;
         
@@ -211,8 +213,16 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         });
         setPage(nextPage);
         setHasMore(response.data?.hasMore ?? nextPage < (response.data?.totalPages || 1));
+        if (replace) feedLoadAttempts.current = 0;
       } catch (err: any) {
         if (requestId !== feedRequestId.current) return;
+        const status = err?.response?.status ?? err?.status;
+        const transient = status === 502 || status === 503 || status === 504 || err?.code === 'ECONNABORTED' || /network|timeout/i.test(String(err?.message || ''));
+        if (replace && transient && feedLoadAttempts.current < 1) {
+          feedLoadAttempts.current += 1;
+          await new Promise(resolve => window.setTimeout(resolve, 2500));
+          if (requestId === feedRequestId.current) return loadFeed(nextPage, replace);
+        }
         console.error(`Feed error [${activeTab}]:`, err);
         setFeedError(describeFeedLoadError(err));
         if (replace) setApiVideos([]);

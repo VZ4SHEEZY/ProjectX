@@ -19,7 +19,10 @@ const GATES = [
   { id: 'backend_test', label: 'backend npm test', maxMinutes: 15 },
   { id: 'ci_green', label: 'GitHub Actions green for HEAD', maxMinutes: 25 },
   { id: 'staging_parity', label: 'staging revision parity', maxMinutes: 8 },
+  { id: 'staging_data_integrity', label: 'staging demo inventory vs baseline', maxMinutes: 6 },
+  { id: 'staging_performance', label: 'staging API benchmark capture', maxMinutes: 6 },
   { id: 'hosted_verify', label: 'hosted Playwright identity/factions/AI', maxMinutes: 20 },
+  { id: 'hosted_demo_integrity', label: 'hosted demo feed + explore integrity', maxMinutes: 12 },
   { id: 'screenshot_gallery', label: 'hosted screenshot gallery', maxMinutes: 25 },
 ];
 
@@ -73,12 +76,33 @@ async function runGate(gateId, sha) {
       const ok = r.code === 0 && r.stdout.includes('"ok": true');
       return { ok, detail: r.stdout.slice(-500) || r.stderr.slice(-300) };
     }
+    case 'staging_data_integrity': {
+      run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
+      run('node backend/scripts/run-staging-demo-additive.js', { timeout: 4 * 60_000 });
+      const r = run('node backend/scripts/verify-staging-data-integrity.js', { timeout: 4 * 60_000 });
+      const ok = r.code === 0 && r.stdout.includes('"ok": true');
+      return { ok, detail: r.stdout.slice(-600) || r.stderr.slice(-300) };
+    }
+    case 'staging_performance': {
+      run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
+      const outPath = `docs/staging-performance/benchmark-${sha.slice(0, 7)}.json`;
+      const r = run(`node backend/scripts/staging-api-benchmark.js > ${outPath}`, { timeout: 4 * 60_000 });
+      return { ok: r.code === 0, detail: outPath };
+    }
     case 'hosted_verify': {
       run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
       run('npm run staging:ai-social:anchor', { timeout: 3 * 60_000 });
       const r = run(
         'npm run test:e2e:hosted-staging -- e2e/hosted-staging-identity-factions-ai.spec.ts --project=desktop-hosted',
         { timeout: 18 * 60_000 },
+      );
+      return { ok: r.code === 0, detail: `exit=${r.code}` };
+    }
+    case 'hosted_demo_integrity': {
+      run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });
+      const r = run(
+        'npm run test:e2e:hosted-staging -- e2e/hosted-staging-demo-integrity.spec.ts --project=desktop-hosted',
+        { timeout: 12 * 60_000 },
       );
       return { ok: r.code === 0, detail: `exit=${r.code}` };
     }

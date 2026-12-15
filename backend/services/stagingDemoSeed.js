@@ -143,13 +143,38 @@ async function linkReviewFollows(creators) {
   return { linkedReviewer: true, reviewer: reviewer.username, followsAdded: followTargets.length };
 }
 
+function datasetPostTag(datasetId, kind, key) {
+  return `demo_ds_${datasetId}_${kind}_${key}`.slice(0, 50);
+}
+
+async function upsertDemoUser({ username, email, password, fields }) {
+  let user = await User.findOne({ username });
+  if (user) {
+    Object.assign(user, fields);
+    if (password) user.password = password;
+    user.isStagingDemo = true;
+    await user.save();
+    return { user, created: false };
+  }
+  user = await User.create({
+    username,
+    email,
+    password,
+    ...fields,
+    isStagingDemo: true,
+  });
+  return { user, created: true };
+}
+
 /**
  * Idempotent staging demonstration dataset. Does not remove QA (`isQaAccount`) users.
+ * Default mode is **additive** (upsert). Pass `replace: true` to wipe dataset-scoped demo rows first.
  */
 async function seedStagingDemoDataset(options = {}) {
   const datasetId = options.datasetId || DATASET_ID;
   const preserveReviewUser = options.preserveReviewUsername || 'qa_review52_primary';
-  await removeStagingDemoDataset(datasetId);
+  const replace = options.replace === true || options.mode === 'replace';
+  if (replace) await removeStagingDemoDataset(datasetId);
 
   const password = options.password || `demo-seed-${datasetId}`;
   const creators = [];
@@ -165,39 +190,50 @@ async function seedStagingDemoDataset(options = {}) {
     const username = usernameFor(persona, factionName);
     const email = demoEmail(username);
     const bio = `${persona.displayName} — ${persona.vibe} for ${factionName}.${DEMO_BIO_FOOTER}`;
-    const user = await User.create({
+    const { user } = await upsertDemoUser({
       username,
       email,
       password,
-      displayName: persona.displayName,
-      bio,
-      faction: factionName,
-      avatar: avatarFor(username),
-      isAgeVerified: true,
-      isCreator: true,
-      creatorStatus: 'approved',
-      isStagingDemo: true,
-      stagingDemoDataset: datasetId,
+      fields: {
+        displayName: persona.displayName,
+        bio,
+        faction: factionName,
+        avatar: avatarFor(username),
+        isAgeVerified: true,
+        isCreator: true,
+        creatorStatus: 'approved',
+        stagingDemoDataset: datasetId,
+      },
     });
-    const profile = await Profile.create({
-      user: user._id,
-      displayName: persona.displayName,
-      bio,
-      avatar: user.avatar,
-      banner: bannerFor(`${username}-banner`),
-      locationLabel: `${factionName} relay`,
-      website: '',
-      privacy: 'public',
-      source: 'native',
-    });
-    await ProfileLayout.create({ profile: profile._id, factionStarterTheme: 'partial', theme: { primaryColor: '#39ff14' } });
-    await ProfileModule.insertMany(commonModules(profile._id));
-    await FactionMembership.create({
+    let profile = await Profile.findOne({ user: user._id });
+    if (!profile) {
+      profile = await Profile.create({
+        user: user._id,
+        displayName: persona.displayName,
+        bio,
+        avatar: user.avatar,
+        banner: bannerFor(`${username}-banner`),
+        locationLabel: `${factionName} relay`,
+        website: '',
+        privacy: 'public',
+        source: 'native',
+      });
+      await ProfileLayout.create({ profile: profile._id, factionStarterTheme: 'partial', theme: { primaryColor: '#39ff14' } });
+      await ProfileModule.insertMany(commonModules(profile._id));
+    }
+    const membershipExists = await FactionMembership.exists({
       user: user._id,
       faction: factionDocs.get(factionName)._id,
       status: 'active',
-      source: 'native',
     });
+    if (!membershipExists) {
+      await FactionMembership.create({
+        user: user._id,
+        faction: factionDocs.get(factionName)._id,
+        status: 'active',
+        source: 'native',
+      });
+    }
     creators.push({ user, profile, factionName, persona });
   }
 
@@ -205,69 +241,90 @@ async function seedStagingDemoDataset(options = {}) {
   for (let i = 0; i < VIDEO_TEMPLATES.length; i += 1) {
     const template = VIDEO_TEMPLATES[i];
     const creator = creators[i % creators.length];
-    const post = await Post.create({
-      author: creator.user._id,
-      type: 'video',
-      status: 'published',
-      visibility: 'public',
-      title: template.title,
-      description: template.content,
-      content: template.content,
-      mediaUrl: template.mediaUrl,
-      thumbnailUrl: template.thumbnailUrl,
-      tags: template.tags || ['demo', 'staging'],
-      faction: creator.factionName,
-      isNSFW: false,
-      views: 0,
-      likedBy: [],
-      stats: { views: 0, likes: 0, comments: 0, shares: 0 },
-    });
+    const tag = datasetPostTag(datasetId, 'video', String(i));
+    let post = await Post.findOne({ tags: tag });
+    if (!post) {
+      post = await Post.create({
+        author: creator.user._id,
+        type: 'video',
+        status: 'published',
+        visibility: 'public',
+        title: template.title,
+        description: template.content,
+        content: template.content,
+        mediaUrl: template.mediaUrl,
+        thumbnailUrl: template.thumbnailUrl,
+        tags: [...(template.tags || []), 'demo', 'staging', tag, `demo_dataset_${datasetId}`],
+        faction: creator.factionName,
+        isNSFW: false,
+        views: 0,
+        likedBy: [],
+        stats: { views: 0, likes: 0, comments: 0, shares: 0 },
+      });
+    }
     posts.push(post);
   }
 
   for (const image of IMAGE_POSTS) {
     const creator = creators.find(c => c.factionName === image.faction) || creators[0];
-    const post = await Post.create({
-      author: creator.user._id,
-      type: 'image',
-      status: 'published',
-      visibility: 'public',
-      title: image.title,
-      description: `${image.title} — staging demonstration still.`,
-      mediaUrl: mediaImage(image.seed),
-      thumbnailUrl: mediaImage(image.seed),
-      faction: creator.factionName,
-      isNSFW: false,
-      views: 0,
-      likedBy: [],
-      stats: { views: 0, likes: 0, comments: 0, shares: 0 },
-    });
+    const tag = datasetPostTag(datasetId, 'image', image.seed);
+    let post = await Post.findOne({ tags: tag });
+    if (!post) {
+      post = await Post.create({
+        author: creator.user._id,
+        type: 'image',
+        status: 'published',
+        visibility: 'public',
+        title: image.title,
+        description: `${image.title} — staging demonstration still.`,
+        mediaUrl: mediaImage(image.seed),
+        thumbnailUrl: mediaImage(image.seed),
+        tags: ['demo', 'staging', tag, `demo_dataset_${datasetId}`],
+        faction: creator.factionName,
+        isNSFW: false,
+        views: 0,
+        likedBy: [],
+        stats: { views: 0, likes: 0, comments: 0, shares: 0 },
+      });
+    }
     posts.push(post);
   }
 
-  // Real interaction records (modest counts; views remain zero).
+  // Real interaction records (modest counts; views remain zero). Skip when already present (additive re-run).
   for (const post of posts) {
-    const likers = creators.filter(c => c.user._id.toString() !== post.author.toString()).slice(0, 4 + (post._id.toString().charCodeAt(0) % 3));
-    const likedBy = likers.map(c => c.user._id);
-    await Post.updateOne(
-      { _id: post._id },
-      { $set: { likedBy, 'stats.likes': likedBy.length } },
-    );
-    const commenters = likers.slice(0, 2);
-    for (let c = 0; c < commenters.length; c += 1) {
-      await Comment.create({
-        post: post._id,
-        author: commenters[c].user._id,
-        text: COMMENT_SNIPPETS[(c + post._id.toString().charCodeAt(2)) % COMMENT_SNIPPETS.length],
-      });
+    const existingComments = await Comment.countDocuments({ post: post._id });
+    const current = await Post.findById(post._id).select('likedBy stats').lean();
+    if ((current?.stats?.likes || 0) < 1) {
+      const likers = creators.filter(c => c.user._id.toString() !== post.author.toString()).slice(0, 4 + (post._id.toString().charCodeAt(0) % 3));
+      const likedBy = likers.map(c => c.user._id);
+      await Post.updateOne(
+        { _id: post._id },
+        { $set: { likedBy, 'stats.likes': likedBy.length } },
+      );
     }
-    await Post.updateOne({ _id: post._id }, { $set: { 'stats.comments': commenters.length, commentsCount: commenters.length } });
+    if (existingComments < 1) {
+      const likers = creators.filter(c => c.user._id.toString() !== post.author.toString()).slice(0, 2);
+      for (let c = 0; c < likers.length; c += 1) {
+        await Comment.create({
+          post: post._id,
+          author: likers[c].user._id,
+          text: COMMENT_SNIPPETS[(c + post._id.toString().charCodeAt(2)) % COMMENT_SNIPPETS.length],
+        });
+      }
+      await Post.updateOne({ _id: post._id }, { $set: { 'stats.comments': likers.length, commentsCount: likers.length } });
+    }
   }
 
   for (let i = 0; i < creators.length; i += 1) {
     const owner = creators[i];
     const friends = [creators[(i + 3) % creators.length], creators[(i + 7) % creators.length], creators[(i + 11) % creators.length]];
-    await TopFriend.insertMany(friends.map((f, position) => ({ owner: owner.user._id, friend: f.user._id, position })));
+    for (let position = 0; position < friends.length; position += 1) {
+      const f = friends[position];
+      const exists = await TopFriend.exists({ owner: owner.user._id, friend: f.user._id });
+      if (!exists) {
+        await TopFriend.create({ owner: owner.user._id, friend: f.user._id, position });
+      }
+    }
     for (let f = 1; f <= 3; f += 1) {
       const target = creators[(i + f) % creators.length];
       if (target.user._id.equals(owner.user._id)) continue;
@@ -281,21 +338,27 @@ async function seedStagingDemoDataset(options = {}) {
   }
 
   const herald = creators[0].user;
-  await Announcement.create({
-    title: 'Staging demonstration data refreshed',
-    message: 'Fictional creators and posts below are for CyberDope product review on staging only — not production activity.',
-    targetType: 'all',
-    createdBy: herald._id,
-    isActive: true,
-  });
-  await Announcement.create({
-    title: `${creators[2].factionName} — weekly signal brief`,
-    message: 'Faction channels are active in this demonstration environment. Content is fictional.',
-    targetType: 'faction',
-    targetFaction: creators[2].factionName,
-    createdBy: creators[2].user._id,
-    isActive: true,
-  });
+  const globalTitle = 'Staging demonstration data refreshed';
+  if (!(await Announcement.exists({ title: globalTitle, targetType: 'all' }))) {
+    await Announcement.create({
+      title: globalTitle,
+      message: 'Fictional creators and posts below are for CyberDope product review on staging only — not production activity.',
+      targetType: 'all',
+      createdBy: herald._id,
+      isActive: true,
+    });
+  }
+  const factionTitle = `${creators[2].factionName} — weekly signal brief`;
+  if (!(await Announcement.exists({ title: factionTitle, targetType: 'faction' }))) {
+    await Announcement.create({
+      title: factionTitle,
+      message: 'Faction channels are active in this demonstration environment. Content is fictional.',
+      targetType: 'faction',
+      targetFaction: creators[2].factionName,
+      createdBy: creators[2].user._id,
+      isActive: true,
+    });
+  }
 
   const reviewLink = await linkReviewFollows(creators);
   if (preserveReviewUser && !reviewLink.linkedReviewer) {
@@ -304,6 +367,7 @@ async function seedStagingDemoDataset(options = {}) {
 
   return {
     datasetId,
+    mode: replace ? 'replace' : 'additive',
     demonstrationOnly: true,
     fictionalPersonas: true,
     creators: creators.map(c => ({

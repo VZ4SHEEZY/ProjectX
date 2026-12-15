@@ -1,0 +1,106 @@
+'use strict';
+
+const User = require('../models/User');
+const Post = require('../models/Post');
+const Comment = require('../models/Comment');
+const Follow = require('../models/Follow');
+const FactionMembership = require('../models/FactionMembership');
+const { DATASET_ID } = require('./stagingDemoSeed');
+
+const PERMANENT_REVIEW_PREFIX = 'qa_review52_';
+
+async function countDemoEngagement(authorIds) {
+  if (!authorIds.length) {
+    return { posts: 0, videos: 0, images: 0, text: 0, comments: 0, likesOnDemoPosts: 0 };
+  }
+  const posts = await Post.find({ author: { $in: authorIds }, status: 'published' }).select('type stats likedBy mediaUrl').lean();
+  let likesOnDemoPosts = 0;
+  let comments = 0;
+  const byType = { video: 0, image: 0, text: 0, other: 0 };
+  for (const post of posts) {
+    if (post.type === 'video' || post.type === 'image' || post.type === 'text') byType[post.type] += 1;
+    else byType.other += 1;
+    likesOnDemoPosts += post.stats?.likes || (post.likedBy?.length || 0);
+  }
+  comments = await Comment.countDocuments({ post: { $in: posts.map(p => p._id) } });
+  return {
+    posts: posts.length,
+    videos: byType.video || 0,
+    images: byType.image || 0,
+    text: byType.text || 0,
+    comments,
+    likesOnDemoPosts,
+    playableVideoUrls: posts.filter(p => p.type === 'video' && isPlayableVideoUrl(p.mediaUrl)).length,
+  };
+}
+
+function isPlayableVideoUrl(url) {
+  if (!url) return false;
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return true;
+  return String(url).includes('gtv-videos-bucket/sample/');
+}
+
+async function collectStagingDataInventory(options = {}) {
+  const datasetId = options.datasetId || DATASET_ID;
+  const demoUsers = await User.find({ isStagingDemo: true, stagingDemoDataset: datasetId })
+    .select('_id username isCreator faction')
+    .lean();
+  const demoIds = demoUsers.map(u => u._id);
+  const engagement = await countDemoEngagement(demoIds);
+
+  const permanentReview = await User.find({ username: { $regex: `^${PERMANENT_REVIEW_PREFIX}` } })
+    .select('username isQaAccount isActive')
+    .lean();
+  const qaEphemeral = await User.countDocuments({ isQaAccount: true, username: { $not: { $regex: `^${PERMANENT_REVIEW_PREFIX}` } } });
+  const aiActors = await User.countDocuments({ isAiActor: true, isActive: { $ne: false } });
+
+  const feedEligibleQuery = {
+    status: 'published',
+    visibility: 'public',
+    isNSFW: false,
+    $or: [
+      { mediaUrl: { $regex: /\.(mp4|webm|mov)(\?|$)/i } },
+      { mediaUrl: { $regex: /gtv-videos-bucket\/sample\// } },
+    ],
+  };
+  const feedEligibleVideos = await Post.countDocuments(feedEligibleQuery);
+
+  const followsInvolvingDemo = demoIds.length
+    ? await Follow.countDocuments({ $or: [{ follower: { $in: demoIds } }, { followed: { $in: demoIds } }] })
+  : 0;
+  const reviewerFollowsDemo = permanentReview[0]
+    ? await Follow.countDocuments({ follower: permanentReview[0]._id, followed: { $in: demoIds } })
+    : 0;
+
+  return {
+    collectedAt: new Date().toISOString(),
+    datasetId,
+    demonstration: {
+      creators: demoUsers.length,
+      creatorUsernames: demoUsers.map(u => u.username).sort(),
+      ...engagement,
+    },
+    permanentAccounts: {
+      review52: permanentReview.map(u => ({ username: u.username, isQaAccount: u.isQaAccount, isActive: u.isActive })),
+      qaEphemeralAccounts: qaEphemeral,
+    },
+    platform: {
+      aiInhabitants: aiActors,
+      publishedPostsTotal: await Post.countDocuments({ status: 'published', visibility: 'public' }),
+      feedEligiblePublicVideos: feedEligibleVideos,
+      factionMembershipsDemo: demoIds.length
+        ? await FactionMembership.countDocuments({ user: { $in: demoIds }, status: 'active' })
+        : 0,
+    },
+    socialGraph: {
+      demoFollowEdges: followsInvolvingDemo,
+      review52FollowsDemoCreators: reviewerFollowsDemo,
+    },
+  };
+}
+
+module.exports = {
+  collectStagingDataInventory,
+  isPlayableVideoUrl,
+  PERMANENT_REVIEW_PREFIX,
+};

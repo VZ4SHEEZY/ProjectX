@@ -27,11 +27,16 @@ test('staging demo seed is idempotent and preserves QA users', async () => {
     password: 'qa-password',
     isQaAccount: true,
   });
-  const first = await seedStagingDemoDataset({ datasetId: DATASET_ID });
+  const first = await seedStagingDemoDataset({ datasetId: DATASET_ID, replace: true });
+  assert.equal(first.mode, 'replace');
   assert.equal(first.creators.length, 20);
   assert.ok(first.posts.total >= 12);
+  const postsAfterFirst = await Post.countDocuments({ tags: `demo_dataset_${DATASET_ID}` });
   const second = await seedStagingDemoDataset({ datasetId: DATASET_ID });
+  assert.equal(second.mode, 'additive');
   assert.equal(second.creators.length, 20);
+  const postsAfterSecond = await Post.countDocuments({ tags: `demo_dataset_${DATASET_ID}` });
+  assert.equal(postsAfterFirst, postsAfterSecond);
   const demoUsers = await User.countDocuments({ isStagingDemo: true });
   const qaUsers = await User.countDocuments({ isQaAccount: true });
   assert.equal(demoUsers, 20);

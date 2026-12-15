@@ -8,11 +8,14 @@
 
 **Effort:** XS &lt;1 dev-day · S 1–3 days · M 1–2 weeks · L 2–4 weeks · XL 4+ weeks (one strong full-stack engineer; parallel work reduces calendar time).
 
-**Permanent workstreams (2026-12-14):**
+**Permanent workstreams (2026-12-14, expanded 2026-12-15):**
 
 | Workstream | Budget | Artifact |
 |------------|--------|----------|
 | Product design, UX, usability | **~25–30%** ongoing effort | `docs/UX-BACKLOG.md` |
+| **Regression prevention** | Every package ships tests + gates | `docs/STAGING-DATA-INTEGRITY-AND-REGRESSION.md`, `scripts/cybot/autonomous-dev-gate.mjs`, hosted + visual Playwright |
+| **Staging data integrity** | Non-destructive demo preservation | `deployment/staging/known-good-inventory.json`, `backend/scripts/verify-staging-data-integrity.js`, `GET /api/qa/demo/inventory` |
+| **Performance & responsiveness** | Measure cold/warm API + UX loading | `backend/scripts/staging-api-benchmark.js`, `docs/staging-performance/`, feed retry UX |
 | Autonomous execution reliability | Enabler for all packages | `docs/ORCHESTRATION-RELIABILITY.md`, `scripts/cybot/` |
 | Civilization / Outrider / rewards | Core product | Phases 5b–5f, `REWARDS-ECONOMY-MATRIX.md` |
 | GPS territory foundations | Strategic, non-live gameplay | `docs/GPS-TERRITORY-STRATEGIC-WORKSTREAM.md`, `backend/territory/` |

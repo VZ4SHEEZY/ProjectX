@@ -167,7 +167,8 @@ router.post('/seed', asyncHandler(async (req, res) => {
       content: `Transmission ${index + 1} from ${user.displayName}`,
       mediaUrl: index < 4 ? `https://picsum.photos/seed/${runId}-${user.username}-${index}/720/720` : '',
       thumbnailUrl: index < 4 ? `https://picsum.photos/seed/${runId}-${user.username}-${index}/720/720` : '',
-      faction: factionName
+      faction: factionName,
+      tags: [`qa_ephemeral_${runId}`, 'qa_disposable'],
     }));
     await Post.insertMany(posts);
   };
@@ -300,11 +301,19 @@ router.delete('/accounts/:runId', asyncHandler(async (req, res) => {
 
 const { seedStagingDemoDataset, removeStagingDemoDataset, DATASET_ID } = require('../services/stagingDemoSeed');
 
+router.get('/demo/inventory', asyncHandler(async (req, res) => {
+  const datasetId = String(req.query.datasetId || DATASET_ID).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
+  const { collectStagingDataInventory } = require('../services/stagingDataInventory');
+  res.json({ success: true, data: await collectStagingDataInventory({ datasetId }) });
+}));
+
 router.post('/demo', asyncHandler(async (req, res) => {
   const datasetId = String(req.body.datasetId || DATASET_ID).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
+  const replace = req.body.replace === true || req.body.mode === 'replace';
   const result = await seedStagingDemoDataset({
     datasetId,
     preserveReviewUsername: req.body.preserveReviewUsername,
+    replace,
   });
   res.status(201).json(result);
 }));

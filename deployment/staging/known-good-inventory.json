@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "description": "Minimum staging demonstration inventory (cyberdope_v1_demo + permanent review accounts). Used by verify-staging-data-integrity.js — not a live snapshot.",
+  "datasetId": "cyberdope_v1_demo",
+  "minimums": {
+    "demonstration": {
+      "creators": 20,
+      "posts": 16,
+      "videos": 10,
+      "images": 6,
+      "playableVideoUrls": 10,
+      "comments": 20
+    },
+    "permanentAccounts": {
+      "review52Users": 2
+    },
+    "platform": {
+      "feedEligiblePublicVideos": 8,
+      "aiInhabitants": 20
+    },
+    "socialGraph": {
+      "review52FollowsDemoCreators": 4
+    }
+  },
+  "mediaProbeSamples": [
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "https://picsum.photos/seed/demo-neon-alley/1080/1350"
+  ],
+  "notes": "Discover tab shows only playable video URLs; images appear on Explore. Demo re-seed must be additive by default (2026-12-15)."
+}
