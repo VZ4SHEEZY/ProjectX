@@ -36,7 +36,7 @@ test('signup validates errors and creates a disposable account in the isolated d
   await page.goto('/'); await page.getByRole('button', { name: 'INITIALIZE' }).click();
   await page.getByPlaceholder(/letters, numbers/i).fill(`member_${suffix}`); await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(`member_${suffix}@example.invalid`);
   await page.getByPlaceholder(LOGIN_PASSWORD_PLACEHOLDER).fill('ephemeral-password');
-  await page.getByLabel('Faction choice').selectOption('Unaffiliated');
+  await page.getByLabel('Register as independent').check();
   await page.getByRole('button', { name: 'CREATE NODE' }).click();
   await expect(page.getByText('ACCESS GRANTED')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('heading', { name: 'Establish your signal' })).toBeVisible({ timeout: 10_000 });

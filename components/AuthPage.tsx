@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Terminal, Lock, Cpu } from 'lucide-react';
 import GlitchButton from './GlitchButton';
 import { API_BASE_URL } from '../config';
+import { previewFactionFromBirthDate } from '../utils/zodiacFaction';
 
 interface AuthPageProps {
   onLoginSuccess: (isNewUser: boolean) => void;
@@ -15,7 +16,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [accessKey, setAccessKey] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [faction, setFaction] = useState('');
+  const [independent, setIndependent] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const [status, setStatus] = useState<AuthStatus>('idle');
   const [errorFlash, setErrorFlash] = useState(false);
@@ -112,7 +113,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
       triggerError('MISSING_CREDENTIALS');
       return;
     }
-    if (mode === 'register' && (!username || !email || !accessKey || !faction)) {
+    if (mode === 'register' && (!username || !email || !accessKey || (!independent && !dateOfBirth))) {
       triggerError('MISSING_CREDENTIALS');
       return;
     }
@@ -133,7 +134,13 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
       const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
       const body = mode === 'login'
         ? { email, password: accessKey }
-        : { username, email, password: accessKey, dateOfBirth, faction, ...(referralCode ? { referralCode } : {}) };
+        : {
+            username,
+            email,
+            password: accessKey,
+            ...(independent ? { independent: true } : { dateOfBirth }),
+            ...(referralCode ? { referralCode } : {}),
+          };
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
@@ -233,37 +240,47 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
                     disabled={status !== 'idle' && status !== 'error'}
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                    <Terminal size={12} /> Birth_Date // Optional
-                  </label>
-                  <input 
-                    type="date" 
-                    value={dateOfBirth} 
-                    onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full bg-black/60 border border-gray-700 text-[#FF00FF] font-bold font-mono py-3 px-4 focus:outline-none focus:border-[#FF00FF] focus:shadow-[0_0_15px_rgba(255,0,255,0.2)] transition-all placeholder-gray-800 [color-scheme:dark]"
+                <label className="flex items-start gap-3 border border-gray-700 bg-black/50 p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    aria-label="Register as independent"
+                    checked={independent}
+                    onChange={(e) => {
+                      setIndependent(e.target.checked);
+                      if (e.target.checked) setDateOfBirth('');
+                    }}
+                    className="mt-1"
                     disabled={status !== 'idle' && status !== 'error'}
                   />
-                  <p className="text-[9px] text-gray-600 tracking-widest">USED FOR AGE CONTEXT — NEVER AUTO-ASSIGNS A FACTION</p>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                    <Terminal size={12} /> Choose your identity
-                  </label>
-                  <select
-                    aria-label="Faction choice"
-                    value={faction}
-                    onChange={(e) => setFaction(e.target.value)}
-                    required
-                    className="w-full bg-black/80 border border-gray-700 text-[#39FF14] font-bold font-mono py-3 px-4 focus:outline-none focus:border-[#39FF14] [color-scheme:dark]"
-                    disabled={status !== 'idle' && status !== 'error'}
-                  >
-                    <option value="" disabled>Select a faction or remain independent</option>
-                    <option value="Unaffiliated">Unaffiliated — independent</option>
-                    {['Neon Wraith','Iron Veil','Crimson Static','Void Circuit','Gold Syndicate','Azure Phantom','Toxic Bloom','Scarlet Dominion','Chrome Legion','Phantom Signal','Obsidian Pact','Ember Protocol','Violet Surge','Steel Covenant','Binary Ghost','Copper Throne','Nova Rift','Silver Wraith','Inferno Grid','Quantum Veil'].map(name => <option key={name} value={name}>{name}</option>)}
-                  </select>
-                  <p className="text-[9px] text-gray-500 tracking-wider">Unaffiliated is a complete experience. Your personal progression is unchanged.</p>
-                </div>
+                  <span className="text-xs text-gray-300">
+                    <span className="block font-bold text-white">Independent (Unaffiliated)</span>
+                    Skip zodiac assignment. You may join a faction later from the Factions directory.
+                  </span>
+                </label>
+                {!independent && (
+                  <div className="space-y-1">
+                    <label className="text-[10px] text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                      <Terminal size={12} /> Birth date
+                    </label>
+                    <input
+                      type="date"
+                      aria-label="Birth date"
+                      value={dateOfBirth}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      required
+                      className="w-full bg-black/60 border border-gray-700 text-[#FF00FF] font-bold font-mono py-3 px-4 focus:outline-none focus:border-[#FF00FF] focus:shadow-[0_0_15px_rgba(255,0,255,0.2)] transition-all [color-scheme:dark]"
+                      disabled={status !== 'idle' && status !== 'error'}
+                    />
+                    <p className="text-[9px] text-gray-600 tracking-widest" data-testid="zodiac-assignment-hint">
+                      Your zodiac sign assigns your founding faction at account creation (blueprint spec).
+                    </p>
+                    {dateOfBirth && previewFactionFromBirthDate(dateOfBirth) && (
+                      <p className="text-[10px] text-[#39FF14] font-bold tracking-wide" data-testid="zodiac-faction-preview">
+                        {previewFactionFromBirthDate(dateOfBirth)!.sign} → {previewFactionFromBirthDate(dateOfBirth)!.name}
+                      </p>
+                    )}
+                  </div>
+                )}
               </>
             )}
 

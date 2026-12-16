@@ -3,6 +3,7 @@ import GlitchButton from './GlitchButton';
 
 interface FactionRevealProps {
   onComplete: (faction: string) => void;
+  initialFaction?: string;
 }
 
 interface FactionData {
@@ -171,7 +172,7 @@ const FACTIONS: Record<string, FactionData> = {
 
 const DEFAULT_FACTION = FACTIONS['Quantum Veil'];
 
-const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete }) => {
+const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete, initialFaction }) => {
   const [stage, setStage] = useState<'flash' | 'blackout' | 'analyzing' | 'reveal'>('flash');
   const [faction, setFaction] = useState<FactionData>(DEFAULT_FACTION);
   const [text, setText] = useState('');
@@ -182,7 +183,7 @@ const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete }) => {
       const storedUser = localStorage.getItem('cdUser');
       if (storedUser) {
         const user = JSON.parse(storedUser);
-        const factionName = user.faction;
+        const factionName = initialFaction || user.faction;
         if (factionName && FACTIONS[factionName]) {
           setFaction(FACTIONS[factionName]);
         }
@@ -270,6 +271,7 @@ const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete }) => {
 
           {/* Faction name */}
           <h1
+            data-testid="faction-reveal-assigned"
             className="text-4xl md:text-6xl font-bold mb-2 tracking-tighter"
             style={{ color: faction.color, textShadow: `0 0 30px ${faction.color}` }}
           >

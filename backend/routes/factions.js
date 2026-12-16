@@ -123,7 +123,12 @@ async function factionSummary(faction, viewer) {
     tagline: identity.tagline, description: identity.description, motto: identity.motto,
     founding: faction.founding, memberCount,
     progression: projection?.checkpoint ? { state: 'available', total: Math.floor((Number(projection.checkpoint.total) || 0) * 100) / 100, updatedAt: projection.rebuiltAt } : { state: 'unavailable' },
-    relationship: !viewer ? 'visitor' : membership?.faction?.key === faction.key ? 'member' : membership ? 'other_faction' : 'unaffiliated'
+    relationship: !viewer ? 'visitor' : membership?.faction?.key === faction.key ? 'member' : membership ? 'other_faction' : 'unaffiliated',
+    factionAssignmentLocked: membership ? membership.source === 'zodiac_signup' : false,
+    canLeaveFaction: Boolean(
+      membership?.faction?.key === faction.key
+        && membership.source !== 'zodiac_signup',
+    ),
   };
 }
 
@@ -262,9 +267,12 @@ router.post('/:key/leave', protect, async (req, res, next) => {
     if (!faction) return res.status(404).json({ success: false, message: 'Faction not found' });
     const membership = await FactionMembership.findOne({ user: req.user._id, status: 'active', faction: faction._id });
     if (!membership) return res.status(400).json({ success: false, message: 'Not a member of this faction' });
-    res.json({ success: true, data: await leaveFaction(req.user._id) });
+    const result = await leaveFaction(req.user._id);
+    res.json({ success: true, data: result });
   } catch (error) {
-    next(error);
+    const status = error.status || 500;
+    if (status >= 500) return next(error);
+    res.status(status).json({ success: false, message: error.message });
   }
 });
 

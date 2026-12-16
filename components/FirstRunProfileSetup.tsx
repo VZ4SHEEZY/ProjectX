@@ -25,11 +25,30 @@ const FirstRunProfileSetup: React.FC<Props> = ({ user, onComplete }) => {
     } finally { setSaving(false); }
   };
 
-  return <main className="min-h-screen bg-black text-white flex items-center justify-center p-4 font-mono">
+  const factionKey = (user.faction || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+
+  return <main data-testid="first-run-profile-setup" className="min-h-screen bg-black text-white flex items-center justify-center p-4 font-mono">
     <section className="w-full max-w-xl border border-[#39FF14]/40 bg-gray-950 p-5 sm:p-8">
       <p className="text-[#39FF14] text-xs tracking-[.25em] mb-2">PROFILE SETUP</p>
       <h1 className="text-2xl font-black mb-2">Establish your signal</h1>
-      <p className="text-sm text-gray-400 mb-6">You are <span className="text-white">{user.faction || 'Unaffiliated'}</span>. Add enough context for people to recognize and connect with you.</p>
+      <p className="text-sm text-gray-400 mb-4">
+        You are aligned with <span className="text-white font-bold">{user.faction || 'Unaffiliated'}</span>
+        {user.zodiacSign ? <span className="text-gray-500"> · {user.zodiacSign}</span> : null}.
+        Add enough context for people to recognize and connect with you.
+      </p>
+      {user.faction && user.faction !== 'Unaffiliated' && factionKey && (
+        <p className="text-xs text-gray-500 mb-6">
+          Meet your founding leader and faction culture on the{' '}
+          <a href={`/factions/${factionKey}`} className="text-[#39FF14] font-bold hover:underline" data-testid="onboarding-faction-link">
+            faction page
+          </a>{' '}
+          after you save.
+        </p>
+      )}
+      {(!user.faction || user.faction === 'Unaffiliated') && <p className="text-xs text-gray-500 mb-6">Independent members keep full progression. Browse factions anytime from the Factions tab.</p>}
       <div className="space-y-4">
         <label className="block text-xs text-gray-400">Display name
           <input aria-label="Display name" maxLength={50} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={user.username} className="mt-1 w-full bg-black border border-gray-700 p-3 text-white" />

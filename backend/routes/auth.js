@@ -30,50 +30,7 @@ const findUserForLogin = async (identifier) => {
   return User.findOne({ username: value.toLowerCase() }).select('+password');
 };
 
-// --- Zodiac + Faction Logic ---
-function getZodiacSign(dateStr) {
-  const date = new Date(dateStr);
-  const month = date.getUTCMonth() + 1;
-  const day = date.getUTCDate();
-  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Aries';
-  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Taurus';
-  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'Gemini';
-  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Cancer';
-  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Leo';
-  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Virgo';
-  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Libra';
-  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Scorpio';
-  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Sagittarius';
-  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Capricorn';
-  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Aquarius';
-  return 'Pisces';
-}
-
-const ZODIAC_FACTIONS = {
-  Aries:       { name: 'Inferno Grid',    color: '#FF4500' },
-  Taurus:      { name: 'Iron Veil',       color: '#8C8C8C' },
-  Gemini:      { name: 'Void Circuit',    color: '#00FFFF' },
-  Cancer:      { name: 'Steel Covenant',  color: '#4A7FA5' },
-  Leo:         { name: 'Gold Syndicate',  color: '#FFD700' },
-  Virgo:       { name: 'Toxic Bloom',     color: '#7FFF00' },
-  Libra:       { name: 'Azure Phantom',   color: '#00CCFF' },
-  Scorpio:     { name: 'Neon Wraith',     color: '#9B59B6' },
-  Sagittarius: { name: 'Nova Rift',       color: '#FF69B4' },
-  Capricorn:   { name: 'Obsidian Pact',   color: '#4B0082' },
-  Aquarius:    { name: 'Quantum Veil',    color: '#7DF9FF' },
-  Pisces:      { name: 'Phantom Signal',  color: '#E8E8E8' },
-};
-
-const FACTION_COLORS = Object.values(ZODIAC_FACTIONS).reduce((colors, faction) => {
-  colors[faction.name] = faction.color;
-  return colors;
-}, { Unaffiliated: '#39FF14' });
-Object.assign(FACTION_COLORS, {
-  'Crimson Static': '#DC143C', 'Scarlet Dominion': '#8B0000',
-  'Chrome Legion': '#C0C0C0', 'Ember Protocol': '#FF6B00',
-  'Violet Surge': '#8A2BE2', 'Binary Ghost': '#00FF41',
-  'Copper Throne': '#B87333', 'Silver Wraith': '#B8B8B8'
-});
+const { FACTION_COLORS, resolveSignupFaction } = require('../lib/zodiacFactionAssignment');
 
 // Generate JWT Token
 const generateToken = (userId) => {
@@ -102,10 +59,8 @@ router.post('/register', [
   body('password')
     .isLength({ min: 6 })
     .withMessage('Password must be at least 6 characters'),
-  body('faction')
-    .isString()
-    .custom(value => Object.prototype.hasOwnProperty.call(FACTION_COLORS, value))
-    .withMessage('Choose a valid faction or remain Unaffiliated')
+  body('dateOfBirth').optional({ values: 'falsy' }).isISO8601().withMessage('Birth date must be a valid date'),
+  body('independent').optional().isBoolean().withMessage('Independent flag must be boolean'),
 ], async (req, res) => {
   try {
     // Check validation errors
@@ -114,7 +69,8 @@ router.post('/register', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password, dateOfBirth, faction, referralCode } = req.body;
+    const { username, email, password, dateOfBirth, referralCode } = req.body;
+    const independent = req.body.independent === true || req.body.faction === 'Unaffiliated';
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -129,10 +85,19 @@ router.post('/register', [
       });
     }
 
-    // Faction identity is an explicit user choice. DOB may still describe a zodiac
-    // sign, but it never assigns or changes faction membership.
-    const factionColor = FACTION_COLORS[faction];
-    const zodiacSign = dateOfBirth ? getZodiacSign(dateOfBirth) : '';
+    if (req.body.faction && req.body.faction !== 'Unaffiliated' && !independent) {
+      return res.status(400).json({
+        error: 'Faction is assigned from your birth date at signup. Choose independent or provide a birth date.',
+      });
+    }
+
+    const assignment = resolveSignupFaction({ dateOfBirth, independent });
+    if (assignment.error) {
+      return res.status(400).json({
+        error: 'Provide a birth date for zodiac faction assignment, or register as independent (Unaffiliated).',
+      });
+    }
+    const { faction, factionColor, zodiacSign, membershipSource, factionAssignmentLocked } = assignment;
 
     // Create new user
     const user = await User.create({
@@ -150,7 +115,13 @@ router.post('/register', [
     // dual-written until reconciliation proves the normalized records authoritative.
     if (faction !== 'Unaffiliated') {
       const factionRecord = await Faction.findOneAndUpdate({ name: faction }, { $setOnInsert: { key: faction.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name: faction, color: factionColor, founding: true }, $set: { status: 'active' } }, { upsert: true, new: true });
-      await FactionMembership.create({ user: user._id, faction: factionRecord._id, status: 'active', source: 'native', joinedAt: new Date() });
+      await FactionMembership.create({
+        user: user._id,
+        faction: factionRecord._id,
+        status: 'active',
+        source: membershipSource || 'native',
+        joinedAt: new Date(),
+      });
     }
     const profile = await Profile.create({ user: user._id, displayName: req.body.displayName || '', avatar: user.avatar, privacy: 'public', source: 'native' });
     await ProfileLayout.create({ profile: profile._id, factionStarterTheme: faction === 'Unaffiliated' ? 'off' : 'full', version: 1 });
@@ -185,7 +156,12 @@ router.post('/register', [
       success: true,
       token,
       referralAttribution,
-      user: { ...user.toPublicProfile({ includePrivateVerification: true }), isAdmin: await require('../services/platformAuthorization').hasPlatformRole(user, 'admin'), isModerator: await require('../services/platformAuthorization').hasPlatformRole(user, 'moderator') }
+      user: {
+        ...user.toPublicProfile({ includePrivateVerification: true }),
+        factionAssignmentLocked,
+        isAdmin: await require('../services/platformAuthorization').hasPlatformRole(user, 'admin'),
+        isModerator: await require('../services/platformAuthorization').hasPlatformRole(user, 'moderator'),
+      },
     });
   } catch (error) {
     console.error('Register error:', error);
@@ -275,9 +251,19 @@ router.post('/logout', protect, async (req, res) => {
 // @access  Private
 router.get('/me', protect, async (req, res) => {
   try {
+    const membership = await FactionMembership.findOne({ user: req.user._id, status: 'active' })
+      .select('source')
+      .lean();
+    const { isZodiacLockedMembershipSource } = require('../lib/zodiacFactionAssignment');
+    const factionAssignmentLocked = isZodiacLockedMembershipSource(membership?.source);
     res.json({
       success: true,
-      user: { ...req.user.toPublicProfile({ includePrivateVerification: true }), isAdmin: await require('../services/platformAuthorization').hasPlatformRole(req.user, 'admin'), isModerator: await require('../services/platformAuthorization').hasPlatformRole(req.user, 'moderator') }
+      user: {
+        ...req.user.toPublicProfile({ includePrivateVerification: true }),
+        factionAssignmentLocked,
+        isAdmin: await require('../services/platformAuthorization').hasPlatformRole(req.user, 'admin'),
+        isModerator: await require('../services/platformAuthorization').hasPlatformRole(req.user, 'moderator'),
+      },
     });
   } catch (error) {
     res.status(500).json({ error: 'Server error' });

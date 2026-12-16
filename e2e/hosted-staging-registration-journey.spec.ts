@@ -13,7 +13,7 @@ test('disposable registration and first-session journey', async ({ page }, testI
   expect(wake.ready, 'staging API wake').toBeTruthy();
 
   const register = await page.request.post(`${stagingApi}/api/auth/register`, {
-    data: { username, email, password, faction: 'Unaffiliated', displayName: 'Journey QA' },
+    data: { username, email, password, independent: true, displayName: 'Journey QA' },
     timeout: 120_000,
   });
   expect(register.status(), await register.text()).toBe(201);

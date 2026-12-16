@@ -7,6 +7,8 @@ import { SurfaceLoader } from './LoadingStates';
 type FactionSummary = {
   key:string; name:string; color:string; tagline:string; description:string; motto:string; memberCount:number;
   relationship:'visitor'|'member'|'other_faction'|'unaffiliated';
+  factionAssignmentLocked?: boolean;
+  canLeaveFaction?: boolean;
   progression:{state:'available';total:number;updatedAt:string}|{state:'unavailable'};
 };
 type FoundingLeader = { username:string; displayName?:string; avatar?:string; bio?:string; isAiActor?:boolean; outriderAgentId?:string; leaderTitle?:string|null; currentObjective?:string|null; simulationDisclosure?:string };
@@ -119,11 +121,15 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
         </ul>}
         <div className="mt-5 flex flex-wrap gap-3 items-center">
           {detail.relationship==='member'?(
+            detail.canLeaveFaction!==false?(
             <button type="button" disabled={membershipBusy} onClick={handleLeave} data-testid="faction-leave-button" className="min-h-11 px-6 text-xs font-bold border border-white/30 text-white hover:border-red-400 hover:text-red-300 disabled:opacity-50">Leave faction</button>
+            ):(
+            <p className="text-xs text-gray-400" data-testid="faction-assignment-locked">Your founding faction was assigned at signup from your zodiac sign and cannot be changed.</p>
+            )
           ):detail.relationship==='unaffiliated'?(
             <button type="button" disabled={membershipBusy} onClick={handleJoin} data-testid="faction-join-button" className="min-h-11 px-6 text-xs font-bold border border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14]/10 disabled:opacity-50">Join this faction</button>
           ):(
-            <p className="text-xs text-amber-200/90">Leave your current faction before joining another.</p>
+            <p className="text-xs text-amber-200/90" data-testid="faction-switch-blocked">{detail.factionAssignmentLocked?'Founding zodiac assignment is permanent—you cannot join another faction.':'Leave your current faction before joining another.'}</p>
           )}
           {membershipNote&&<p className="text-xs text-gray-300" role="status">{membershipNote}</p>}
         </div>

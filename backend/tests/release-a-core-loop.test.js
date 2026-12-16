@@ -42,25 +42,34 @@ const register = data => request(app).post('/api/auth/register').send({
   username: data.username, email: `${data.username}@example.test`, password: 'password', ...data
 });
 
-test('registration requires an explicit faction decision and never defaults to Quantum Veil', async () => {
+test('registration requires birth date or independent choice and never silently defaults faction', async () => {
   const missing = await register({ username: 'missingchoice' });
   assert.equal(missing.status, 400);
 
-  const response = await register({ username: 'independent', faction: 'Unaffiliated' });
+  const response = await register({ username: 'independent', independent: true });
   assert.equal(response.status, 201);
   assert.equal(response.body.user.faction, 'Unaffiliated');
+  assert.equal(response.body.user.factionAssignmentLocked, false);
   const user = await User.findOne({ username: 'independent' });
   assert.equal(await FactionMembership.exists({ user: user._id }), null);
   const profile = await Profile.findOne({ user: user._id });
   assert.equal((await ProfileLayout.findOne({ profile: profile._id })).factionStarterTheme, 'off');
 });
 
-test('an explicit faction creates canonical membership while DOB does not override it', async () => {
-  const response = await register({ username: 'explicitfaction', faction: 'Neon Wraith', dateOfBirth: '2000-01-25' });
+test('birth date assigns zodiac faction at signup with locked membership', async () => {
+  const response = await register({ username: 'zodiacnative', dateOfBirth: '2000-01-25' });
   assert.equal(response.status, 201);
-  assert.equal(response.body.user.faction, 'Neon Wraith');
-  const user = await User.findOne({ username: 'explicitfaction' });
-  assert.ok(await FactionMembership.exists({ user: user._id, status: 'active' }));
+  assert.equal(response.body.user.zodiacSign, 'Aquarius');
+  assert.equal(response.body.user.faction, 'Quantum Veil');
+  assert.equal(response.body.user.factionAssignmentLocked, true);
+  const user = await User.findOne({ username: 'zodiacnative' });
+  const membership = await FactionMembership.findOne({ user: user._id, status: 'active' });
+  assert.equal(membership.source, 'zodiac_signup');
+});
+
+test('manual faction selection is rejected when not independent', async () => {
+  const response = await register({ username: 'manualpick', faction: 'Neon Wraith', dateOfBirth: '2000-01-25' });
+  assert.equal(response.status, 400);
 });
 
 test('anonymous normalized profiles expose public modules and hide private modules', async () => {

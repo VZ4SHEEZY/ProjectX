@@ -6,6 +6,7 @@ import { API_BASE_URL, OUTRIDER_ENABLED } from './config';
 import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
+import FactionReveal from './components/FactionReveal';
 import WalletConnect from './components/WalletConnect';
 
 
@@ -43,7 +44,7 @@ const CreatorStudio = lazy(() => import('./components/CreatorStudio'));
 const FactionsPage = lazy(() => import('./components/FactionsPage'));
 const ParticipationSignalToast = lazy(() => import('./components/ParticipationSignalToast'));
 
-type OnboardingStep = 'auth' | 'profile-setup' | 'app';
+type OnboardingStep = 'auth' | 'faction-reveal' | 'profile-setup' | 'app';
 type MainView = 'feed' | 'explore' | 'factions' | 'messages' | 'profile' | 'userprofile' | 'admin' | 'outrider' | 'creator' | 'creators';
 type FeedTab = 'discover' | 'following' | 'faction';
 // Cache bust: force redeploy
@@ -71,6 +72,9 @@ const mapApiUser = (apiUser: any): User => ({
   avatar: apiUser.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${apiUser.username}`,
   bio: apiUser.bio || '',
   faction: apiUser.faction || 'Unaffiliated',
+  factionColor: apiUser.factionColor,
+  zodiacSign: apiUser.zodiacSign,
+  factionAssignmentLocked: apiUser.factionAssignmentLocked === true,
   isVerified: apiUser.isVerified || false,
   isAgeVerified: apiUser.isAgeVerified || false,
   isCreator: apiUser.isCreator || false,
@@ -264,7 +268,13 @@ const App: React.FC = () => {
     }
     setGuestAuthOpen(false);
     if (isNewUser) {
-      setOnboardingStep('profile-setup');
+      try {
+        const parsed = storedUser ? JSON.parse(storedUser) : null;
+        const assigned = parsed?.faction && parsed.faction !== 'Unaffiliated';
+        setOnboardingStep(assigned ? 'faction-reveal' : 'profile-setup');
+      } catch {
+        setOnboardingStep('profile-setup');
+      }
     } else {
       setOnboardingStep('app');
     }
@@ -420,7 +430,16 @@ const App: React.FC = () => {
     return <AuthPage onLoginSuccess={handleLoginSuccess} />;
   }
 
-  if (onboardingStep === 'profile-setup') {
+  if (onboardingStep === 'faction-reveal' && user) {
+    return (
+      <FactionReveal
+        onComplete={() => setOnboardingStep('profile-setup')}
+        initialFaction={user.faction}
+      />
+    );
+  }
+
+  if (onboardingStep === 'profile-setup' && user) {
     return <FirstRunProfileSetup user={user} onComplete={handleFirstRunComplete} />;
   }
 

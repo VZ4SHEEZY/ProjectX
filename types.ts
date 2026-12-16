@@ -32,6 +32,9 @@ export interface User {
   avatar: string;
   bio: string;
   faction?: string;
+  factionColor?: string;
+  zodiacSign?: string;
+  factionAssignmentLocked?: boolean;
   isVerified?: boolean;
   isAgeVerified?: boolean;
   isCreator?: boolean;

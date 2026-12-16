@@ -3,7 +3,7 @@ test('Creator Studio activates the existing identity and survives refresh withou
   const data = await runtime();
   const name = `rc_${data.runId}_${testInfo.project.name.startsWith('mobile') ? 'm' : 'd'}`;
   const email = `${name}@example.invalid`, password = 'ReleaseCBrowserPass42';
-  const registration = await page.request.post(`${data.apiURL}/auth/register`, { data: { username: name, email, password, faction: 'Unaffiliated' } });
+  const registration = await page.request.post(`${data.apiURL}/auth/register`, { data: { username: name, email, password, independent: true } });
   expect(registration.status()).toBe(201);
   await page.goto('/');
   await page.getByPlaceholder(LOGIN_IDENTIFIER_PLACEHOLDER).fill(email);
