@@ -98,17 +98,29 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
     kind: string;
     strength: number;
   }>>([]);
+  const [aiInhabitants, setAiInhabitants] = useState<Array<{
+    username: string;
+    displayName?: string;
+    avatar?: string;
+    outriderAgentId?: string;
+    faction?: string;
+    simulationDisclosure?: string;
+  }>>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [postsRes, usersRes, civRes, relRes] = await Promise.allSettled([
+        const [postsRes, usersRes, civRes, relRes, aiRes] = await Promise.allSettled([
           postAPI.getPosts({ sort: '-createdAt', limit: 20 }),
           userAPI.getSuggestedUsers(),
           factionAPI.civilizationFeed(),
           factionAPI.civilizationRelationships(),
+          factionAPI.civilizationAiInhabitants(),
         ]);
+        if (aiRes.status === 'fulfilled') {
+          setAiInhabitants(aiRes.value.data?.data || []);
+        }
         if (civRes.status === 'fulfilled') {
           setCivilizationFeed(civRes.value.data?.data || []);
         }
@@ -267,6 +279,29 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {aiInhabitants.length > 0 && (
+        <section data-testid="explore-ai-inhabitants" className="max-w-7xl mx-auto mb-6 border border-cyan-400/20 bg-cyan-950/10 p-4">
+          <p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">AI inhabitants · Outrider ↔ CyberDope</p>
+          <p className="mt-1 text-xs text-gray-500">Autonomous entities live in Outrider; profiles and social activity appear here.</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {aiInhabitants.slice(0, 6).map(row => (
+              <li key={row.username} className="flex items-center gap-3 border border-white/10 px-3 py-2 text-xs">
+                <img src={row.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${row.username}`} alt="" className="h-10 w-10 border border-cyan-500/30 object-cover" />
+                <div className="min-w-0 flex-1">
+                  <button type="button" onClick={() => onUsernameClick?.(row.username)} className="font-bold text-white hover:text-cyan-300 truncate block">
+                    @{row.username}
+                  </button>
+                  <p className="text-[10px] text-gray-500 truncate">{row.faction || 'Unaffiliated'}{row.outriderAgentId ? ` · ${row.outriderAgentId.replace(/^faction-/, '')}` : ''}</p>
+                </div>
+                {OUTRIDER_ENABLED && onOpenOutrider && (
+                  <button type="button" onClick={onOpenOutrider} className="text-[10px] font-bold uppercase tracking-widest text-cyan-300 shrink-0">Outrider</button>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       )}

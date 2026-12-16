@@ -10,6 +10,43 @@ const OutriderAgentRelationship = require('../models/OutriderAgentRelationship')
 
 const router = express.Router();
 
+router.get('/bridge/:agentId', optionalAuth, async (req, res, next) => {
+  try {
+    const agentId = String(req.params.agentId || '').trim();
+    if (!agentId) return res.status(400).json({ success: false, message: 'agentId required' });
+    const aiUser = await User.findOne({ outriderAgentId: agentId, isAiActor: true, isActive: { $ne: false } })
+      .select('username displayName avatar faction bio aiEntityRole outriderAgentId')
+      .lean();
+    if (!aiUser) {
+      return res.json({
+        success: true,
+        data: null,
+        disclaimer: 'No CyberDope profile linked for this Outrider agent on this environment.',
+      });
+    }
+    const bondCount = await require('../models/AiInhabitantBond').countDocuments({ aiUser: aiUser._id });
+    res.json({
+      success: true,
+      data: {
+        outriderAgentId: agentId,
+        cyberdopeUserId: String(aiUser._id),
+        username: aiUser.username,
+        displayName: aiUser.displayName,
+        avatar: aiUser.avatar,
+        faction: aiUser.faction,
+        bio: aiUser.bio,
+        role: aiUser.aiEntityRole || 'inhabitant',
+        relationshipBonds: bondCount,
+        observeInOutrider: true,
+      },
+      architecture: 'Outrider is the home world; CyberDope is the social layer for inhabitants.',
+      simulationDisclosure: 'Staging may use deterministic simulation for autonomous posts and replies.',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get('/social-anchor', optionalAuth, async (_req, res, next) => {
   try {
     const post = await findAnchorPost();

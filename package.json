@@ -35,6 +35,7 @@
     "staging:frontend:deploy": "node backend/scripts/deploy-vercel-staging-frontend.js",
     "staging:review52:seed": "node backend/scripts/run-staging-review52-seed.js",
     "staging:revision:check": "node backend/scripts/verify-staging-revision-parity.js",
+    "staging:memory:verify": "node backend/scripts/verify-staging-ai-memory-continuity.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
     "test:e2e:install": "node node_modules/playwright/cli.js install chromium"
   },

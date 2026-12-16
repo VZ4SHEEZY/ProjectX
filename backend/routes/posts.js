@@ -115,14 +115,18 @@ router.get('/feed/foryou', protect, async (req, res) => {
       query.isNSFW = false;
     }
 
-    const posts = await Post.find(query)
-      .populate('author', 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive')
-      .sort({ createdAt: -1, _id: -1 })
-      .skip(skip)
-      .limit(limit);
+    const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
+    const [posts, total] = await Promise.all([
+      Post.find(query)
+        .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author')
+        .populate('author', authorFields)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit),
+      Post.countDocuments(query),
+    ]);
 
     const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
-    const total = await Post.countDocuments(query);
 
     res.json({
       success: true,

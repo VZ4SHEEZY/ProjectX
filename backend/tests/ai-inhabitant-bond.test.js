@@ -95,6 +95,37 @@ test('DM rate limit per bond window', async () => {
   assert.equal(await dmRateLimited(bond), true);
 });
 
+test('bond and familiarity survive mongoose disconnect and reconnect', async () => {
+  const uri = mongo.getUri();
+  const human = await User.create({ username: 'human_persist', email: 'hp@t.test', password: 'password' });
+  const ai = await User.create({
+    username: 'ai_persist',
+    email: 'aip@t.test',
+    password: 'password',
+    isAiActor: true,
+    outriderAgentId: 'faction-iron-veil',
+  });
+  const updated = await recordBondInteraction({
+    humanUserId: human._id,
+    aiUser: ai,
+    kind: 'comment',
+    publicSummary: 'Continuity probe',
+    agentId: 'faction-iron-veil',
+    canonicalRef: 'comment:persist-1',
+    recordWorldEvent: false,
+  });
+  const bondId = updated._id;
+  const fam = updated.familiarity;
+  await mongoose.disconnect();
+  await mongoose.connect(uri);
+  const AiInhabitantBond = require('../models/AiInhabitantBond');
+  const reloaded = await AiInhabitantBond.findById(bondId).lean();
+  assert.ok(reloaded);
+  assert.equal(reloaded.familiarity, fam);
+  assert.equal(reloaded.interactionCount, 1);
+  assert.equal(reloaded.publicSummary, 'Continuity probe');
+});
+
 test('staging anchor post is tagged and AI-authored', async () => {
   const ai = await User.create({
     username: 'founder_neon',

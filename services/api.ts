@@ -165,6 +165,13 @@ export const territoryAPI = {
   policy: () => api.get('/territory/policy'),
 };
 
+export const aiInhabitantAPI = {
+  socialAnchor: () => api.get('/ai-inhabitants/social-anchor'),
+  bridge: (agentId: string) => api.get(`/ai-inhabitants/bridge/${encodeURIComponent(agentId)}`),
+  relationshipsTimeline: (aiUserId: string) => api.get(`/ai-inhabitants/relationships/${aiUserId}/timeline`),
+  agentRelationships: (agentId: string) => api.get(`/ai-inhabitants/agent-relationships/${encodeURIComponent(agentId)}`),
+};
+
 export const factionAPI = {
   list: () => api.get('/factions'),
   get: (key: string) => api.get(`/factions/${encodeURIComponent(key)}`),
