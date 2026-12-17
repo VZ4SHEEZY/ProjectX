@@ -13,25 +13,37 @@ async function fetchFeed() {
   return res.json();
 }
 
-async function main() {
-  await waitForStagingApiReady({ baseUrl: STAGING_API });
-  const samples = [];
-  for (let i = 0; i < 3; i += 1) {
-    const body = await fetchFeed();
-    samples.push((body.data || []).length);
-    if (i < 2) await new Promise(r => setTimeout(r, 15_000));
-  }
-  const last = await fetchFeed();
-  const events = last.data || [];
+async function evaluateFeed() {
+  const body = await fetchFeed();
+  const events = body.data || [];
   const hasMirrorOrAgent = events.some(
     row => row.eventType === 'faction.agent_contribution' || row.eventType === 'cyberdope.activity.mirrored',
   );
-  const ok = events.length >= 1 && hasMirrorOrAgent;
+  return { eventCount: events.length, hasMirrorOrAgent };
+}
+
+async function main() {
+  await waitForStagingApiReady({ baseUrl: STAGING_API });
+  const samples = [];
+  let last = { eventCount: 0, hasMirrorOrAgent: false };
+  const maxAttempts = 5;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    last = await evaluateFeed();
+    samples.push(last.eventCount);
+    if (last.eventCount >= 1 && last.hasMirrorOrAgent) break;
+    if (attempt < maxAttempts - 1) await new Promise(r => setTimeout(r, 45_000));
+  }
+  for (let i = 0; i < 2; i += 1) {
+    await new Promise(r => setTimeout(r, 15_000));
+    const snap = await evaluateFeed();
+    samples.push(snap.eventCount);
+  }
+  const ok = last.eventCount >= 1 && last.hasMirrorOrAgent;
   console.log(JSON.stringify({
     ok,
-    eventCount: events.length,
+    eventCount: last.eventCount,
     sampleCounts: samples,
-    hasMirrorOrAgent,
+    hasMirrorOrAgent: last.hasMirrorOrAgent,
     disclaimer: 'Read-only check; scheduler may be between ticks on free-tier API.',
   }, null, 2));
   process.exitCode = ok ? 0 : 1;

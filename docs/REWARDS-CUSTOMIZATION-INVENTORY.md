@@ -28,11 +28,16 @@
 
 ## Highest-priority gaps (this package)
 
-1. **Close the loop for new accounts** — first post/engage visible in participation ledger; Studio REWARDS shows next unlock + locked catalog (not forgeable).
-2. **Recognition path** — ledger `recognition` block ties queued signals to **Signal Mark (L1)** without inventing a parallel currency.
-3. **Hosted regression** — disposable account earns first queued signal; Profile Studio rewards tab reachable.
-4. **Outrider ops** — sustained scheduler / civilization feed verification scripts (staging-only, non-destructive).
+1. ~~**Close the loop for new accounts**~~ — shipped `983e62a`: ledger + Studio REWARDS + hosted `e2e/hosted-staging-first-participation.spec.ts`.
+2. ~~**Recognition path**~~ — `recognition` on `GET /api/progression/me/participation`; collective note in ledger UI.
+3. ~~**Hosted regression**~~ — `npm run staging:rewards:verify` + gate `staging_rewards`.
+4. ~~**Outrider ops**~~ — `staging:runtime:verify`, `staging:outrider:scheduler:verify` (retry-aware feed check).
 5. **Inventory maintenance** — keep `docs/REWARDS-ECONOMY-MATRIX.md` safeguards; this doc is the customization + Studio slice.
+
+### Still gated (no duplicate systems)
+
+- Live L1 cosmetic equip for brand-new accounts until projection/worker or demo checkpoint (`PROGRESSION_OPERATIONS_ENABLED=false`).
+- Referral payouts, NFT/GPS, production progression rollout — unchanged.
 
 ## Profile Studio (canonical)
 

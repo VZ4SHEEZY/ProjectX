@@ -99,6 +99,9 @@ const ParticipationLedgerPanel: React.FC<{ ownProfile?: boolean }> = ({ ownProfi
                   First participation signal recorded
                 </p>
               )}
+              <p className="mt-2 text-[10px] text-gray-500" data-testid="participation-collective-note">
+                {data.recognition.collectiveNote}
+              </p>
             </div>
           )}
           {!hasActivity && !data.recognition?.firstSignalEarned && (

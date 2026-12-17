@@ -324,6 +324,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
     defaultProgressionCosmetics(),
   );
   const [progressionUnlocks, setProgressionUnlocks] = useState<ProgressionUnlock[]>([]);
+  const [participationHint, setParticipationHint] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -373,6 +374,16 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             .getUser(String(data.owner._id))
             .then((res) => setProgressionUnlocks(res.data?.data?.unlocks?.unlocked || []))
             .catch(() => setProgressionUnlocks([]));
+          progressionAPI
+            .getMyParticipation()
+            .then((res) => {
+              const hint = res.data?.data?.recognition?.hint;
+              const next = res.data?.data?.recognition?.nextCosmeticUnlock;
+              if (hint && next?.name) {
+                setParticipationHint(`${hint} Next Studio unlock: ${next.name} (L${next.level}).`);
+              } else if (hint) setParticipationHint(hint);
+            })
+            .catch(() => setParticipationHint(null));
         }
       })
       .catch(() => setStatus("Could not load Profile V2."))
@@ -506,7 +517,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                     Participation rewards earned through legitimate activity. Locked options stay visible as goals—they cannot be forged.
                   </p>
                   <p className="text-[10px] text-gray-500 border border-white/10 p-2" data-testid="rewards-studio-hint">
-                    Equip earned items here; locked rows show level requirements. Progression accent requires L11 · Signal Mark is L1 on the participation ledger.
+                    {participationHint ||
+                      "Equip earned items here; locked rows show level requirements. Progression accent requires L11 · Signal Mark is L1 on the participation ledger."}
                   </p>
                   <fieldset>
                     <legend className="text-xs text-gray-400 mb-2">Profile badge</legend>
