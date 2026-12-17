@@ -250,14 +250,6 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
     (v2Layout as { progressionCosmetics?: Record<string, unknown> } | null)?.progressionCosmetics,
   );
 
-  useEffect(() => {
-    if (!USER_FACING_PROGRESSION_ENABLED || !user?.id) return;
-    progressionAPI.getUser(user.id).then(res => {
-      const unlocked = res.data?.data?.unlocks?.unlocked || [];
-      setProgressionCosmeticClass(progressionUnlockClassNames(unlocked, cosmeticsPrefs));
-    }).catch(() => undefined);
-  }, [user?.id, v2Layout]);
-
   const handleFollow = async () => {
     try {
       const userId = user.id;
@@ -333,6 +325,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
           try {
             const progression = await progressionAPI.getUser(String(user.id));
             const unlocked = progression.data?.data?.unlocks?.unlocked || [];
+            setProgressionCosmeticClass(progressionUnlockClassNames(unlocked, prefs));
             setV2Owner({
               ...ownerBase,
               progressionBadge: badgePresentation(prefs, unlocked),

@@ -129,6 +129,10 @@ async function factionSummary(faction, viewer) {
       membership?.faction?.key === faction.key
         && membership.source !== 'zodiac_signup',
     ),
+    viewerContribution:
+      viewer && membership?.faction?.key === faction.key && projection?.checkpoint?.contributors
+        ? Math.round((Number(projection.checkpoint.contributors[String(viewer._id)]) || 0) * 100) / 100
+        : null,
   };
 }
 

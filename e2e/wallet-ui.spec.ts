@@ -13,7 +13,9 @@ async function openTip(page: import('@playwright/test').Page) {
   await login(page);
   await page.goto(`/users/${creator.username}`);
   const tip = page.getByTestId('profile-tip-base-sepolia');
+  await expect(tip).toBeAttached({ timeout: 30_000 });
   await tip.scrollIntoViewIfNeeded();
+  await expect(tip).toBeInViewport({ timeout: 20_000 });
   await tip.click();
   await expect(page.getByTestId('tip-modal')).toBeVisible();
   await expect(page.getByText('BASE_SEPOLIA_TIP')).toBeVisible();

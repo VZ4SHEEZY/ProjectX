@@ -9,6 +9,7 @@ type FactionSummary = {
   relationship:'visitor'|'member'|'other_faction'|'unaffiliated';
   factionAssignmentLocked?: boolean;
   canLeaveFaction?: boolean;
+  viewerContribution?: number | null;
   progression:{state:'available';total:number;updatedAt:string}|{state:'unavailable'};
 };
 type FoundingLeader = { username:string; displayName?:string; avatar?:string; bio?:string; isAiActor?:boolean; outriderAgentId?:string; leaderTitle?:string|null; currentObjective?:string|null; simulationDisclosure?:string };
@@ -110,6 +111,7 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
           {(obj.topContributors?.length??0)>0&&<div className="mt-3" data-testid="faction-objective-contributors"><p className="text-[10px] uppercase tracking-widest text-gray-500">Top contributors</p><ol className="mt-2 space-y-1">{obj.topContributors!.slice(0,5).map(row=><li key={`${obj.objectiveId}-${row.userId}`} className="flex justify-between gap-2 text-xs"><span className="text-gray-300">{row.username?<>@{row.username}{row.isAiActor&&<span className="ml-1 text-cyan-400">· AI</span>}</>:<span className="text-gray-600">Member</span>}<span className="text-[10px] text-gray-600 ml-1">{row.source?.replace(/_/g,' ')}</span></span><span className="font-bold tabular-nums text-[#39FF14]">{row.points}</span></li>)}</ol></div>}
         </li>)}</ul>
       </section>}
+      {detail.relationship==='member'&&detail.viewerContribution!=null&&<section data-testid="faction-member-contribution" className="mt-5 border border-[#ff00ff]/25 bg-[#ff00ff]/5 p-5"><p className="text-[10px] uppercase tracking-[.2em] text-[#ff9cf7]">Your contribution</p><p className="mt-2 text-3xl font-black tabular-nums text-white">{detail.viewerContribution}</p><p className="mt-2 text-xs text-gray-400">Legitimate activity credited to this faction—separate from personal level and collective objectives.</p></section>}
       <section data-testid="faction-recruitment" className="mt-5 border border-white/10 bg-black/40 p-5">
         <h2 className="font-bold text-white">Membership &amp; culture</h2>
         <p className="mt-2 text-sm text-gray-300">Faction identity is optional. Independent creators keep full personal progression. Joining updates your profile faction module and contribution context—your social graph stays intact.</p>
