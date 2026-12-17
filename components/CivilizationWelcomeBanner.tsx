@@ -9,7 +9,9 @@ const CivilizationWelcomeBanner: React.FC<{
   onOpenFactions: () => void;
   onOpenExplore: () => void;
   onOpenOutrider?: () => void;
-}> = ({ onOpenFactions, onOpenExplore, onOpenOutrider }) => {
+  factionName?: string;
+  zodiacSign?: string;
+}> = ({ onOpenFactions, onOpenExplore, onOpenOutrider, factionName, zodiacSign }) => {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     try {
@@ -36,7 +38,18 @@ const CivilizationWelcomeBanner: React.FC<{
         <div className="min-w-0 flex-1">
           <p className="text-xs font-black uppercase tracking-[.2em] text-[#39FF14]">Welcome to the network</p>
           <p className="mt-1 text-sm text-gray-300">
-            Discover creators, join a faction when you are ready, or stay independent. On mobile, open the menu (☰) for Factions and Outrider. Progression rewards participation—not spend.
+            {factionName && factionName !== 'Unaffiliated' ? (
+              <>
+                Your founding faction is <span className="text-white font-bold">{factionName}</span>
+                {zodiacSign ? <span className="text-gray-500"> · {zodiacSign}</span> : null}. Meet your leader on the faction page,
+                explore the feed, and earn progression through real participation—not spend.
+              </>
+            ) : (
+              <>
+                Discover creators, join a faction when you are ready, or stay independent. On mobile, open the menu (☰) for Factions
+                and Outrider. Progression rewards participation—not spend.
+              </>
+            )}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={onOpenExplore} className="min-h-11 px-4 text-xs font-bold border border-white/20 text-white hover:border-[#39FF14]">

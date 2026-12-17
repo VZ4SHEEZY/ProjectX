@@ -22,6 +22,7 @@ const GATES = [
   { id: 'staging_parity', label: 'staging revision parity', maxMinutes: 8 },
   { id: 'staging_data_integrity', label: 'staging demo inventory vs baseline', maxMinutes: 6 },
   { id: 'staging_memory_continuity', label: 'AI bond and Outrider memory continuity', maxMinutes: 4 },
+  { id: 'staging_onboarding', label: 'hosted new-user onboarding journey', maxMinutes: 28 },
   { id: 'staging_performance', label: 'staging API benchmark capture', maxMinutes: 6 },
   { id: 'hosted_verify', label: 'hosted Playwright identity/factions/AI', maxMinutes: 20 },
   { id: 'hosted_demo_integrity', label: 'hosted demo feed + explore integrity', maxMinutes: 12 },
@@ -95,6 +96,11 @@ async function runGate(gateId, sha) {
       const r = run('npm run staging:memory:verify', { timeout: 3 * 60_000 });
       const ok = r.code === 0 && r.stdout.includes('"ok": true');
       return { ok, detail: r.stdout.slice(-500) || r.stderr.slice(-300) };
+    }
+    case 'staging_onboarding': {
+      const r = run('npm run staging:onboarding:verify', { timeout: 26 * 60_000 });
+      const ok = r.code === 0 && r.stdout.includes('"ok": true');
+      return { ok, detail: r.stdout.slice(-600) || r.stderr.slice(-300) };
     }
     case 'staging_performance': {
       run('node backend/scripts/wait-staging-api.js', { timeout: 3 * 60_000 });

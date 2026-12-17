@@ -678,6 +678,8 @@ const App: React.FC = () => {
             </div>
             <Suspense fallback={null}>
               <CivilizationWelcomeBanner
+                factionName={user?.faction}
+                zodiacSign={user?.zodiacSign}
                 onOpenExplore={() => navigateTo('explore')}
                 onOpenFactions={() => navigateTo('factions')}
                 onOpenOutrider={() => navigateTo('outrider')}

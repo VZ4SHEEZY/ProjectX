@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Terminal, Lock, Cpu } from 'lucide-react';
 import GlitchButton from './GlitchButton';
 import { API_BASE_URL } from '../config';
@@ -42,6 +42,10 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
   }
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const factionPreview = useMemo(
+    () => (independent || !dateOfBirth ? null : previewFactionFromBirthDate(dateOfBirth)),
+    [independent, dateOfBirth],
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setBootSequence(false), 2000);
@@ -274,9 +278,9 @@ const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess }) => {
                     <p className="text-[9px] text-gray-600 tracking-widest" data-testid="zodiac-assignment-hint">
                       Your zodiac sign assigns your founding faction at account creation (blueprint spec).
                     </p>
-                    {dateOfBirth && previewFactionFromBirthDate(dateOfBirth) && (
+                    {factionPreview && (
                       <p className="text-[10px] text-[#39FF14] font-bold tracking-wide" data-testid="zodiac-faction-preview">
-                        {previewFactionFromBirthDate(dateOfBirth)!.sign} → {previewFactionFromBirthDate(dateOfBirth)!.name}
+                        {factionPreview.sign} → {factionPreview.name}
                       </p>
                     )}
                   </div>

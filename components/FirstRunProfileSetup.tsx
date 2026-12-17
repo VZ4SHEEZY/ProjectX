@@ -30,10 +30,15 @@ const FirstRunProfileSetup: React.FC<Props> = ({ user, onComplete }) => {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '');
 
+  const accent = user.factionColor || '#39FF14';
+
   return <main data-testid="first-run-profile-setup" className="min-h-screen bg-black text-white flex items-center justify-center p-4 font-mono">
-    <section className="w-full max-w-xl border border-[#39FF14]/40 bg-gray-950 p-5 sm:p-8">
-      <p className="text-[#39FF14] text-xs tracking-[.25em] mb-2">PROFILE SETUP</p>
-      <h1 className="text-2xl font-black mb-2">Establish your signal</h1>
+    <section
+      className="w-full max-w-xl bg-gray-950 p-5 sm:p-8 shadow-[0_0_40px_rgba(0,0,0,0.5)]"
+      style={{ border: `1px solid ${accent}66`, boxShadow: `0 0 32px ${accent}14` }}
+    >
+      <p className="text-xs tracking-[.25em] mb-2" style={{ color: accent }}>STEP 2 · PROFILE SETUP</p>
+      <h1 className="text-2xl sm:text-3xl font-black mb-2">Establish your signal</h1>
       <p className="text-sm text-gray-400 mb-4">
         You are aligned with <span className="text-white font-bold">{user.faction || 'Unaffiliated'}</span>
         {user.zodiacSign ? <span className="text-gray-500"> · {user.zodiacSign}</span> : null}.

@@ -301,8 +301,9 @@ const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete, initialFactio
 
           {/* Enter button */}
           <GlitchButton
+            data-testid="faction-reveal-continue"
             onClick={() => onComplete(faction.name)}
-            className="h-16 text-xl px-12"
+            className="h-16 text-xl px-12 min-h-[3.5rem] w-full max-w-sm"
             style={{ borderColor: faction.color, color: faction.color }}
           >
             ENTER THE NETWORK

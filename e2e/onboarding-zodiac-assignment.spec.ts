@@ -13,7 +13,7 @@ test('zodiac birth date assigns faction through signup UI and locks leave', asyn
   await page.getByRole('button', { name: 'CREATE NODE' }).click();
   await expect(page.getByText('ACCESS GRANTED')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('faction-reveal-assigned')).toContainText('QUANTUM VEIL', { timeout: 15_000 });
-  await page.getByRole('button', { name: 'ENTER THE NETWORK' }).click();
+  await page.getByTestId('faction-reveal-continue').click();
   await expect(page.getByTestId('first-run-profile-setup')).toBeVisible({ timeout: 10_000 });
   await page.getByLabel('Display name').fill('Zodiac Tester');
   await page.getByLabel('Bio').fill('Assigned via Aquarius at signup.');
