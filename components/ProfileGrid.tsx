@@ -16,7 +16,7 @@ import ParticipationLedgerPanel from './ParticipationLedgerPanel';
 import { USER_FACING_PROGRESSION_ENABLED } from '../config';
 import { progressionAPI } from '../services/api';
 import { progressionUnlockClassNames } from '../utils/progressionUnlockCosmetics';
-import { normalizeCosmeticsPrefs } from '../utils/applyProgressionCosmetics';
+import { badgePresentation, normalizeCosmeticsPrefs } from '../utils/applyProgressionCosmetics';
 import { notifyParticipationActivity } from '../utils/participationActivity';
 
 interface ProfileGridProps {
@@ -321,18 +321,36 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
         const payload = mine.data?.data || {};
         setV2Modules(payload.modules || []);
         setV2Layout(payload.layout || null);
-        setV2Owner({
+        const ownerBase = {
           ...user,
           ...(payload.profile || {}),
           ...(payload.owner || {}),
           id: user.id,
           _id: user.id,
-        });
+        };
+        const prefs = normalizeCosmeticsPrefs(payload.layout?.progressionCosmetics);
+        if (USER_FACING_PROGRESSION_ENABLED) {
+          try {
+            const progression = await progressionAPI.getUser(String(user.id));
+            const unlocked = progression.data?.data?.unlocks?.unlocked || [];
+            setV2Owner({
+              ...ownerBase,
+              progressionBadge: badgePresentation(prefs, unlocked),
+            });
+          } catch {
+            setV2Owner(ownerBase);
+          }
+        } else {
+          setV2Owner(ownerBase);
+        }
       } catch (err) {
         // silently fail, use props
       }
     };
     void fetchProfile();
+    const onProfileV2Updated = () => void fetchProfile();
+    window.addEventListener('profileV2Updated', onProfileV2Updated);
+    return () => window.removeEventListener('profileV2Updated', onProfileV2Updated);
   }, [user.id]);
 
   // Load user's posts
@@ -435,10 +453,19 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
               {user.username}'s Holo-Deck
               {isEditing && <Layers size={16} className="animate-bounce text-[#FF00FF]" />}
             </h2>
-            <div className="flex items-center gap-3 mt-1">
+            <div className="flex items-center gap-3 mt-1 flex-wrap">
               <p className="text-[10px] text-gray-500 font-mono">
                 FACTION: <span className="text-[#39FF14]">{user.faction || 'UNAFFILIATED'}</span>
               </p>
+              {v2Owner?.progressionBadge && (
+                <p
+                  data-testid="progression-badge"
+                  className="inline-flex items-center gap-1 border border-[#ff00ff]/40 bg-[#ff00ff]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#ff9cf7]"
+                >
+                  <Sparkles size={11} />
+                  {(v2Owner.progressionBadge as { name: string }).name}
+                </p>
+              )}
               <VisitorCounter />
             </div>
           </div>

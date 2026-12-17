@@ -145,9 +145,11 @@ test('live progression: earn Signal Mark, equip in Studio, persist across re-log
   await expect(signalBtn).toBeVisible({ timeout: 45_000 });
   await signalBtn.click();
   await page.getByRole('button', { name: /save & publish/i }).click();
-  await expect(page.getByText(/saved|published/i).first()).toBeVisible({ timeout: 45_000 }).catch(() => undefined);
+  await expect(page.getByText(/profile published/i)).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Close' }).or(page.locator('[aria-label="Close"]')).first().click();
 
   await page.goto('/profile');
+  await page.reload();
   await expect(page.getByTestId('progression-badge')).toContainText(/signal mark/i, { timeout: 45_000 });
   await page.screenshot({ path: `${shotDir}/${testInfo.project.name}-equipped.png`, fullPage: true });
 
