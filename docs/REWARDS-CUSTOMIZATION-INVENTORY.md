@@ -20,7 +20,7 @@
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Live progression worker on staging | **Gated** | `PROGRESSION_OPERATIONS_ENABLED=false` — ledger shows **queued** signals; L1 cosmetics need projection/worker or demo seed |
+| Live progression worker on staging | **On (API shadow worker)** | `npm run staging:progression:enable`; see `docs/STAGING-LIVE-PROGRESSION.md` — product env no longer forces `PROGRESSION_OPERATIONS_ENABLED=false` |
 | Referral payouts | **Not started** | Blueprint Tier 3 — no second financial ledger |
 | NFT / GPS territory | **Deferred** | Epics 5d/5e archived or weight 0 |
 | Production progression rollout | **V2** | Shadow engine proven; operator enables per rollout doc |
@@ -36,7 +36,7 @@
 
 ### Still gated (no duplicate systems)
 
-- Live L1 cosmetic equip for brand-new accounts until projection/worker or demo checkpoint (`PROGRESSION_OPERATIONS_ENABLED=false`).
+- Regression: `npm run staging:live-reward:verify` (hosted earn → equip, no `staging_demonstration`).
 - Referral payouts, NFT/GPS, production progression rollout — unchanged.
 
 ## Profile Studio (canonical)
