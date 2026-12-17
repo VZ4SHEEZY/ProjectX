@@ -6,6 +6,7 @@ const {
   SEPARATION_COPY,
   labelForEventType,
 } = require('./participation-rules');
+const { UNLOCKS } = require('./config');
 
 const PIPELINE_WEIGHT = Object.freeze({
   'creation.published': 5,
@@ -61,9 +62,27 @@ async function getParticipationLedger(userId) {
     };
   }
 
+  const nextCosmeticUnlock = UNLOCKS[0];
+  const firstSignalEarned = pending > 0 || processed > 0;
+  const recognition = {
+    nextCosmeticUnlock: {
+      id: nextCosmeticUnlock.id,
+      level: nextCosmeticUnlock.level,
+      name: nextCosmeticUnlock.name,
+      description: nextCosmeticUnlock.description,
+    },
+    firstSignalEarned,
+    collectiveNote:
+      'Faction war points and collective objectives are separate tallies—personal participation feeds your level and Studio unlocks.',
+    hint: firstSignalEarned
+      ? `You have ${pending + processed} participation signal(s) on record. Profile Studio unlocks apply when progression projection is available (staging may queue without live workers).`
+      : 'Publish, comment, follow, or receive engagement to queue your first signal toward Signal Mark (L1).',
+  };
+
   return {
     presentationVersion: 'participation-ledger-v1',
     beneficiaryId,
+    recognition,
     safeguards: {
       duplicatePrevention: 'Each activity emits a stable eventId; duplicates return the existing outbox row.',
       antiAbuse: 'Velocity, reciprocal rings, sybil, and undisclosed bot signals diminish or reject rewards in policy evaluation.',

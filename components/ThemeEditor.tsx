@@ -505,6 +505,9 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                   <p className="text-xs text-gray-300">
                     Participation rewards earned through legitimate activity. Locked options stay visible as goals—they cannot be forged.
                   </p>
+                  <p className="text-[10px] text-gray-500 border border-white/10 p-2" data-testid="rewards-studio-hint">
+                    Equip earned items here; locked rows show level requirements. Progression accent requires L11 · Signal Mark is L1 on the participation ledger.
+                  </p>
                   <fieldset>
                     <legend className="text-xs text-gray-400 mb-2">Profile badge</legend>
                     <div className="grid gap-2">
@@ -524,9 +527,13 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                             type="button"
                             disabled={locked}
                             onClick={() => setProgressionCosmetics((c) => ({ ...c, activeBadgeId: option.id }))}
+                            data-testid={locked ? `reward-option-locked-${option.id}` : `reward-option-unlocked-${option.id}`}
                             className={`p-2 border text-xs rounded text-left flex items-center justify-between ${active ? "border-[#ff00ff] text-white" : "border-gray-800 text-gray-400"} ${locked ? "opacity-40" : ""}`}
                           >
-                            {option.label}
+                            <span>
+                              {option.label}
+                              {locked && <span className="block text-[9px] text-gray-600 mt-0.5">Locked · earn via participation</span>}
+                            </span>
                             {locked ? <LockKeyhole size={12} /> : <Check size={12} className="text-[#39FF14]" />}
                           </button>
                         );

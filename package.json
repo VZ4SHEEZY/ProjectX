@@ -37,6 +37,9 @@
     "staging:revision:check": "node backend/scripts/verify-staging-revision-parity.js",
     "staging:memory:verify": "node backend/scripts/verify-staging-ai-memory-continuity.js",
     "staging:onboarding:verify": "node backend/scripts/verify-staging-onboarding-journey.js",
+    "staging:rewards:verify": "node backend/scripts/verify-staging-rewards-journey.js",
+    "staging:runtime:verify": "node backend/scripts/verify-staging-runtime-restart.js",
+    "staging:outrider:scheduler:verify": "node backend/scripts/verify-staging-outrider-scheduler-sustained.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
     "test:e2e:install": "node node_modules/playwright/cli.js install chromium"
   },

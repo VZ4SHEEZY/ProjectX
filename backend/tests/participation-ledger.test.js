@@ -43,4 +43,6 @@ test('participation ledger summarizes beneficiary outbox rows', async () => {
   assert.equal(ledger.recentActivity.length, 2);
   assert.ok(ledger.earningRules.length >= 4);
   assert.ok(ledger.pipelineEstimate?.approximatePoints >= 5);
+  assert.equal(ledger.recognition.firstSignalEarned, true);
+  assert.equal(ledger.recognition.nextCosmeticUnlock.id, 'signal_mark');
 });

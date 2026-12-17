@@ -9,6 +9,12 @@ type Ledger = {
   earningRules: Array<{ id: string; label: string; detail: string }>;
   separation: { participation: string; referral: string; tips: string };
   pipelineEstimate?: { approximatePoints: number; disclaimer: string } | null;
+  recognition?: {
+    nextCosmeticUnlock: { id: string; level: number; name: string; description: string };
+    firstSignalEarned: boolean;
+    collectiveNote: string;
+    hint: string;
+  };
   safeguards: { duplicatePrevention: string; antiAbuse: string; workerState: 'live' | 'processing_queued' | 'queued_only' };
 };
 
@@ -83,7 +89,19 @@ const ParticipationLedgerPanel: React.FC<{ ownProfile?: boolean }> = ({ ownProfi
               </span>
             )}
           </div>
-          {!hasActivity && (
+          {data.recognition && (
+            <div className="mt-3 border border-[#ff00ff]/20 bg-[#ff00ff]/5 px-3 py-3" data-testid="participation-recognition-path">
+              <p className="text-[10px] uppercase tracking-widest text-[#ff9cf7]">Next unlock · L{data.recognition.nextCosmeticUnlock.level}</p>
+              <p className="mt-1 text-sm font-bold text-white">{data.recognition.nextCosmeticUnlock.name}</p>
+              <p className="mt-1 text-xs text-gray-400">{data.recognition.hint}</p>
+              {data.recognition.firstSignalEarned && (
+                <p className="mt-2 text-[10px] text-[#39FF14] font-bold uppercase tracking-wide" data-testid="first-participation-signal">
+                  First participation signal recorded
+                </p>
+              )}
+            </div>
+          )}
+          {!hasActivity && !data.recognition?.firstSignalEarned && (
             <p className="mt-3 text-sm text-gray-300">Post, follow creators, and join conversations to earn non-monetary unlocks.</p>
           )}
           {data.recentActivity.length > 0 && (
