@@ -22,6 +22,7 @@
     "staging:product:env": "node backend/scripts/apply-render-staging-product-env.js",
     "staging:progression:enable": "node backend/scripts/apply-render-staging-progression-worker.js",
     "staging:progression:verify": "node backend/scripts/verify-staging-progression-worker.js",
+    "staging:live-reward:verify": "node backend/scripts/verify-staging-live-reward-loop.js",
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
     "staging:demo:seed": "node backend/scripts/run-staging-demo-dataset.js",
     "staging:demo:additive": "node backend/scripts/run-staging-demo-additive.js",

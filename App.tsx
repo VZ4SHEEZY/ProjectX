@@ -762,6 +762,7 @@ const App: React.FC = () => {
                onUsernameClick={handleViewUserProfile}
                onOpenAdmin={() => setIsAdminOpen(true)}
                onEditSubscriptionTiers={() => setIsSubscriptionTiersOpen(true)}
+               onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
              />
           </div>
         )}

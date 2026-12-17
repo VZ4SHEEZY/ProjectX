@@ -25,7 +25,8 @@ async function main() {
     USER_FACING_PROGRESSION_ENABLED: 'true',
     VITE_USER_FACING_PROGRESSION_ENABLED: 'true',
     PROGRESSION_ROLLOUT_STAGE: '4',
-    PROGRESSION_OPERATIONS_ENABLED: 'false',
+    // Keep in sync with apply-render-staging-progression-worker.js — buyer demo uses live outbox processing, not demo projection seeds.
+    PROGRESSION_OPERATIONS_ENABLED: 'true',
     OUTRIDER_ENABLED: 'true',
     OUTRIDER_OBSERVER_ENABLED: 'true',
     OUTRIDER_ENV: 'staging',

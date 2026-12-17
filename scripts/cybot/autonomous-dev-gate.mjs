@@ -24,6 +24,7 @@ const GATES = [
   { id: 'staging_memory_continuity', label: 'AI bond and Outrider memory continuity', maxMinutes: 4 },
   { id: 'staging_onboarding', label: 'hosted new-user onboarding journey', maxMinutes: 28 },
   { id: 'staging_rewards', label: 'rewards participation + outrider sustain', maxMinutes: 45 },
+  { id: 'staging_live_reward', label: 'live progression earn-equip loop', maxMinutes: 22 },
   { id: 'staging_performance', label: 'staging API benchmark capture', maxMinutes: 6 },
   { id: 'hosted_verify', label: 'hosted Playwright identity/factions/AI', maxMinutes: 20 },
   { id: 'hosted_demo_integrity', label: 'hosted demo feed + explore integrity', maxMinutes: 12 },
@@ -105,6 +106,11 @@ async function runGate(gateId, sha) {
     }
     case 'staging_rewards': {
       const r = run('npm run staging:rewards:verify', { timeout: 44 * 60_000 });
+      const ok = r.code === 0 && r.stdout.includes('"ok": true');
+      return { ok, detail: r.stdout.slice(-700) || r.stderr.slice(-300) };
+    }
+    case 'staging_live_reward': {
+      const r = run('npm run staging:live-reward:verify', { timeout: 21 * 60_000 });
       const ok = r.code === 0 && r.stdout.includes('"ok": true');
       return { ok, detail: r.stdout.slice(-700) || r.stderr.slice(-300) };
     }
