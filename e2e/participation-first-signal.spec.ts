@@ -1,8 +1,8 @@
 import { test, expect, runtime } from './fixtures';
 
-test('new account queues first participation signal by publishing a post', async ({ monitoredPage: page, request }) => {
+test('new account queues first participation signal by publishing a post', async ({ monitoredPage: page, request }, testInfo) => {
   const data = await runtime();
-  const suffix = `${data.runId}ps`;
+  const suffix = `${data.runId}ps${testInfo.project.name.startsWith('mobile') ? 'm' : 'd'}`;
   const reg = await request.post(`${data.apiURL}/auth/register`, {
     data: {
       username: `signal_${suffix}`,
@@ -36,8 +36,10 @@ test('new account queues first participation signal by publishing a post', async
   await expect(page.getByTestId('participation-recognition-path')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('first-participation-signal')).toBeVisible();
   const studioOpen = page.getByTestId('open-profile-studio').or(page.getByRole('button', { name: /profile studio/i }));
+  await studioOpen.first().scrollIntoViewIfNeeded();
   await studioOpen.first().click();
-  await expect(page.getByTestId('theme-editor-rewards').or(page.locator('.profile-studio-workspace'))).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByTestId('profile-v2-studio')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /^rewards$/i }).click();
+  await expect(page.getByTestId('theme-editor-rewards')).toBeVisible({ timeout: 25_000 });
   await expect(page.getByTestId('reward-option-locked-signal_mark')).toBeVisible();
 });
