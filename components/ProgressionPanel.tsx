@@ -55,7 +55,19 @@ export const ProgressionPanel: React.FC<{ userId: string; spotlightDimensionOver
   if (!USER_FACING_PROGRESSION_ENABLED || state === 'hidden') return null;
   if (state === 'loading' || resolvedUserId !== userId) return <ProgressionStatus message="Syncing progression signal…" />;
   if (state === 'error' || !data) return <ProgressionStatus message="Progression signal is temporarily unavailable." />;
-  if (data.projectionState === 'unavailable') return <section><ProgressionStatus message="Personal progression has not been evaluated yet." /><div data-testid="faction-contribution" className="border border-white/10 bg-black/60 p-4 text-xs text-gray-400">{data.faction.state === 'unaffiliated' ? 'Unaffiliated · Independent. Full personal progression. No faction score is assigned.' : `${data.faction.name} · Faction contribution is separate from personal progression.`}</div></section>;
+  if (data.projectionState === 'unavailable') return (
+    <section data-testid="progression-onboarding-hint">
+      <ProgressionStatus message="Personal progression has not been evaluated yet." />
+      <p className="mt-3 text-xs text-gray-300 border border-[#39FF14]/20 bg-[#39FF14]/5 px-3 py-3">
+        Earn your first unlocks through legitimate participation—likes, comments, posts, and profile depth feed the participation pipeline. Rewards are never purchased; they reflect real activity.
+      </p>
+      <div data-testid="faction-contribution" className="mt-3 border border-white/10 bg-black/60 p-4 text-xs text-gray-400">
+        {data.faction.state === 'unaffiliated'
+          ? 'Unaffiliated · Independent. Full personal progression. No faction score is assigned.'
+          : `${data.faction.name} · Faction contribution is separate from personal progression.`}
+      </div>
+    </section>
+  );
   const updatedAt = new Date(data.updatedAt);
   const stale = data.freshness.state === 'stale';
   const strongest = [...data.dimensions].sort((a, b) => b.contribution - a.contribution).slice(0, 4);

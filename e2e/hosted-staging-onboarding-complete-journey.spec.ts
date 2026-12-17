@@ -65,6 +65,7 @@ test.describe('Complete zodiac onboarding (staging)', () => {
     await expect(
       page
         .getByTestId('participation-ledger-panel')
+        .or(page.getByTestId('progression-onboarding-hint'))
         .or(page.getByTestId('faction-contribution'))
         .or(page.getByText(/Personal progression has not been evaluated yet/i))
         .first(),
