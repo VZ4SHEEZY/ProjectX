@@ -70,7 +70,7 @@ test('live progression: earn Signal Mark, equip in Studio, persist across re-log
   await page.getByLabel('Display name').fill('Live Reward Initiate');
   await page.getByLabel('Bio').fill('Earned Signal Mark via live staging progression.');
   await page.getByRole('button', { name: 'SAVE & DISCOVER' }).click();
-  await expect(page.getByRole('button', { name: 'HOME' }).first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('heading', { name: 'EXPLORE' })).toBeVisible({ timeout: 90_000 });
 
   const token = await page.evaluate(() => localStorage.getItem('cdToken'));
   const userJson = await page.evaluate(() => localStorage.getItem('cdUser'));
@@ -150,7 +150,7 @@ test('live progression: earn Signal Mark, equip in Studio, persist across re-log
 
   await page.goto('/profile');
   await page.reload();
-  await expect(page.getByTestId('progression-badge')).toContainText(/signal mark/i, { timeout: 45_000 });
+  await expect(page.getByTestId('progression-badge').first()).toContainText(/signal mark/i, { timeout: 45_000 });
   await page.screenshot({ path: `${shotDir}/${testInfo.project.name}-equipped.png`, fullPage: true });
 
   await page.getByTitle('Logout').click();
@@ -161,7 +161,7 @@ test('live progression: earn Signal Mark, equip in Studio, persist across re-log
   await page.getByRole('button', { name: 'ESTABLISH LINK' }).click();
   await expect(page.getByRole('button', { name: 'HOME' }).first()).toBeVisible({ timeout: 90_000 });
   await page.goto('/profile');
-  await expect(page.getByTestId('progression-badge')).toContainText(/signal mark/i, { timeout: 45_000 });
+  await expect(page.getByTestId('progression-badge').first()).toContainText(/signal mark/i, { timeout: 45_000 });
 
   const afterRelogin = await page.request.get(`${stagingApi}/api/progression/users/${userId}`, {
     headers: { Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('cdToken'))}` },
