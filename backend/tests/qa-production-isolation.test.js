@@ -9,9 +9,27 @@ const request = require('supertest');
 
 const serverSource = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 const qaSource = fs.readFileSync(path.join(__dirname, '..', 'routes', 'qa.js'), 'utf8');
+const {
+  isIsolatedPlaywrightBackend,
+  shouldSkipApplicationRateLimit,
+} = require('../config/env');
 
 test('server mounts /api/qa only when QA_E2E_ENABLED and not production', () => {
   assert.match(serverSource, /QA_E2E_ENABLED === 'true' && process\.env\.NODE_ENV !== 'production'/);
+});
+
+test('application rate limit bypass is isolated Playwright (test env) only', () => {
+  assert.match(serverSource, /shouldSkipApplicationRateLimit/);
+  assert.doesNotMatch(serverSource, /QA_E2E_ENABLED === 'true'\s*\)/);
+  const opts = { method: 'OPTIONS' };
+  const get = { method: 'GET' };
+  assert.equal(isIsolatedPlaywrightBackend({ QA_E2E_ENABLED: 'true', NODE_ENV: 'test' }), true);
+  assert.equal(isIsolatedPlaywrightBackend({ QA_E2E_ENABLED: 'true', NODE_ENV: 'staging' }), false);
+  assert.equal(isIsolatedPlaywrightBackend({ QA_E2E_ENABLED: 'true', NODE_ENV: 'production' }), false);
+  assert.equal(isIsolatedPlaywrightBackend({ QA_E2E_ENABLED: 'false', NODE_ENV: 'test' }), false);
+  assert.equal(shouldSkipApplicationRateLimit(opts, { QA_E2E_ENABLED: 'true', NODE_ENV: 'staging' }), true);
+  assert.equal(shouldSkipApplicationRateLimit(get, { QA_E2E_ENABLED: 'true', NODE_ENV: 'staging' }), false);
+  assert.equal(shouldSkipApplicationRateLimit(get, { QA_E2E_ENABLED: 'true', NODE_ENV: 'test' }), true);
 });
 
 test('platform-owner-bootstrap handler rejects production NODE_ENV', () => {

@@ -9,7 +9,7 @@ const jwt = require('jsonwebtoken');
 const User = require('./models/User');
 const { protect } = require('./middleware/auth');
 const { requireAdmin } = require('./middleware/admin');
-const { validateEnv, createCorsOrigin } = require('./config/env');
+const { validateEnv, createCorsOrigin, shouldSkipApplicationRateLimit } = require('./config/env');
 const { registerAuthorizedSocketHandlers } = require('./services/socketAuthorization');
 const observability = require('./services/observability');
 const { startShadowWorker } = require('./progression/runtime/worker');
@@ -42,21 +42,22 @@ app.use(helmet({
 // limiter so infrastructure health checks cannot make a healthy instance fail.
 app.get('/api/health', require('./routes/health'));
 
+// CORS before rate limiting so preflight and throttled responses still carry ACAO headers.
+app.use(cors({
+  origin: corsOrigin,
+  credentials: true
+}));
+
 // Rate limiting (hosted E2E + mobile/desktop projects can burst past 100/15m on staging)
 const defaultRateLimitMax = process.env.NODE_ENV === 'staging' ? 500 : 100;
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: Number.parseInt(process.env.RATE_LIMIT_MAX || String(defaultRateLimitMax), 10),
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  skip: (req) => shouldSkipApplicationRateLimit(req),
 });
 app.use(limiter);
-
-// CORS
-app.use(cors({
-  origin: corsOrigin,
-  credentials: true
-}));
 
 // Body parsing
 app.use(express.json({ limit: '1mb' }));

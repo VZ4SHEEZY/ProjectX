@@ -43,4 +43,17 @@ const createCorsOrigin = (env = process.env) => {
   };
 };
 
-module.exports = { validateEnv, allowedOrigins, createCorsOrigin };
+/** Loopback Playwright only: ephemeral Mongo + QA seed (`isolated-environment.mjs` sets NODE_ENV=test). */
+const isIsolatedPlaywrightBackend = (env = process.env) =>
+  env.QA_E2E_ENABLED === 'true' && env.NODE_ENV === 'test';
+
+const shouldSkipApplicationRateLimit = (req, env = process.env) =>
+  req.method === 'OPTIONS' || isIsolatedPlaywrightBackend(env);
+
+module.exports = {
+  validateEnv,
+  allowedOrigins,
+  createCorsOrigin,
+  isIsolatedPlaywrightBackend,
+  shouldSkipApplicationRateLimit,
+};

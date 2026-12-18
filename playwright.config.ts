@@ -7,7 +7,11 @@ const frontendURL = `http://127.0.0.1:${process.env.E2E_FRONTEND_PORT || '4173'}
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: [/hosted-staging/],
+  testIgnore: [
+    /hosted-staging/,
+    /capture-staging-screenshots\.spec\.ts$/,
+    /visual-regression-hosted-staging\.spec\.ts$/,
+  ],
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
