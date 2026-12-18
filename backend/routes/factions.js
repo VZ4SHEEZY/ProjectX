@@ -21,28 +21,40 @@ const { listObjectivesForFaction, publicObjectiveView } = require('../services/f
 
 const router = express.Router();
 
-async function enrichObjectiveContributorLabels(objectives) {
+async function enrichObjectiveContributorLabels(objectives, viewerId) {
+  const viewerKey = viewerId ? String(viewerId) : null;
   const ids = new Set();
   for (const objective of objectives) {
     for (const row of objective.topContributors || []) ids.add(row.userId);
   }
-  if (!ids.size) return objectives;
-  const users = await User.find({ _id: { $in: [...ids] } })
-    .select('username displayName avatar isAiActor')
-    .lean();
+  const users = ids.size
+    ? await User.find({ _id: { $in: [...ids] } })
+      .select('username displayName avatar isAiActor')
+      .lean()
+    : [];
   const byId = Object.fromEntries(users.map(u => [String(u._id), publicUserProjection(u)]));
-  return objectives.map(objective => ({
-    ...objective,
-    topContributors: (objective.topContributors || []).map(row => {
+  return objectives.map((objective) => {
+    const topContributors = (objective.topContributors || []).map((row, index) => {
       const profile = byId[row.userId];
+      const isViewer = Boolean(viewerKey && row.userId === viewerKey);
       return {
         ...row,
         username: profile?.username || null,
         displayName: profile?.displayName || null,
         isAiActor: profile?.isAiActor === true,
+        isViewer,
+        rank: index + 1,
       };
-    }),
-  }));
+    });
+    const viewerRow = viewerKey ? topContributors.find((row) => row.isViewer) : null;
+    return {
+      ...objective,
+      topContributors,
+      viewerRecognition: viewerRow
+        ? { rank: viewerRow.rank, points: viewerRow.points, source: viewerRow.source || null }
+        : null,
+    };
+  });
 }
 
 function mapFactionWorldEventRow(event) {
@@ -325,6 +337,7 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
         },
         collectiveObjectives: await enrichObjectiveContributorLabels(
           (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
+          summary.relationship === 'member' ? req.user?._id : null,
         ),
       },
     });
