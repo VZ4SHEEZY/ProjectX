@@ -1,45 +1,50 @@
 {
-  "ok": false,
-  "generatedAt": "2026-12-18T06:11:15.980Z",
+  "ok": true,
+  "generatedAt": "2026-12-18T08:47:22.093Z",
   "api": "https://cyberdope-api-staging.onrender.com",
   "route": "/api/posts/feed/foryou?page=1&limit=20",
-  "optimizationNote": "lean+select feed queries (76577d0)",
+  "optimizationNote": "lean+select feed queries (76577d0); private Cache-Control max-age=15 on feed routes (e606a6c)",
+  "baselineMedianMs": null,
+  "comparableNote": "First warm samples after e606a6c API deploy; repeat navigations may benefit from private browser cache within 15s.",
   "samples": [
     {
       "status": 200,
-      "durationMs": 3396,
+      "durationMs": 2704,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13550
+      "payloadBytes": 13533
     },
     {
       "status": 200,
-      "durationMs": 2781,
+      "durationMs": 2702,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13550
+      "payloadBytes": 13533
     },
     {
       "status": 200,
-      "durationMs": 2605,
+      "durationMs": 2592,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13550
+      "payloadBytes": 13533
     },
     {
-      "status": 502,
-      "durationMs": 157,
+      "status": 200,
+      "durationMs": 2397,
       "routing": null,
-      "payloadBytes": 0
+      "count": 20,
+      "payloadBytes": 13533
     },
     {
-      "status": 503,
-      "durationMs": 187,
-      "routing": "hibernate-wake-error",
-      "payloadBytes": 0
+      "status": 200,
+      "durationMs": 2324,
+      "routing": null,
+      "count": 20,
+      "payloadBytes": 13533
     }
   ],
-  "medianDurationMs": 2605,
-  "maxDurationMs": 3396,
-  "minDurationMs": 157
+  "medianDurationMs": 2592,
+  "maxDurationMs": 2704,
+  "minDurationMs": 2324,
+  "successSampleCount": 5
 }

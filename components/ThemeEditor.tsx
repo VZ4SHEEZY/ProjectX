@@ -49,6 +49,7 @@ import { PROFILE_MODULE_REGISTRY, ProfileV2Module } from "./ProfileV2Modules";
 import ProfileV2Modules from "./ProfileV2Modules";
 import TopFriendsEditor from "./TopFriendsEditor";
 import RelationshipManager from "./RelationshipManager";
+import RewardsGlossaryStrip from "./RewardsGlossaryStrip";
 import {
   FactionInfluence,
   ProfileThemeTokens,
@@ -513,6 +514,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
             <>
               {tab === "rewards" && (
                 <div className="space-y-5" data-testid="theme-editor-rewards">
+                  <RewardsGlossaryStrip />
                   <p className="text-xs text-gray-300">
                     Participation rewards earned through legitimate activity. Locked options stay visible as goals—they cannot be forged.
                   </p>

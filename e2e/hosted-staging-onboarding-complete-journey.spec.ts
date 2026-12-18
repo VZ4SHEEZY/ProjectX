@@ -47,7 +47,7 @@ test.describe('Complete zodiac onboarding (staging)', () => {
     await page.screenshot({ path: `${shotDir}/03-profile-setup-${testInfo.project.name}.png`, fullPage: true });
     await page.getByRole('button', { name: 'SAVE & DISCOVER' }).click();
 
-    await expect(page.getByRole('button', { name: 'HOME' }).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'HOME' }).first()).toBeVisible({ timeout: 120_000 });
     await page.goto('/feed');
     await expect(
       page
@@ -112,7 +112,16 @@ test.describe('Complete zodiac onboarding (staging)', () => {
     await page.goto('/profile');
     await expect(page.getByText(/Quantum Initiate/i).first()).toBeVisible({ timeout: 30_000 });
 
-    await page.goto('/factions/quantum_veil');
+    await wakeHostedStagingApi(page.request);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await page.goto('/factions/quantum_veil');
+      if (await page.getByTestId('faction-destination').isVisible({ timeout: 45_000 }).catch(() => false)) break;
+      if (await page.getByTestId('faction-error-state').isVisible().catch(() => false)) {
+        await wakeHostedStagingApi(page.request);
+        await page.getByRole('button', { name: 'RETRY' }).click();
+      }
+    }
+    await expect(page.getByTestId('faction-destination')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('faction-assignment-locked')).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: `${shotDir}/05-after-relogin-${testInfo.project.name}.png`, fullPage: true });
   });

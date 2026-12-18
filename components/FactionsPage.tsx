@@ -80,10 +80,33 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
   const [list,setList]=useState<FactionSummary[]>([]); const [detail,setDetail]=useState<FactionDetail|null>(null); const [seasonPack,setSeasonPack]=useState<SeasonPack|null>(null); const [state,setState]=useState<'loading'|'ready'|'error'>('loading');
   const [membershipBusy,setMembershipBusy]=useState(false);
   const [membershipNote,setMembershipNote]=useState<string|null>(null);
-  const reloadDetail=()=>{if(!factionKey)return;factionAPI.get(factionKey).then(({data})=>setDetail(data.data)).catch(()=>setState('error'))};
+  const fetchDetailWithRetry = async (key: string) => {
+    const maxAttempts = 4;
+    let lastErr: unknown;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        const { data } = await factionAPI.get(key);
+        return data.data as FactionDetail;
+      } catch (err) {
+        lastErr = err;
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        const retryable = !status || status >= 500;
+        if (attempt < maxAttempts - 1 && retryable) {
+          await new Promise((r) => setTimeout(r, 3500 * (attempt + 1)));
+          continue;
+        }
+        throw lastErr;
+      }
+    }
+    throw lastErr;
+  };
+  const reloadDetail = () => {
+    if (!factionKey) return;
+    fetchDetailWithRetry(factionKey).then(setDetail).catch(() => setState('error'));
+  };
   const handleJoin=async()=>{if(!factionKey||membershipBusy)return;setMembershipBusy(true);setMembershipNote(null);try{const {data}=await factionAPI.join(factionKey);setMembershipNote(data.data?.outcome==='already_member'?'You are already aligned with this faction.':'Welcome—membership is now active on your profile.');reloadDetail();window.dispatchEvent(new Event('profileV2Updated'));}catch(err:any){setMembershipNote(err?.response?.data?.message||'Could not join faction.');}finally{setMembershipBusy(false);}};
   const handleLeave=async()=>{if(!factionKey||membershipBusy)return;setMembershipBusy(true);setMembershipNote(null);try{await factionAPI.leave(factionKey);setMembershipNote('You left this faction. Personal progression is unchanged.');reloadDetail();window.dispatchEvent(new Event('profileV2Updated'));}catch(err:any){setMembershipNote(err?.response?.data?.message||'Could not leave faction.');}finally{setMembershipBusy(false);}};
-  useEffect(()=>{let active=true;setState('loading');setMembershipNote(null);if(factionKey){factionAPI.get(factionKey).then(({data})=>{if(active){setDetail(data.data);setState('ready')}}).catch(()=>active&&setState('error'))}else{Promise.all([factionAPI.list(),factionAPI.civilizationSeason()]).then(([listRes,seasonRes])=>{if(active){setList(listRes.data.data||[]);setSeasonPack(seasonRes.data.data);setState('ready')}}).catch(()=>active&&setState('error'))}return()=>{active=false}},[factionKey]);
+  useEffect(()=>{let active=true;setState('loading');setMembershipNote(null);if(factionKey){fetchDetailWithRetry(factionKey).then((row)=>{if(active){setDetail(row);setState('ready')}}).catch(()=>active&&setState('error'))}else{Promise.all([factionAPI.list(),factionAPI.civilizationSeason()]).then(([listRes,seasonRes])=>{if(active){setList(listRes.data.data||[]);setSeasonPack(seasonRes.data.data);setState('ready')}}).catch(()=>active&&setState('error'))}return()=>{active=false}},[factionKey]);
   if(state==='loading')return <SurfaceLoader message="Tuning faction signals…" />;
   if(state==='error')return <div data-testid="faction-error-state" className="mx-auto max-w-xl p-8 text-center border border-red-500/30 bg-red-950/20"><p className="text-white font-bold">Could not load factions</p><p className="mt-2 text-sm text-gray-400">Check your connection, then try again.</p><button type="button" onClick={()=>window.location.reload()} className="mt-4 min-h-11 px-6 text-xs font-bold border border-[#39FF14] text-[#39FF14]">RETRY</button><button type="button" onClick={onBack} className="mt-3 block w-full text-xs text-gray-500 hover:text-white">Back to directory</button></div>;
   if(!factionKey)return <div className="mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-12">
@@ -129,10 +152,10 @@ const FactionsPage:React.FC<{currentUser:User; factionKey?:string|null; onOpen:(
         </ul>}
         <div className="mt-5 flex flex-wrap gap-3 items-center">
           {detail.relationship==='member'?(
-            detail.canLeaveFaction!==false?(
-            <button type="button" disabled={membershipBusy} onClick={handleLeave} data-testid="faction-leave-button" className="min-h-11 px-6 text-xs font-bold border border-white/30 text-white hover:border-red-400 hover:text-red-300 disabled:opacity-50">Leave faction</button>
-            ):(
+            detail.factionAssignmentLocked || detail.canLeaveFaction === false ?(
             <p className="text-xs text-gray-400" data-testid="faction-assignment-locked">Your founding faction was assigned at signup from your zodiac sign and cannot be changed.</p>
+            ):(
+            <button type="button" disabled={membershipBusy} onClick={handleLeave} data-testid="faction-leave-button" className="min-h-11 px-6 text-xs font-bold border border-white/30 text-white hover:border-red-400 hover:text-red-300 disabled:opacity-50">Leave faction</button>
             )
           ):detail.relationship==='unaffiliated'?(
             <button type="button" disabled={membershipBusy} onClick={handleJoin} data-testid="faction-join-button" className="min-h-11 px-6 text-xs font-bold border border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14]/10 disabled:opacity-50">Join this faction</button>
