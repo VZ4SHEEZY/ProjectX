@@ -1,50 +1,50 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-18T08:47:22.093Z",
+  "generatedAt": "2026-12-18T09:28:01.570Z",
   "api": "https://cyberdope-api-staging.onrender.com",
   "route": "/api/posts/feed/foryou?page=1&limit=20",
-  "optimizationNote": "lean+select feed queries (76577d0); private Cache-Control max-age=15 on feed routes (e606a6c)",
-  "baselineMedianMs": null,
-  "comparableNote": "First warm samples after e606a6c API deploy; repeat navigations may benefit from private browser cache within 15s.",
+  "optimizationNote": "lean+select + batched public feed auth",
+  "warmTargetMs": 2000,
+  "meetsWarmTarget": false,
   "samples": [
     {
       "status": 200,
-      "durationMs": 2704,
+      "durationMs": 1765,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13533
+      "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2702,
+      "durationMs": 1741,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13533
+      "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2592,
+      "durationMs": 2356,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13533
+      "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2397,
+      "durationMs": 3983,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13533
+      "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2324,
+      "durationMs": 2794,
       "routing": null,
       "count": 20,
-      "payloadBytes": 13533
+      "payloadBytes": 13113
     }
   ],
-  "medianDurationMs": 2592,
-  "maxDurationMs": 2704,
-  "minDurationMs": 2324,
+  "medianDurationMs": 2356,
+  "maxDurationMs": 3983,
+  "minDurationMs": 1741,
   "successSampleCount": 5
 }

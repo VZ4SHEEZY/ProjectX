@@ -38,6 +38,7 @@ async function main() {
     checks.inhabitantsTransport &&
     checks.inhabitantCount >= 20 &&
     checks.relationshipsTransport &&
+    checks.relationshipCount >= 1 &&
     checks.feedTransport &&
     checks.feedEventCount >= 3 &&
     (checks.feedHasMirror || checks.feedHasAgent) &&

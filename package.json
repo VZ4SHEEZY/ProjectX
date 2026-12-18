@@ -44,6 +44,7 @@
     "staging:runtime:verify": "node backend/scripts/verify-staging-runtime-restart.js",
     "staging:outrider:scheduler:verify": "node backend/scripts/verify-staging-outrider-scheduler-sustained.js",
     "staging:outrider:civilization:verify": "node backend/scripts/verify-staging-outrider-civilization-depth.js",
+    "staging:outrider:bonds:reconcile": "node backend/scripts/reconcile-staging-outrider-bonds.js",
     "staging:web3:status": "node backend/scripts/staging-web3-status.js",
     "test:e2e:install": "node node_modules/playwright/cli.js install chromium"
   },

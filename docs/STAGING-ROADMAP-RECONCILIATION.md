@@ -1,6 +1,7 @@
 # Staging roadmap reconciliation (buyer-ready)
 
-**Checkpoint:** `94b1b42` screenshots · active dev on feed perf + CI fix (see below).  
+**Checkpoint:** `4dfbbfb` (CI green) + bonds reconcile script on staging DB.  
+**Session hours (2026-12-18):** ~3.5h this pass · **Remaining:** ~15–35h polish (consistent sub-2s feed, relationship richness in UI, DM/notifications depth, referral policy docs).  
 **Staging:** [app](https://cyberdope-staging.vercel.app) · [API health](https://cyberdope-api-staging.onrender.com/api/health)
 
 ## Verified gates (this session)

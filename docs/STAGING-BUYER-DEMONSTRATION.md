@@ -30,4 +30,9 @@ node backend/scripts/verify-staging-feed-performance.js
 
 ## Screenshots
 
-Captured via hosted Playwright (`e2e/playwright.hosted-staging.config.ts`): onboarding journey, live-reward equipped state, rewards-first-signal — under `docs/screenshots/`.
+Captured via hosted Playwright (`e2e/playwright.hosted-staging.config.ts`):
+
+- Onboarding journey, live-reward equipped state, rewards-first-signal — `docs/screenshots/onboarding-journey/`, `docs/screenshots/live-reward-loop/`, `docs/screenshots/rewards-first-signal-*.png`
+- Full buyer gallery (feed → Outrider → messages) — `docs/screenshots/buyer-demo-2026-12-18/` (`npm run test:e2e:hosted-staging -- e2e/capture-staging-screenshots.spec.ts` with `SCREENSHOT_MILESTONE_DIR` set)
+
+Civilization depth gate: `npm run staging:outrider:civilization:verify` (inhabitants, bonds, leader memory, objectives — not scheduler-only).
