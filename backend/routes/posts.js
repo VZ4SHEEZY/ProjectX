@@ -118,11 +118,12 @@ router.get('/feed/foryou', protect, async (req, res) => {
     const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
     const [posts, total] = await Promise.all([
       Post.find(query)
-        .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author')
+        .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
         .populate('author', authorFields)
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Post.countDocuments(query),
     ]);
 
@@ -179,11 +180,14 @@ router.get('/feed/following', protect, async (req, res) => {
       query.isNSFW = false;
     }
 
+    const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
     const posts = await Post.find(query)
-      .populate('author', 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive')
+      .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
+      .populate('author', authorFields)
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
     const total = await Post.countDocuments(query);
@@ -236,11 +240,14 @@ router.get('/feed/faction', protect, async (req, res) => {
       query.isNSFW = false;
     }
 
+    const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
     const posts = await Post.find(query)
-      .populate('author', 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive')
+      .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
+      .populate('author', authorFields)
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
     const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
 
@@ -248,10 +255,10 @@ router.get('/feed/faction', protect, async (req, res) => {
 
     res.json({
       success: true,
-      count: posts.length,
+      count: postsWithAccess.length,
       total: count,
       totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page),
+      currentPage: page,
       hasMore: skip + posts.length < count,
       data: postsWithAccess
     });

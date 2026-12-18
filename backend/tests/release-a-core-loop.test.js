@@ -100,6 +100,10 @@ test('primary feeds page without duplicate records and return bounded metadata',
   assert.equal(first.body.data.length, 2); assert.equal(first.body.hasMore, true);
   assert.equal(second.body.currentPage, 2);
   assert.equal(new Set([...first.body.data, ...second.body.data].map(post => post._id)).size, 4);
+  const sample = first.body.data[0];
+  assert.equal(sample.canAccess, true);
+  assert.equal(typeof sample.author.username, 'string');
+  assert.equal(sample.author.email, undefined);
 });
 
 test('autocomplete returns bounded distinct hashtags without the distinct-limit failure', async () => {
