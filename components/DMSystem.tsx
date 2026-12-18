@@ -31,6 +31,7 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [searchText, setSearchText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [listError, setListError] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [showSearch, setShowSearch] = useState(false);
 
@@ -43,14 +44,26 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
 
   const loadConversations = async () => {
     setIsLoading(true);
+    setListError('');
     try {
       const response = await messageAPI.getConversations();
       setConversations(response.data?.data || []);
     } catch (error) {
       console.error('Failed to load conversations:', error);
+      setListError('Messages could not load. Check your connection and retry.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const formatWhen = (iso?: string) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const diff = Date.now() - d.getTime();
+    if (diff < 60_000) return 'Just now';
+    if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
+    if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h`;
+    return d.toLocaleDateString();
   };
 
   const handleSearch = async (text: string) => {
@@ -129,6 +142,14 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
 
         {/* Conversation List / Search Results */}
         <div className="flex-1 overflow-y-auto">
+          {listError && (
+            <div className="m-4 border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-100" role="alert">
+              {listError}
+              <button type="button" onClick={() => void loadConversations()} className="mt-2 block min-h-11 font-bold text-[#39FF14]">
+                Retry
+              </button>
+            </div>
+          )}
           {showSearch && searchText.trim().length >= 2 ? (
             // Search Results
             searchResults.length === 0 ? (
@@ -188,11 +209,14 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm font-medium truncate">
-                        {conv.username}
-                      </p>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-white text-sm font-medium truncate">{conv.username}</p>
+                        {conv.lastMessageTime && (
+                          <span className="shrink-0 text-[10px] text-gray-600 tabular-nums">{formatWhen(conv.lastMessageTime)}</span>
+                        )}
+                      </div>
                       {conv.lastMessage && (
-                        <p className="text-gray-500 text-xs truncate">
+                        <p className="text-gray-500 text-xs truncate mt-0.5">
                           {conv.lastMessage}
                         </p>
                       )}

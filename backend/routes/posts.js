@@ -6,7 +6,8 @@ const { protect, optionalAuth, requireAgeVerified } = require('../middleware/aut
 const { createNotification } = require('./notifications');
 const Notification = require('../models/Notification');
 const ContentView = require('../models/ContentView');
-const { hasVerifiedAge, canViewPost, publicUserProjection, publicPostProjection } = require('../services/accessPolicy');
+const { hasVerifiedAge, canViewPost, canViewProfile, publicUserProjection, publicPostProjection } = require('../services/accessPolicy');
+const { id, isBlockedEitherWay } = require('../services/relationshipPolicy');
 const { hasPlatformRole, auditPlatformAction } = require('../services/platformAuthorization');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 
@@ -19,6 +20,49 @@ async function filterAuthorizedPosts(viewer, posts) {
   for (const post of posts) if ((await canViewPost(viewer, post, post.author)).allowed) {
     const value = publicPostProjection(post);
     allowed.push(value);
+  }
+  return allowed;
+}
+
+/** Batched block checks per author — avoids N×canViewPost DB fan-out on public feeds. */
+async function filterPublicVisibilityFeedPosts(viewer, posts) {
+  if (!posts.length) return [];
+  const viewerId = id(viewer);
+  const uniqueAuthors = new Map();
+  for (const post of posts) {
+    const owner = post.author;
+    const ownerId = id(owner);
+    if (ownerId && !uniqueAuthors.has(ownerId)) uniqueAuthors.set(ownerId, owner);
+  }
+  const blockedAuthors = new Set();
+  await Promise.all(
+    [...uniqueAuthors.keys()].map(async (ownerId) => {
+      if (!viewerId || ownerId === viewerId) return;
+      if (await isBlockedEitherWay(viewerId, ownerId)) blockedAuthors.add(ownerId);
+    }),
+  );
+  const profileCache = new Map();
+  const allowed = [];
+  for (const post of posts) {
+    const owner = post.author;
+    const ownerId = id(owner);
+    if (!ownerId || owner?.isActive === false) continue;
+    if (blockedAuthors.has(ownerId)) continue;
+    if (post.isNSFW && !hasVerifiedAge(viewer)) continue;
+    let profileOk = profileCache.get(ownerId);
+    if (profileOk === undefined) {
+      const profile = await canViewProfile(viewer, owner);
+      profileOk = profile.allowed;
+      profileCache.set(ownerId, profileOk);
+    }
+    if (!profileOk) continue;
+    const visibility = post.visibility || 'public';
+    if (visibility === 'public' || visibility === 'free') {
+      allowed.push(publicPostProjection(post));
+      continue;
+    }
+    const check = await canViewPost(viewer, post, owner);
+    if (check.allowed) allowed.push(publicPostProjection(post));
   }
   return allowed;
 }
@@ -120,27 +164,25 @@ router.get('/feed/foryou', protect, async (req, res) => {
     }
 
     const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
-    const [posts, total] = await Promise.all([
-      Post.find(query)
-        .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
-        .populate('author', authorFields)
-        .sort({ createdAt: -1, _id: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
-      Post.countDocuments(query),
-    ]);
+    const posts = await Post.find(query)
+      .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
+      .populate('author', authorFields)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
 
-    const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
+    const postsWithAccess = await filterPublicVisibilityFeedPosts(req.user, posts);
+    const hasMore = posts.length >= limit;
 
     setPrivateFeedCache(res);
     res.json({
       success: true,
       count: postsWithAccess.length,
-      total,
-      totalPages: Math.ceil(total / limit),
+      total: hasMore ? skip + posts.length + 1 : skip + postsWithAccess.length,
+      totalPages: hasMore ? page + 1 : page,
       currentPage: page,
-      hasMore: skip + posts.length < total,
+      hasMore,
       data: postsWithAccess
     });
   } catch (error) {

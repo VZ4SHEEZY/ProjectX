@@ -79,14 +79,19 @@ async function main() {
   const successSamples = samples.filter((s) => s.status === 200);
   const okStatuses = successSamples.length >= Math.ceil(SAMPLES / 2);
   const durations = successSamples.map((s) => s.durationMs);
+  const warmTargetMs = Number(process.env.STAGING_FEED_WARM_TARGET_MS || '2000');
+  const medianDurationMs = durations.length ? Math.round(median(durations)) : null;
+  const meetsWarmTarget = medianDurationMs == null || medianDurationMs <= warmTargetMs;
   const report = {
     ok: okStatuses,
     generatedAt: new Date().toISOString(),
     api: DEFAULT_API,
     route: '/api/posts/feed/foryou?page=1&limit=20',
-    optimizationNote: 'lean+select feed queries (76577d0)',
+    optimizationNote: 'lean+select + batched public feed auth',
+    warmTargetMs,
+    meetsWarmTarget,
     samples,
-    medianDurationMs: durations.length ? Math.round(median(durations)) : null,
+    medianDurationMs,
     maxDurationMs: durations.length ? Math.max(...durations) : null,
     minDurationMs: durations.length ? Math.min(...durations) : null,
     successSampleCount: successSamples.length,

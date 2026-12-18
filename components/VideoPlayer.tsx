@@ -257,8 +257,15 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       )}
 
-      {/* Video Element with Lazy-Load High-Quality on Play */}
-      {videoSrc || video.url ? <video
+      {/* Video or still (staging demo images in Discover) */}
+      {video.postType === 'image' && (videoSrc || video.url) ? (
+        <SecureImage
+          src={video.url || videoSrc}
+          alt={video.description || 'Discover still'}
+          className={`w-full h-full object-cover transition-all duration-500 ${(!decrypted || !unlocked) ? 'blur-2xl opacity-50 scale-110' : 'opacity-100 scale-100'}`}
+        />
+      ) : videoSrc || video.url ? (
+      <video
         ref={videoRef}
         src={authorizedSource}
         poster={authorizedPoster}
@@ -268,7 +275,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         muted={isMuted}
         controls={false}
         className={`w-full h-full object-cover transition-all duration-500 ${(!decrypted || !unlocked) ? 'blur-2xl opacity-50 scale-110' : 'opacity-100 scale-100'}`}
-      /> : <div className="w-full h-full flex items-center justify-center p-8 bg-gray-950 text-center text-lg text-gray-200">
+      />
+      ) : <div className="w-full h-full flex items-center justify-center p-8 bg-gray-950 text-center text-lg text-gray-200">
         {video.description || 'Text post'}
       </div>}
 

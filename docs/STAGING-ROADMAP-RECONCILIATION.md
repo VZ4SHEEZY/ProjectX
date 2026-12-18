@@ -1,6 +1,6 @@
 # Staging roadmap reconciliation (buyer-ready)
 
-**Checkpoint:** `e606a6c` API · frontend promotes with glossary + faction retry (pending Vercel).  
+**Checkpoint:** `94b1b42` screenshots · active dev on feed perf + CI fix (see below).  
 **Staging:** [app](https://cyberdope-staging.vercel.app) · [API health](https://cyberdope-api-staging.onrender.com/api/health)
 
 ## Verified gates (this session)
@@ -11,7 +11,9 @@
 | `staging:outrider:scheduler:verify` | Green (wake-aware civilization feed) |
 | `staging:feed:performance` | Median ~2.6s for-you warm (5/5 samples 200) |
 | Backend unit tests | 361/361 |
-| `staging:rewards:verify` | Outrider step green; onboarding E2E flaky on Render 503 → mitigated in FE + spec |
+| `staging:rewards:verify` | Green at `c389984` |
+| Isolated Playwright CI (`c389984`) | **Failed:** `release-readiness.spec.ts` strict-mode collision — Discover rail shared copy “Live desktop preview” with Profile Studio → **fixed** by scoping studio locator + renaming rail kicker |
+| Feed warm median | ~2.6s (target ≤2s) — batched public-feed auth + skip `countDocuments` on for-you in progress |
 
 ## Buyer-demo ready
 

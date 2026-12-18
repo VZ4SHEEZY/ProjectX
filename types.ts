@@ -74,6 +74,8 @@ export interface Video {
   tags: string[];
   createdAt?: string;
   views?: number;
+  /** Post type from API — image posts render as stills on staging Discover. */
+  postType?: string;
 }
 export enum WidgetType {
   BIO = 'BIO',

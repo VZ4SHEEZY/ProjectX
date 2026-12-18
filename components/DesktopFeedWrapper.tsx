@@ -111,7 +111,7 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
               {feedChannelLabel[feedLabel]}
             </p>
             <p className="desktop-discovery-meta mt-1 tracking-widest truncate uppercase">
-              Live desktop preview · neural link active
+              Discover transmission · signal live
               {signalAge ? ` · ${signalAge}` : ''}
             </p>
           </div>

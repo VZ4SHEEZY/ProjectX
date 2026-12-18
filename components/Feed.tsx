@@ -152,6 +152,13 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
     return url.includes('gtv-videos-bucket/sample/');
   };
 
+  const isDiscoverSurfaceMedia = (url: string, postType?: string) => {
+    if (isPlayableFeedMedia(url)) return true;
+    if (!IS_STAGING_DEPLOY || !url) return false;
+    if (postType === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url)) return true;
+    return url.includes('picsum.photos') || url.includes('unsplash.com');
+  };
+
   const mapPostToVideo = (post: any): Video => ({
     id: post._id || post.id,
     url: post.mediaUrl || '',
@@ -166,6 +173,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
     price: post.price ? String(post.price) : undefined,
     tags: post.tags || [],
     createdAt: post.createdAt,
+    postType: post.type || 'video',
     user: {
       id: post.author?._id || post.author?.id || '',
       username: post.author?.username || 'Unknown',
@@ -243,7 +251,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
   const visibleVideos = useMemo(() => {
     return apiVideos.filter(video => {
       if (video.isNSFW && !currentUser.isAgeVerified) return false;
-      if (!isPlayableFeedMedia(video.url || '')) return false;
+      if (!isDiscoverSurfaceMedia(video.url || '', video.postType)) return false;
       return true;
     });
   }, [apiVideos, currentUser.isAgeVerified]);
