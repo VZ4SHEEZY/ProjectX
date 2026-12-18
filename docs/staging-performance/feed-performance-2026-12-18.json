@@ -1,50 +1,50 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-18T09:28:01.570Z",
+  "generatedAt": "2026-12-18T10:49:15.229Z",
   "api": "https://cyberdope-api-staging.onrender.com",
   "route": "/api/posts/feed/foryou?page=1&limit=20",
   "optimizationNote": "lean+select + batched public feed auth",
   "warmTargetMs": 2000,
-  "meetsWarmTarget": false,
+  "meetsWarmTarget": true,
   "samples": [
     {
       "status": 200,
-      "durationMs": 1765,
+      "durationMs": 501,
       "routing": null,
       "count": 20,
       "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 1741,
+      "durationMs": 388,
       "routing": null,
       "count": 20,
       "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2356,
+      "durationMs": 395,
       "routing": null,
       "count": 20,
       "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 3983,
+      "durationMs": 395,
       "routing": null,
       "count": 20,
       "payloadBytes": 13113
     },
     {
       "status": 200,
-      "durationMs": 2794,
+      "durationMs": 338,
       "routing": null,
       "count": 20,
       "payloadBytes": 13113
     }
   ],
-  "medianDurationMs": 2356,
-  "maxDurationMs": 3983,
-  "minDurationMs": 1741,
+  "medianDurationMs": 395,
+  "maxDurationMs": 501,
+  "minDurationMs": 338,
   "successSampleCount": 5
 }

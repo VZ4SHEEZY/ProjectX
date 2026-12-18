@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginHostedStaging } from './hosted-staging-login';
+import { wakeHostedStagingApi } from './hosted-staging-wake';
 import path from 'node:path';
 
 const email = process.env.STAGING_LOGIN_EMAIL || '';
@@ -79,10 +80,16 @@ test('capture UX milestone gallery on hosted staging', async ({ page }, testInfo
     await page.screenshot({ path: shot(`${prefix}06b-profile-participation-ledger.png`), fullPage: false });
   }
 
+  await wakeHostedStagingApi(page.request);
   await page.goto('/outrider', { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await expect(page.getByTestId('outrider-glass-ready').or(page.getByRole('heading', { name: 'OUTRIDER' }))).toBeVisible({
-    timeout: 90_000,
-  });
+  const outriderReady = page.getByTestId('outrider-glass-ready');
+  try {
+    await expect(outriderReady).toBeVisible({ timeout: 120_000 });
+  } catch {
+    await wakeHostedStagingApi(page.request);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(outriderReady).toBeVisible({ timeout: 120_000 });
+  }
   await settle(page, 1500);
   await page.screenshot({ path: shot(`${prefix}07-outrider.png`), fullPage: false });
 

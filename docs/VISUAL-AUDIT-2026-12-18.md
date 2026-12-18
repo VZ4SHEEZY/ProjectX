@@ -30,13 +30,13 @@
 
 ## Before / after (meaningful deltas)
 
-Capture paths after deploy (`docs/screenshots/visual-polish-2026-12-18/`):
+Captured galleries @ **`db73865`**:
 
-| Surface | Before (checkpoint `a21154f`) | After |
-|---------|-------------------------------|--------|
-| Explore bonds | [Explore — bonds (before)](https://cyberdope-staging.vercel.app/explore) — flat list | Rich cards @ `/explore` section `explore-agent-relationships` |
-| Notifications | Emoji icons, plain loading | Icon chips + green unread rail — open bell tray while logged in |
-| DM | Plain “Messages” header | “Direct lane” kicker + bubble polish — `/messages` or message icon |
+| Surface | Before (`a21154f` buyer `mobile-03-explore.png` ~29KB placeholder) | After |
+|---------|-----------------------------------------------------------------------|--------|
+| Explore bonds | Flat ID list | `docs/screenshots/buyer-demo-2026-12-18/mobile-03-explore.png` · `…/visual-polish-2026-12-18/desktop-03-explore.png` |
+| Messages | Generic header | `…/mobile-08-messages.png` · `…/desktop-08-messages.png` (Direct lane kicker) |
+| Outrider | — | `…/mobile-07-outrider.png` |
 
 **Direct links (post-deploy revision):**
 
