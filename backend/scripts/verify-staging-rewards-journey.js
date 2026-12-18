@@ -15,11 +15,13 @@ if (wait.status !== 0) {
   process.exit(1);
 }
 
+// Onboarding hosted E2E first while the API is warm from wait-staging-api; long scheduler
+// and participation specs afterward were flaking the final onboarding_gate when run last.
 const checks = [
+  ['onboarding_gate', () => run('npm', ['run', 'staging:onboarding:verify'], 28 * 60_000)],
   ['runtime_restart', () => run('node', ['backend/scripts/verify-staging-runtime-restart.js'], 3 * 60_000)],
   ['outrider_scheduler_feed', () => run('node', ['backend/scripts/verify-staging-outrider-scheduler-sustained.js'], 4 * 60_000)],
   ['first_participation_e2e', () => run('npm', ['run', 'test:e2e:hosted-staging', '--', 'e2e/hosted-staging-first-participation.spec.ts', '--retries=1'], 12 * 60_000)],
-  ['onboarding_gate', () => run('npm', ['run', 'staging:onboarding:verify'], 28 * 60_000)],
 ];
 
 const results = {};
