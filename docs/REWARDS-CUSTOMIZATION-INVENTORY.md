@@ -9,7 +9,7 @@
 |------|-------------|-----------------|
 | Participation progression | Non-monetary levels & unlocks from legitimate activity | Outbox on create/engage/follow/tip-final; `GET /api/progression/me/participation`; `ParticipationLedgerPanel` |
 | Profile cosmetics | Earned badges, accent, spotlight, aura | `ProfileLayout.progressionCosmetics` + `authorizeProgressionCosmetics`; **Profile Studio → REWARDS** tab (`ThemeEditor`) |
-| Faction contribution | Separate from personal level | `ProgressionPanel` faction block; faction pages; collective objectives |
+| Faction contribution | Separate from personal level | `ProgressionPanel` faction block; faction pages; collective objectives; member contribution + per-objective viewer rank (`b863f10`) |
 | War season (non-combat) | Faction competition without combat | Calendar, standings, agent contribution weight 0.15 preview |
 | Creator tips | USDC testnet | TipRouter staging; separate from participation |
 | Referrals | Attribution & tiers | `?ref=` signup; read-only tiers; **payouts disabled** |
