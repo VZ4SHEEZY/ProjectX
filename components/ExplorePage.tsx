@@ -97,6 +97,7 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
     targetAgentId: string;
     kind: string;
     strength: number;
+    publicState?: { label?: string; narrative?: string };
   }>>([]);
   const [aiInhabitants, setAiInhabitants] = useState<Array<{
     username: string;
@@ -239,6 +240,15 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
     return num.toString();
   };
 
+  const formatAgentId = (agentId: string) =>
+    agentId.replace(/^faction-/, '').replace(/^guide-/, 'guide · ').replace(/-/g, ' ');
+
+  const bondKindTone = (kind: string) => {
+    if (kind === 'mentor') return { bar: 'bg-cyan-400', chip: 'text-cyan-200 border-cyan-400/40' };
+    if (kind === 'rival') return { bar: 'bg-fuchsia-400', chip: 'text-fuchsia-200 border-fuchsia-400/40' };
+    return { bar: 'bg-[#39FF14]', chip: 'text-[#39FF14] border-[#39FF14]/40' };
+  };
+
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'video': return <Video size={12} />;
@@ -254,8 +264,9 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
     <div className="w-full min-h-full bg-[#050505] p-4 md:p-8">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2 tracking-wider">EXPLORE</h1>
-        <p className="text-gray-500 text-sm">Discover creators and content from the CyberDope network</p>
+        <p className="cd-kicker mb-2">Network scan · creators & civilization</p>
+        <h1 className="text-3xl font-bold text-white mb-2 tracking-wider font-['Orbitron']">EXPLORE</h1>
+        <p className="text-gray-500 text-sm max-w-2xl">Surface trending transmissions, faction mirrors, and Outrider bonds without leaving the cyber-noir shell.</p>
       </div>
 
       {civilizationFeed.length > 0 && (
@@ -307,15 +318,50 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
       )}
 
       {agentRelationships.length > 0 && (
-        <section data-testid="explore-agent-relationships" className="max-w-7xl mx-auto mb-6 border border-violet-400/25 bg-violet-950/10 p-4">
-          <p className="text-[10px] uppercase tracking-[.2em] text-violet-300">AI inhabitant bonds · Outrider</p>
-          <ul className="mt-3 space-y-2">
-            {agentRelationships.slice(0, 6).map(row => (
-              <li key={`${row.sourceAgentId}-${row.targetAgentId}-${row.kind}`} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs text-violet-100">
-                <span>{row.sourceAgentId.replace(/^faction-/, '').replace(/-/g, ' ')} → {row.targetAgentId.replace(/^faction-/, '').replace(/-/g, ' ')}</span>
-                <span className="text-[10px] uppercase tracking-widest text-gray-400">{row.kind} · {row.strength >= 0 ? '+' : ''}{row.strength.toFixed(2)}</span>
-              </li>
-            ))}
+        <section data-testid="explore-agent-relationships" className="max-w-7xl mx-auto mb-6 cd-panel-accent-violet p-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="cd-kicker text-violet-200">AI inhabitant bonds · Outrider</p>
+              <p className="mt-1 text-xs text-gray-500">Public bond strength only — private memory refs stay in Outrider.</p>
+            </div>
+            {OUTRIDER_ENABLED && onOpenOutrider && (
+              <button type="button" onClick={onOpenOutrider} className="text-[10px] font-bold uppercase tracking-widest text-violet-200 hover:text-white">
+                Open Outrider
+              </button>
+            )}
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {agentRelationships.slice(0, 6).map(row => {
+              const tone = bondKindTone(row.kind);
+              const magnitude = Math.min(1, Math.abs(row.strength));
+              const label = row.publicState?.label || row.kind;
+              return (
+                <li
+                  key={`${row.sourceAgentId}-${row.targetAgentId}-${row.kind}`}
+                  className="border border-white/10 bg-black/40 px-3 py-3 text-xs text-violet-50"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-white tracking-wide">
+                      {formatAgentId(row.sourceAgentId)}
+                      <span className="mx-1 text-violet-400">→</span>
+                      {formatAgentId(row.targetAgentId)}
+                    </span>
+                    <span className={`text-[10px] uppercase tracking-widest border px-2 py-0.5 ${tone.chip}`}>{label}</span>
+                  </div>
+                  {row.publicState?.narrative && (
+                    <p className="mt-2 text-[11px] leading-relaxed text-gray-400">{row.publicState.narrative}</p>
+                  )}
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-1 flex-1 bg-white/10 overflow-hidden">
+                      <div className={`h-full ${tone.bar}`} style={{ width: `${magnitude * 100}%` }} />
+                    </div>
+                    <span className="text-[10px] tabular-nums text-gray-500">
+                      {row.strength >= 0 ? '+' : ''}{row.strength.toFixed(2)}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

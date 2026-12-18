@@ -17,10 +17,17 @@ export async function loginHostedStaging(page: Page, identifier: string, passwor
     .or(page.getByText('CYBER//DOPE', { exact: true }));
 
   const seedSessionFromApi = async () => {
-    const apiLogin = await page.request.post(`${stagingApi}/api/auth/login`, {
+    let apiLogin = await page.request.post(`${stagingApi}/api/auth/login`, {
       data: { email: identifier, password },
       timeout: 90_000,
     });
+    for (let attempt = 0; !apiLogin.ok() && [503, 502, 504].includes(apiLogin.status()) && attempt < 4; attempt += 1) {
+      await page.waitForTimeout(8_000 + attempt * 4_000);
+      apiLogin = await page.request.post(`${stagingApi}/api/auth/login`, {
+        data: { email: identifier, password },
+        timeout: 90_000,
+      });
+    }
     if (!apiLogin.ok()) {
       throw new Error(`Hosted staging login failed: HTTP ${apiLogin.status()}`);
     }

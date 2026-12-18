@@ -24,6 +24,16 @@ async function filterAuthorizedPosts(viewer, posts) {
   return allowed;
 }
 
+function isObviouslyViewableProfile(viewer, owner) {
+  const viewerId = id(viewer);
+  const ownerId = id(owner);
+  if (viewerId && ownerId && viewerId === ownerId) return true;
+  const privacy = owner?.profilePrivacy || (owner?.isPrivate ? 'private' : 'public');
+  if (privacy === 'public') return true;
+  if (privacy === 'users' && viewerId) return true;
+  return false;
+}
+
 /** Batched block checks per author — avoids N×canViewPost DB fan-out on public feeds. */
 async function filterPublicVisibilityFeedPosts(viewer, posts) {
   if (!posts.length) return [];
@@ -51,8 +61,12 @@ async function filterPublicVisibilityFeedPosts(viewer, posts) {
     if (post.isNSFW && !hasVerifiedAge(viewer)) continue;
     let profileOk = profileCache.get(ownerId);
     if (profileOk === undefined) {
-      const profile = await canViewProfile(viewer, owner);
-      profileOk = profile.allowed;
+      if (isObviouslyViewableProfile(viewer, owner)) {
+        profileOk = true;
+      } else {
+        const profile = await canViewProfile(viewer, owner);
+        profileOk = profile.allowed;
+      }
       profileCache.set(ownerId, profileOk);
     }
     if (!profileOk) continue;

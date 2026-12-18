@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Bell, Trash2, CheckCheck, Check } from 'lucide-react';
+import { X, Bell, Trash2, CheckCheck, Check, UserPlus, Heart, MessageSquare, AtSign, Trophy, TrendingUp, Mail, Coins, Flag, type LucideIcon } from 'lucide-react';
 import { userAPI } from '../services/api';
+import { SurfaceLoader } from './LoadingStates';
 
 interface Notification {
   _id: string;
@@ -36,6 +37,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -51,6 +53,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
 
   const loadNotifications = async () => {
     setIsLoading(true);
+    setLoadError('');
     try {
       const response = await userAPI.getNotifications({ limit: 50 });
       if (response.data?.success) {
@@ -59,6 +62,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
       }
     } catch (error) {
       console.error('Failed to load notifications:', error);
+      setLoadError('Notifications could not load. Retry when the signal stabilizes.');
     } finally {
       setIsLoading(false);
     }
@@ -114,29 +118,30 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
     onClose();
   };
 
-  const getNotificationIcon = (type: string) => {
+  const getNotificationIcon = (type: string): { Icon: LucideIcon; className: string } => {
     switch (type) {
       case 'follow':
-        return '👤';
+        return { Icon: UserPlus, className: 'text-[#39FF14]' };
       case 'like':
-        return '❤️';
+        return { Icon: Heart, className: 'text-pink-400' };
       case 'comment':
       case 'reply':
-        return '💬';
+        return { Icon: MessageSquare, className: 'text-cyan-300' };
       case 'mention':
-        return '@️⃣';
+        return { Icon: AtSign, className: 'text-[#39FF14]' };
       case 'faction_win':
-        return '🏆';
+      case 'faction_update':
+        return { Icon: Flag, className: 'text-violet-300' };
       case 'rank_up':
-        return '⬆️';
+        return { Icon: TrendingUp, className: 'text-[#39FF14]' };
       case 'top_post':
-        return '🔥';
+        return { Icon: Trophy, className: 'text-amber-300' };
       case 'message':
-        return '✉️';
+        return { Icon: Mail, className: 'text-cyan-200' };
       case 'tip':
-        return '💸';
+        return { Icon: Coins, className: 'text-yellow-300' };
       default:
-        return '🔔';
+        return { Icon: Bell, className: 'text-gray-400' };
     }
   };
 
@@ -160,13 +165,14 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative h-full w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 flex flex-col">
+      <div className="relative h-full w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 flex flex-col shadow-[inset_4px_0_24px_rgba(57,255,20,0.04)]">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-[#0a0a0a] border-b border-gray-800 p-4 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-gray-800 p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Bell size={20} className="text-[#39FF14]" />
             <div>
-              <h2 className="text-white font-bold">NOTIFICATIONS</h2>
+              <p className="cd-kicker">Signal inbox</p>
+              <h2 className="text-white font-bold tracking-wide font-['Orbitron']">NOTIFICATIONS</h2>
               {unreadCount > 0 && (
                 <p className="text-[#39FF14] text-xs">{unreadCount} unread</p>
               )}
@@ -193,9 +199,17 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
 
         {/* Notifications List */}
         <div className="flex-1 overflow-y-auto">
+          {loadError && (
+            <div className="m-4 border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-100" role="alert">
+              {loadError}
+              <button type="button" onClick={() => void loadNotifications()} className="mt-2 block min-h-11 font-bold text-[#39FF14]">
+                Retry
+              </button>
+            </div>
+          )}
           {isLoading ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-gray-500 text-sm">Loading...</div>
+            <div className="py-8">
+              <SurfaceLoader message="Syncing notification signals…" testId="notifications-loading" />
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex items-center justify-center h-full">
@@ -206,15 +220,17 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
             </div>
           ) : (
             <div className="divide-y divide-gray-800">
-              {notifications.map((notification) => (
+              {notifications.map((notification) => {
+                const { Icon, className: iconClass } = getNotificationIcon(notification.type);
+                return (
                 <div
                   key={notification._id}
                   role="button"
                   tabIndex={0}
                   onClick={() => handleDestination(notification)}
                   onKeyDown={(event) => { if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); handleDestination(notification); } }}
-                  className={`p-4 hover:bg-white/5 transition-colors group ${
-                    !notification.read ? 'bg-white/5' : ''
+                  className={`p-4 hover:bg-white/5 transition-colors group border-l-2 ${
+                    !notification.read ? 'bg-white/[0.06] border-l-[#39FF14]' : 'border-l-transparent'
                   }`}
                 >
                   <div className="flex gap-3">
@@ -249,8 +265,9 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
 
                     {/* Icon + Actions */}
                     <div className="flex items-start gap-2">
-                      {/* Notification type icon */}
-                      <span className="text-lg">{getNotificationIcon(notification.type)}</span>
+                      <span className={`mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/60 ${iconClass}`} aria-hidden>
+                        <Icon size={16} />
+                      </span>
 
                       {/* Actions */}
                       <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
@@ -288,7 +305,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
                     </button>
                   )}
                 </div>
-              ))}
+              );})}
             </div>
           )}
         </div>

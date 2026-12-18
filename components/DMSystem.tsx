@@ -115,8 +115,11 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
       {/* Conversation List */}
       <div className="w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-800">
-          <h2 className="text-white font-bold">Messages</h2>
+        <div className="flex items-center justify-between p-4 border-b border-gray-800 bg-[#0a0a0a]/90">
+          <div>
+            <p className="cd-kicker">Direct lane</p>
+            <h2 className="text-white font-bold tracking-wide font-['Orbitron']">Messages</h2>
+          </div>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-white transition-colors"

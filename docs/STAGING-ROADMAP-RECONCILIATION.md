@@ -1,7 +1,7 @@
 # Staging roadmap reconciliation (buyer-ready)
 
-**Checkpoint:** `4dfbbfb` (CI green) + bonds reconcile script on staging DB.  
-**Session hours (2026-12-18):** ~3.5h this pass · **Remaining:** ~15–35h polish (consistent sub-2s feed, relationship richness in UI, DM/notifications depth, referral policy docs).  
+**Checkpoint:** visual polish cycle on `discover-direct` (post `a21154f`).  
+**Session hours (2026-12-18):** ~5.5h cumulative · **Remaining:** ~14–32h (sub-2s warm feed median, mobile buyer 07–08, memory-fragment prototype flag, touch-target pass).  
 **Staging:** [app](https://cyberdope-staging.vercel.app) · [API health](https://cyberdope-api-staging.onrender.com/api/health)
 
 ## Verified gates (this session)
@@ -30,7 +30,8 @@
 | UX | Discover empty-state/demo consistency (UX-001), mobile nav parity (UX-002), touch targets (UX-020) | M |
 | Performance | Feed ~2.5s warm still high; DB indexes / projection trim / CDN for media | M |
 | Content | Staging video density; optional Cloudinary for uploads | S–M |
-| DM / social | Typing, presence, relationship depth in UI | M |
+| DM / social | Typing, presence | M · **bond cards + notification chrome shipped** (`VISUAL-AUDIT-2026-12-18.md`) |
+| Creative | Memory-fragment unviewed media | M · exploration doc only: `DESIGN-MEMORY-FRAGMENT-FEED-EXPLORATION.md` |
 | Age verification | Provider unavailable; restricted media path | L (provider) |
 | Referral | Attribution only; no payout activation (by policy) | — |
 | Production | **Out of scope** for staging package | — |

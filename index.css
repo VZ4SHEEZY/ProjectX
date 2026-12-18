@@ -404,6 +404,25 @@ body::after {
 .border-primary { border-color: var(--primary-color) !important; }
 .bg-primary { background-color: var(--primary-color) !important; }
 
+/* Global surface rhythm (Discover, Explore, notifications, DM) */
+.cd-kicker {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: color-mix(in srgb, var(--primary-color) 88%, #fff);
+}
+
+.cd-panel {
+  border: 1px solid color-mix(in srgb, var(--primary-color) 22%, transparent);
+  background: linear-gradient(145deg, rgba(8, 10, 8, 0.92), rgba(2, 2, 2, 0.96));
+  box-shadow: 0 0 28px color-mix(in srgb, var(--primary-color) 6%, transparent);
+}
+
+.cd-panel-accent-violet {
+  border-color: color-mix(in srgb, #a78bfa 35%, transparent);
+  background: linear-gradient(145deg, rgba(46, 16, 66, 0.35), rgba(2, 2, 4, 0.96));
+}
+
 /* --- MOBILE RESPONSIVE UTILITIES --- */
 
 /* Touch-friendly button sizes */

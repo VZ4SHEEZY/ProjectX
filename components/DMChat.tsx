@@ -184,10 +184,11 @@ const DMChat: React.FC<DMChatProps> = ({
       {/* Chat Box */}
       <div className="w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-800">
-          <div className="flex items-center gap-3">
-            <h3 className="text-white font-bold text-sm">{recipientName}</h3>
-            <div className="text-[10px] text-gray-500">Vanishing messages</div>
+        <div className="flex items-center justify-between p-4 border-b border-gray-800 bg-[#0a0a0a]/90">
+          <div>
+            <p className="cd-kicker">Encrypted lane</p>
+            <h3 className="text-white font-bold text-sm tracking-wide">{recipientName}</h3>
+            <div className="text-[10px] text-gray-500 mt-0.5">Vanishing · 7-day retention</div>
           </div>
           <button
             onClick={onClose}
@@ -226,10 +227,10 @@ const DMChat: React.FC<DMChatProps> = ({
                   }`}
                 >
                   <div
-                    className={`px-4 py-2 rounded-lg text-sm break-words ${
+                    className={`px-4 py-2 text-sm break-words shadow-sm ${
                       msg.sender._id === currentUser._id
-                        ? 'bg-[#39FF14] text-black'
-                        : 'bg-gray-800 text-white'
+                        ? 'bg-[#39FF14] text-black rounded-2xl rounded-br-sm'
+                        : 'bg-gray-800/95 text-white border border-white/10 rounded-2xl rounded-bl-sm'
                     }`}
                   >
                     {msg.content}
