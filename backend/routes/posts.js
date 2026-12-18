@@ -10,6 +10,10 @@ const { hasVerifiedAge, canViewPost, publicUserProjection, publicPostProjection 
 const { hasPlatformRole, auditPlatformAction } = require('../services/platformAuthorization');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 
+function setPrivateFeedCache(res) {
+  res.set('Cache-Control', 'private, max-age=15, stale-while-revalidate=30');
+}
+
 async function filterAuthorizedPosts(viewer, posts) {
   const allowed = [];
   for (const post of posts) if ((await canViewPost(viewer, post, post.author)).allowed) {
@@ -129,6 +133,7 @@ router.get('/feed/foryou', protect, async (req, res) => {
 
     const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
 
+    setPrivateFeedCache(res);
     res.json({
       success: true,
       count: postsWithAccess.length,
@@ -156,6 +161,7 @@ router.get('/feed/following', protect, async (req, res) => {
     const { page, limit, skip } = pagination(req.query);
 
     if (req.user.following.length === 0) {
+      setPrivateFeedCache(res);
       return res.json({
         success: true,
         count: 0,
@@ -192,6 +198,7 @@ router.get('/feed/following', protect, async (req, res) => {
     const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
     const total = await Post.countDocuments(query);
 
+    setPrivateFeedCache(res);
     res.json({
       success: true,
       count: postsWithAccess.length,
@@ -219,6 +226,7 @@ router.get('/feed/faction', protect, async (req, res) => {
 
     // Check if user is in a faction
     if (!req.user.faction || req.user.faction === 'Unaffiliated') {
+      setPrivateFeedCache(res);
       return res.json({
         success: true,
         count: 0,
@@ -253,6 +261,7 @@ router.get('/feed/faction', protect, async (req, res) => {
 
     const count = await Post.countDocuments(query);
 
+    setPrivateFeedCache(res);
     res.json({
       success: true,
       count: postsWithAccess.length,

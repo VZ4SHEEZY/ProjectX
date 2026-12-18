@@ -64,4 +64,45 @@ async function waitForStagingApiReady(opts = {}) {
   return { ready: false, attempts, apiOrigin };
 }
 
-module.exports = { DEFAULT_API, probeHealth, waitForStagingApiReady };
+/**
+ * Fetch JSON from staging with wake/retry on Render hibernate (503) and transient 5xx.
+ * Root cause for bundled verify flakes: bare fetch throws before retry loops run.
+ */
+async function fetchStagingJson(pathOrUrl, opts = {}) {
+  const apiOrigin = (opts.apiOrigin || DEFAULT_API).replace(/\/$/, '');
+  const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${apiOrigin}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+  const maxAttempts = opts.maxAttempts ?? 8;
+  const intervalMs = opts.intervalMs ?? 12_000;
+  const timeoutMs = opts.timeoutMs ?? 120_000;
+  let last = { status: 0, routing: null, error: null };
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: opts.headers,
+      });
+      last = { status: res.status, routing: res.headers.get('x-render-routing'), error: null };
+      if (res.ok) {
+        return { ok: true, status: res.status, json: await res.json(), attempts: attempt, routing: last.routing };
+      }
+      if ([502, 503, 504].includes(res.status) || last.routing === 'hibernate-wake-error') {
+        if (attempt < maxAttempts) {
+          await waitForStagingApiReady({ apiOrigin, log: false, maxAttempts: 4, intervalMs: 10_000 });
+          await sleep(intervalMs);
+          continue;
+        }
+      }
+      const text = await res.text();
+      throw new Error(`staging_fetch_${res.status}:${text.slice(0, 120)}`);
+    } catch (err) {
+      last.error = err.message;
+      if (attempt >= maxAttempts) break;
+      await waitForStagingApiReady({ apiOrigin, log: false, maxAttempts: 3, intervalMs: 10_000 });
+      await sleep(intervalMs);
+    }
+  }
+  return { ok: false, status: last.status, routing: last.routing, error: last.error, attempts: maxAttempts };
+}
+
+module.exports = { DEFAULT_API, probeHealth, waitForStagingApiReady, fetchStagingJson };
