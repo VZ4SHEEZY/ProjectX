@@ -18,8 +18,38 @@ const { buildSeasonPresentation } = require('../services/factionWarSeasonScoring
 const { listPublicDiplomacy, diplomacyForFaction } = require('../services/factionDiplomacy');
 const OutriderWorldEvent = require('../models/OutriderWorldEvent');
 const { listObjectivesForFaction, publicObjectiveView } = require('../services/factionCollectiveObjectives');
+const { getParticipationLedger } = require('../progression/product/participation-ledger');
 
 const router = express.Router();
+
+const COLLECTIVE_MILESTONES = [25, 50, 75, 100];
+
+function collectiveAchievementMilestones(objectives) {
+  const achievements = [];
+  for (const objective of objectives) {
+    for (const milestonePercent of COLLECTIVE_MILESTONES) {
+      if (objective.progressPercent >= milestonePercent) {
+        achievements.push({
+          objectiveId: objective.objectiveId,
+          title: objective.title,
+          milestonePercent,
+          label: milestonePercent === 100 ? 'Collective objective complete' : `${milestonePercent}% collective signal reached`,
+        });
+      }
+    }
+  }
+  return achievements.slice(0, 16);
+}
+
+function membershipBenefitsForFaction(faction, identity) {
+  return {
+    progression: `Personal participation can credit ${identity.name} when policy accepts it—distinct from your personal level and Studio unlocks.`,
+    social: `Faction profile module, shared culture (“${identity.tagline}”), diplomacy, and collective objectives.`,
+    responsibilities: identity.motto ? `Cultural anchor: ${identity.motto}` : 'Represent the community; staging has no combat obligations.',
+    safeguards: 'One active faction at a time. Zodiac-assigned membership cannot leave via self-service.',
+    history: identity.description || null,
+  };
+}
 
 async function enrichObjectiveContributorLabels(objectives, viewerId) {
   const viewerKey = viewerId ? String(viewerId) : null;
@@ -311,12 +341,18 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
     const members = [];
     for (const item of memberships) if (item.user && item.user.isActive !== false && (await canViewProfile(req.user, item.user)).allowed) members.push(publicUserProjection(item.user));
     const foundingLeader = await foundingLeaderForFaction(faction);
-    const [aiActivity, diplomacy, foundingLeaderMemoryRows, civilizationHistory] = await Promise.all([
+    const factionIdentity = findIdentity(faction);
+    const [aiActivity, diplomacy, foundingLeaderMemoryRows, civilizationHistory, viewerLedger] = await Promise.all([
       recentAiFactionActivity(faction.key),
       diplomacyForFaction(faction.key),
       foundingLeaderMemory(faction.key),
       factionCivilizationHistory(faction.key),
+      summary.relationship === 'member' && req.user ? getParticipationLedger(req.user._id) : null,
     ]);
+    const collectiveObjectives = await enrichObjectiveContributorLabels(
+      (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
+      summary.relationship === 'member' ? req.user?._id : null,
+    );
     res.json({
       success: true,
       data: {
@@ -329,16 +365,10 @@ router.get('/:key', optionalAuth, async (req, res, next) => {
         announcements,
         foundingLeaderMemory: foundingLeaderMemoryRows,
         civilizationHistory,
-        membershipBenefits: {
-          progression: 'Eligible participation can contribute to faction totals when policy accepts it.',
-          social: 'Faction module on your profile, shared culture, and diplomacy context.',
-          responsibilities: 'Represent the community; no combat obligations on staging.',
-          safeguards: 'One active faction at a time; leave before switching.',
-        },
-        collectiveObjectives: await enrichObjectiveContributorLabels(
-          (await listObjectivesForFaction(faction.key)).map(publicObjectiveView),
-          summary.relationship === 'member' ? req.user?._id : null,
-        ),
+        membershipBenefits: membershipBenefitsForFaction(faction, factionIdentity),
+        collectiveAchievements: collectiveAchievementMilestones(collectiveObjectives),
+        viewerParticipationHistory: viewerLedger?.recentActivity?.slice(0, 10) || null,
+        collectiveObjectives,
       },
     });
   } catch (error) { next(error); }

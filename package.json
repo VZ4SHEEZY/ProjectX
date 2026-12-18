@@ -29,6 +29,7 @@
     "staging:demo:additive": "node backend/scripts/run-staging-demo-additive.js",
     "staging:integrity:verify": "node backend/scripts/verify-staging-data-integrity.js",
     "staging:api:benchmark": "node backend/scripts/staging-api-benchmark.js",
+    "staging:feed:performance": "node backend/scripts/verify-staging-feed-performance.js",
     "staging:ai-social:anchor": "node backend/scripts/run-staging-ai-social-anchor.js",
     "staging:outrider:seed": "node backend/scripts/run-staging-outrider-seed.js",
     "staging:outrider:cycle": "node backend/scripts/validate-staging-outrider-cycle.js",
