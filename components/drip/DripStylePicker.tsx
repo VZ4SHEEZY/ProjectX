@@ -77,6 +77,7 @@ const DripStylePicker: React.FC<DripStylePickerProps> = ({
             key={row.id}
             type="button"
             disabled={!row.entitled}
+            data-testid={row.entitled ? `drip-style-unlocked-${row.id}` : `drip-style-locked-${row.id}`}
             onClick={() => onChange(row.id)}
             title={row.description}
             className={`min-h-11 text-[10px] uppercase tracking-wider border px-2 py-2 flex items-center justify-center gap-1 ${

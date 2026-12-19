@@ -138,7 +138,11 @@ router.get('/', optionalAuth, async (req, res) => {
       .skip((page - 1) * limit);
 
     // Check access for each post - skip if canAccess fails
-    const postsWithAccess = await filterAuthorizedPosts(req.user, posts);
+    let postsWithAccess = await filterAuthorizedPosts(req.user, posts);
+    const { prioritizeDiscoverFeedPosts } = require('../services/discoverFeedCuration');
+    if (!author && String(sort).includes('createdAt') && !type) {
+      postsWithAccess = prioritizeDiscoverFeedPosts(postsWithAccess);
+    }
 
     const count = await Post.countDocuments(query);
 
@@ -178,26 +182,31 @@ router.get('/feed/foryou', protect, async (req, res) => {
     }
 
     const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
+    const {
+      prioritizeDiscoverFeedPosts,
+    } = require('../services/discoverFeedCuration');
+    const fetchLimit = Math.min(150, Math.max(limit * 4, limit));
     const posts = await Post.find(query)
       .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
       .populate('author', authorFields)
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
-      .limit(limit)
+      .limit(fetchLimit)
       .lean();
 
     const postsWithAccess = await filterPublicVisibilityFeedPosts(req.user, posts);
-    const hasMore = posts.length >= limit;
+    const curated = prioritizeDiscoverFeedPosts(postsWithAccess).slice(0, limit);
+    const hasMore = postsWithAccess.length > limit || posts.length >= fetchLimit;
 
     setPrivateFeedCache(res);
     res.json({
       success: true,
-      count: postsWithAccess.length,
-      total: hasMore ? skip + posts.length + 1 : skip + postsWithAccess.length,
+      count: curated.length,
+      total: hasMore ? skip + curated.length + 1 : skip + curated.length,
       totalPages: hasMore ? page + 1 : page,
       currentPage: page,
       hasMore,
-      data: postsWithAccess
+      data: curated
     });
   } catch (error) {
     console.error('Feed error:', error);
@@ -469,7 +478,9 @@ router.post('/', protect, async (req, res) => {
 
     const storedMediaUrl = require('../services/managedMedia').canonicalPath(mediaUrl);
     const { resolvePostDripStyleId } = require('../services/dripCosmeticsValidation');
+    const { maybeTagQaAutomation } = require('../services/discoverFeedCuration');
     const authorizedDripStyleId = await resolvePostDripStyleId(String(req.user._id), dripStyleId);
+    const publishTags = maybeTagQaAutomation(content, tags || []);
     const post = await withProgressionOutbox(async ({ session, enqueue }) => {
       const [created] = await Post.create([{
         author: req.user._id, content, type: type || 'text', mediaUrl: storedMediaUrl,
@@ -477,7 +488,7 @@ router.post('/', protect, async (req, res) => {
         thumbnailUrl: thumbnailUrl || thumbnail || '',
         dripStyleId: authorizedDripStyleId,
         visibility: visibility || 'public', price, isNSFW: isNSFW || false,
-        isSensitive: isSensitive || false, tags: tags || [], location, duration,
+        isSensitive: isSensitive || false, tags: publishTags, location, duration,
         status: 'published', faction: req.user.faction
       }], { session });
       await require('../services/managedMedia').bind(storedMediaUrl, req.user._id, created._id, session);

@@ -129,41 +129,63 @@ const DripCanvas: React.FC<DripCanvasProps> = ({
     if (familyId === 'arc_burst') {
       return (
         <g transform={`rotate(${motion.rotation} 50 50)`}>
-          {Array.from({ length: 10 }).map((_, i) => {
-            const a0 = (i / 10) * Math.PI * 2;
-            const a1 = a0 + 0.35;
-            const r0 = 12;
-            const r1 = 48 + (i % 3) * 6;
+          {Array.from({ length: 12 }).map((_, i) => {
+            const a0 = (i / 12) * Math.PI * 2;
+            const a1 = a0 + 0.55 + motion.asymmetry * 0.15;
+            const r0 = 8 + (i % 4) * 2;
+            const r1 = 44 + (i % 5) * 5;
             const x0 = 50 + Math.cos(a0) * r0;
             const y0 = 50 + Math.sin(a0) * r0;
             const x1 = 50 + Math.cos(a1) * r1;
             const y1 = 50 + Math.sin(a1) * r1;
+            const cx = 50 + Math.cos((a0 + a1) / 2) * (r1 * 0.55);
+            const cy = 50 + Math.sin((a0 + a1) / 2) * (r1 * 0.55);
             return (
               <path
                 key={i}
-                d={`M ${x0} ${y0} L ${x1} ${y1}`}
-                stroke={i % 2 ? colors.glow : colors.primary}
-                strokeWidth={1.5}
-                opacity={0.5}
+                d={`M ${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}`}
+                fill="none"
+                stroke={i % 3 === 0 ? colors.glow : i % 2 ? colors.primary : colors.secondary}
+                strokeWidth={1.2 + (i % 3) * 0.35}
+                opacity={0.42 + (i % 4) * 0.06}
                 strokeLinecap="round"
-              />
+              >
+                {!reducedMotion && (
+                  <animate attributeName="opacity" values="0.3;0.65;0.35" dur={`${1.8 + i * 0.12}s`} repeatCount="indefinite" />
+                )}
+              </path>
             );
           })}
+          <circle cx={50} cy={50} r={4} fill={colors.glow} opacity={0.85} />
         </g>
       );
     }
 
     if (familyId === 'void_blobs') {
       return (
-        <g>
-          {shards.slice(0, 5).map((verts, i) => (
-            <polygon
-              key={i}
-              points={polygonPoints(verts.map(([x, y]) => [x * 1.08, y * 1.04]))}
-              fill={colors.secondary}
-              opacity={0.2 + i * 0.07}
-            />
-          ))}
+        <g filter="url(#void-blur)">
+          {shards.slice(0, 6).map((verts, i) => {
+            const cx = verts.reduce((s, [x]) => s + x, 0) / verts.length;
+            const cy = verts.reduce((s, [, y]) => s + y, 0) / verts.length;
+            return (
+              <g key={i}>
+                <ellipse
+                  cx={cx}
+                  cy={cy}
+                  rx={6 + (i % 3) * 4}
+                  ry={8 + (i % 4) * 3}
+                  fill={i % 2 ? colors.secondary : colors.primary}
+                  opacity={0.22 + i * 0.05}
+                  transform={`rotate(${motion.rotation * (0.1 + i * 0.04)} ${cx} ${cy})`}
+                />
+                <polygon
+                  points={polygonPoints(verts.map(([x, y]) => [x * 1.04, y * 1.02]))}
+                  fill={colors.glow}
+                  opacity={0.12}
+                />
+              </g>
+            );
+          })}
         </g>
       );
     }

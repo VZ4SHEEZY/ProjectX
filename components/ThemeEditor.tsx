@@ -30,7 +30,8 @@ import {
   X,
 } from "lucide-react";
 import { profileAPI, progressionAPI } from "../services/api";
-import { USER_FACING_PROGRESSION_ENABLED } from "../config";
+import { DRIPS_MEMORIES_ENABLED, USER_FACING_PROGRESSION_ENABLED } from "../config";
+import DripStylePicker from "./drip/DripStylePicker";
 import {
   BADGE_SELECT_OPTIONS,
   PROGRESSION_DIMENSION_OPTIONS,
@@ -325,6 +326,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
     defaultProgressionCosmetics(),
   );
   const [progressionUnlocks, setProgressionUnlocks] = useState<ProgressionUnlock[]>([]);
+  const [defaultDripStyleId, setDefaultDripStyleId] = useState<string | null>(null);
   const [participationHint, setParticipationHint] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -370,6 +372,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
           ...defaultProgressionCosmetics(),
           ...(data.layout?.progressionCosmetics || {}),
         });
+        const dripDefault = data.layout?.dripCosmetics?.defaultDripStyleId;
+        setDefaultDripStyleId(typeof dripDefault === 'string' ? dripDefault : null);
         if (USER_FACING_PROGRESSION_ENABLED && data.owner?._id) {
           progressionAPI
             .getUser(String(data.owner._id))
@@ -437,7 +441,14 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
       }));
       await profileAPI.updateMine(
         {},
-        { theme, factionStarterTheme: influence, progressionCosmetics },
+        {
+          theme,
+          factionStarterTheme: influence,
+          progressionCosmetics,
+          ...(DRIPS_MEMORIES_ENABLED
+            ? { dripCosmetics: { defaultDripStyleId: defaultDripStyleId || null } }
+            : {}),
+        },
       );
       await profileAPI.saveModules(outgoing);
       setStatus("Profile published.");
@@ -522,6 +533,20 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                     {participationHint ||
                       "Equip earned items here; locked rows show level requirements. Progression accent requires L11 · Signal Mark is L1 on the participation ledger."}
                   </p>
+                  {DRIPS_MEMORIES_ENABLED && (
+                    <fieldset data-testid="theme-editor-drip-default">
+                      <legend className="text-xs text-gray-400 mb-2">Default Drip style</legend>
+                      <p className="text-[10px] text-gray-500 mb-2">
+                        Applied when you publish without picking a per-post style. Earned styles only—purchases stay off staging.
+                      </p>
+                      <DripStylePicker
+                        value={defaultDripStyleId}
+                        onChange={setDefaultDripStyleId}
+                        previewContentId="profile-studio-drip"
+                        mediaFingerprint={owner.username || 'studio'}
+                      />
+                    </fieldset>
+                  )}
                   <fieldset>
                     <legend className="text-xs text-gray-400 mb-2">Profile badge</legend>
                     <div className="grid gap-2">

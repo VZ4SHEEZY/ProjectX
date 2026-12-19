@@ -9,11 +9,9 @@ SCREENSHOT_MILESTONE_DIR=docs/screenshots/drips-2026-12-18 \
 
 | Asset | Description |
 |-------|-------------|
-| `family-*.png` | Eight effect families via `/drip-gallery` |
-| `drip-family-gallery-grid.png` | Full gallery page |
-| `explore-drip-*.png` | Explore grid invitation + tap reveal |
-| `explore-content-open.png` | Second tap opens post viewer after drip reveal |
-| `feed-drip-*.png` | Discover feed tap-to-reveal (requires playable media in For You; staging QA text posts may skip) |
-| `creator-drip-picker*.png` | Post composer style selector |
+| `family-*-{desktop|mobile}-hosted.png` | Eight effect families via `/drip-gallery` |
+| `*-desktop-hosted.png` / `*-mobile-hosted.png` | Discover, Explore, feed reveal, picker, Theme Editor |
+| `creator-drip-picker-*` | Locked vs unlocked `data-testid` rows in composer |
+| `theme-editor-drip-default-*` | Profile Studio default Drip + preview |
 
 Review: [staging feed](https://cyberdope-staging.vercel.app/feed) · [explore](https://cyberdope-staging.vercel.app/explore) · [family gallery](https://cyberdope-staging.vercel.app/drip-gallery)

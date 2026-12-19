@@ -24,7 +24,11 @@ test('disposable account earns first participation signal on staging', async ({ 
 
   const post = await page.request.post(`${stagingApi}/api/posts`, {
     headers: auth,
-    data: { content: `Staging participation ${runId}`, type: 'text' },
+    data: {
+      content: `Staging participation ${runId}`,
+      type: 'text',
+      tags: ['qa_automation', 'qa_participation'],
+    },
   });
   expect(post.status()).toBe(201);
 

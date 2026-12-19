@@ -48,6 +48,9 @@ const DripExploreTile: React.FC<DripExploreTileProps> = ({
     event.stopPropagation();
     if (DRIPS_MEMORIES_ENABLED && !revealed) {
       setRevealed(true);
+      const reduced = typeof window !== 'undefined'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => onOpen(), reduced ? 0 : 320);
       return;
     }
     onOpen();
