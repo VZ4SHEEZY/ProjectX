@@ -1,6 +1,8 @@
 # Drips & Discover — owner review checklist (staging)
 
-**Checkpoint branch:** `discover-direct` · **Staging FE/API:** [cyberdope-staging.vercel.app](https://cyberdope-staging.vercel.app)  
+**Checkpoint branch:** `discover-direct` · **Staging FE/API:** [cyberdope-staging.vercel.app](https://cyberdope-staging.vercel.app)
+
+**Full OAT matrix:** [OWNER-ACCEPTANCE-TESTING-STAGING.md](./OWNER-ACCEPTANCE-TESTING-STAGING.md) · **Production blockers:** [PRODUCTION-ACTIVATION-BLOCKERS.md](./PRODUCTION-ACTIVATION-BLOCKERS.md)  
 **Flag:** `VITE_DRIPS_MEMORIES_ENABLED=true` (staging only). Production unchanged.
 
 ## Before you open links
