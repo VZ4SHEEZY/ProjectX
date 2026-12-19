@@ -1,6 +1,8 @@
 # Staging roadmap reconciliation (buyer-ready)
 
-**Checkpoint:** visual polish cycle on `discover-direct` (post `a21154f`).  
+**Checkpoint:** superseded for OAT by **`docs/BUYER-DEMO-BASELINE.md`** (`4dcf2bb`, 2026-12-19). Below is historical context.
+
+**Checkpoint (archived):** visual polish cycle on `discover-direct` (post `a21154f`).  
 **Session hours (2026-12-18):** ~5.5h cumulative · **Remaining:** ~14–32h (sub-2s warm feed median, mobile buyer 07–08, memory-fragment prototype flag, touch-target pass).  
 **Staging:** [app](https://cyberdope-staging.vercel.app) · [API health](https://cyberdope-api-staging.onrender.com/api/health)
 
