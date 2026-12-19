@@ -8,10 +8,12 @@ const SERVICE = 'srv-dahgb0vqj5pc73ajc9sg';
 const RENDER_KEY = fs.readFileSync(path.join(process.env.HOME, '.local/share/cybot/secrets/render-api-key'), 'utf8').trim();
 
 async function main() {
+  const commitId = process.argv[2] || process.env.DEPLOY_COMMIT || '';
+  const body = commitId ? { commitId } : {};
   const trigger = await fetch(`https://api.render.com/v1/services/${SERVICE}/deploys`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${RENDER_KEY}`, 'Content-Type': 'application/json' },
-    body: '{}',
+    body: JSON.stringify(body),
   });
   const dep = await trigger.json();
   if (!trigger.ok) {
