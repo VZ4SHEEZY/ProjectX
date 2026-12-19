@@ -36,18 +36,22 @@ test('capture drip families, explore, and feed reveal', async ({ page }) => {
   }
 
   await page.goto('/explore');
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
   const exploreTile = page.getByTestId('drip-explore-tile').first();
-  if (await exploreTile.isVisible().catch(() => false)) {
+  if (await exploreTile.isVisible({ timeout: 45_000 }).catch(() => false)) {
     await page.screenshot({ path: path.join(process.cwd(), OUT, 'explore-drip-grid.png') });
     await exploreTile.click();
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(process.cwd(), OUT, 'explore-drip-revealed.png') });
+    await exploreTile.click();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(process.cwd(), OUT, 'explore-content-open.png') });
   }
 
   await page.goto('/feed');
-  await page.waitForTimeout(1500);
-  if (await page.getByTestId('drip-media-shell').first().isVisible().catch(() => false)) {
+  await page.waitForTimeout(2500);
+  const dripShell = page.getByTestId('drip-media-shell').first();
+  if (await dripShell.isVisible({ timeout: 45_000 }).catch(() => false)) {
     await page.screenshot({ path: path.join(process.cwd(), OUT, 'feed-drip-invitation.png') });
     await page.getByText('Open transmission').first().click();
     await page.waitForTimeout(700);
