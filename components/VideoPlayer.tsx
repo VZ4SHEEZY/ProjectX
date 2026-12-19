@@ -6,6 +6,8 @@ import { Video } from '../types';
 import { Play, AlertTriangle, ShieldCheck, Cpu, ArrowBigUp, MessageSquare, Share2, Lock, Unlock, EyeOff, Heart, Check, Volume2, VolumeX, Bookmark } from 'lucide-react';
 import GlitchButton from './GlitchButton';
 import { postAPI, userAPI } from '../services/api';
+import { DRIPS_MEMORIES_ENABLED } from '../config';
+import DripMediaShell from './drip/DripMediaShell';
 
 interface VideoPlayerProps {
   video: Video;
@@ -38,6 +40,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [showShareToast, setShowShareToast] = useState(false);
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [dripRevealed, setDripRevealed] = useState(!DRIPS_MEMORIES_ENABLED);
   
   // Gating Logic
   const [decrypted, setDecrypted] = useState(!video.isSensitive);
@@ -60,7 +63,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   // Play/Pause based on active state
   useEffect(() => {
-    const canPlay = isActive && decrypted && unlocked && canViewNSFW && !isTransitioning;
+    const canPlay =
+      isActive && decrypted && unlocked && canViewNSFW && !isTransitioning
+      && (!DRIPS_MEMORIES_ENABLED || dripRevealed);
     
     if (canPlay) {
       const playPromise = videoRef.current?.play();
@@ -71,7 +76,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       videoRef.current?.pause();
       setIsPlaying(false);
     }
-  }, [isActive, decrypted, unlocked, canViewNSFW, isTransitioning]);
+  }, [isActive, decrypted, unlocked, canViewNSFW, isTransitioning, dripRevealed]);
 
   // Hide controls after inactivity
   const resetControlsTimeout = useCallback(() => {
@@ -257,6 +262,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       )}
 
+      <DripMediaShell
+        contentId={video.id}
+        mediaFingerprint={video.thumbnail || video.thumbnailUrl || video.url || ''}
+        factionKey={video.user?.faction || null}
+        isActive={isActive}
+        isTransitioning={isTransitioning}
+        revealAllowed={decrypted && unlocked && canViewNSFW}
+        onRevealChange={setDripRevealed}
+        className="absolute inset-0"
+      >
       {/* Video or still (staging demo images in Discover) */}
       {video.postType === 'image' && (videoSrc || video.url) ? (
         <SecureImage
@@ -279,6 +294,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       ) : <div className="w-full h-full flex items-center justify-center p-8 bg-gray-950 text-center text-lg text-gray-200">
         {video.description || 'Text post'}
       </div>}
+      </DripMediaShell>
 
       {/* 1. Sensitive Content Overlay */}
       {!decrypted && (

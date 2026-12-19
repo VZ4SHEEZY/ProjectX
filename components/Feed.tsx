@@ -174,12 +174,13 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
     tags: post.tags || [],
     createdAt: post.createdAt,
     postType: post.type || 'video',
-    user: {
+      user: {
       id: post.author?._id || post.author?.id || '',
       username: post.author?.username || 'Unknown',
       walletAddress: post.author?.walletAddress || '',
       avatar: post.author?.avatar || '',
       bio: '',
+      faction: post.author?.faction,
       isVerified: post.author?.isVerified || false,
       isAiActor: post.contentOrigin?.kind === 'ai_agent' || Boolean(post.author?.isAiActor),
     },

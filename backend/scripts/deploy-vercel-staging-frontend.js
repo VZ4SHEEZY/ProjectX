@@ -24,6 +24,7 @@ const env = {
   VITE_USER_FACING_PROGRESSION_ENABLED: 'true',
   VITE_PROGRESSION_ROLLOUT_STAGE: '4',
   VITE_OUTRIDER_ENABLED: 'true',
+  VITE_DRIPS_MEMORIES_ENABLED: 'true',
   VERCEL_GIT_COMMIT_SHA: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
 };
 

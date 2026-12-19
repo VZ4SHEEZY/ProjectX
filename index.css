@@ -423,6 +423,23 @@ body::after {
   background: linear-gradient(145deg, rgba(46, 16, 66, 0.35), rgba(2, 2, 4, 0.96));
 }
 
+/* Drips & Memories — staging prototype surfaces */
+.drip-canvas-root {
+  background: #030303;
+}
+.drip-canvas-svg {
+  transform: scale(1.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drip-media-layer,
+  .drip-media-layer + div {
+    transition-duration: 120ms !important;
+  }
+  .drip-canvas-svg animate {
+    display: none;
+  }
+}
+
 /* --- MOBILE RESPONSIVE UTILITIES --- */
 
 /* Touch-friendly button sizes */

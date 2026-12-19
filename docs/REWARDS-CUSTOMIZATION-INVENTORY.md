@@ -9,6 +9,7 @@
 |------|-------------|-----------------|
 | Participation progression | Non-monetary levels & unlocks from legitimate activity | Outbox on create/engage/follow/tip-final; `GET /api/progression/me/participation`; `ParticipationLedgerPanel` |
 | Profile cosmetics | Earned badges, accent, spotlight, aura | `ProfileLayout.progressionCosmetics` + `authorizeProgressionCosmetics`; **Profile Studio → REWARDS** tab (`ThemeEditor`) |
+| Drips & Memories (P0) | Content-stable abstract media shell; future drip styles tie to **same** progression + separate purchase entitlements | Staging flag `VITE_DRIPS_MEMORIES_ENABLED`; spec `docs/DRIPS-AND-MEMORIES-SPEC.md` — **no purchases activated** |
 | Faction contribution | Separate from personal level | `ProgressionPanel` faction block; faction pages; collective objectives; member contribution + per-objective viewer rank (`b863f10`) |
 | War season (non-combat) | Faction competition without combat | Calendar, standings, agent contribution weight 0.15 preview |
 | Creator tips | USDC testnet | TipRouter staging; separate from participation |

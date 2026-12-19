@@ -1,4 +1,6 @@
 import { SecureImage } from './SecureMedia';
+import DripThumbnail from './drip/DripThumbnail';
+import { DRIPS_MEMORIES_ENABLED } from '../config';
 import React, { useMemo } from 'react';
 import VideoPlayer from './VideoPlayer';
 import { Video, User } from '../types';
@@ -286,11 +288,19 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
                   onClick={() => onVideoSelect?.(v)}
                   className="desktop-discovery-thumb relative aspect-video bg-gray-900 rounded-lg cursor-pointer overflow-hidden group text-left"
                 >
-                  <SecureImage
-                    src={v.thumbnail || v.user?.avatar}
-                    alt="video"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+                  {DRIPS_MEMORIES_ENABLED ? (
+                    <DripThumbnail
+                      contentId={v.id}
+                      mediaFingerprint={v.thumbnail || v.thumbnailUrl || v.url || ''}
+                      factionKey={v.user?.faction || null}
+                    />
+                  ) : (
+                    <SecureImage
+                      src={v.thumbnail || v.user?.avatar}
+                      alt="video"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-90" />
                   <span className="absolute bottom-2 left-2 right-2 text-[10px] text-white/90 font-mono truncate">
                     {v.description || 'Untitled signal'}

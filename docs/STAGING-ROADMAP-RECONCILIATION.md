@@ -31,7 +31,7 @@
 | Performance | Feed ~2.5s warm still high; DB indexes / projection trim / CDN for media | M |
 | Content | Staging video density; optional Cloudinary for uploads | S–M |
 | DM / social | Typing, presence | M · **bond cards + notification chrome shipped** (`VISUAL-AUDIT-2026-12-18.md`) |
-| Creative | Memory-fragment unviewed media | M · exploration doc only: `DESIGN-MEMORY-FRAGMENT-FEED-EXPLORATION.md` |
+| Creative | Drips & Memories | P0 on staging (`VITE_DRIPS_MEMORIES_ENABLED`) · canonical `DRIPS-AND-MEMORIES-SPEC.md` |
 | Age verification | Provider unavailable; restricted media path | L (provider) |
 | Referral | Attribution only; no payout activation (by policy) | — |
 | Production | **Out of scope** for staging package | — |

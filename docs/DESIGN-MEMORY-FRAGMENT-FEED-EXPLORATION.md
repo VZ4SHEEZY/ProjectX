@@ -1,6 +1,8 @@
 # Memory-inspired media presentation (creative exploration)
 
-**Status:** Feasibility & interaction design only — does **not** replace the functional Discover/Explore feed.  
+**Status:** Superseded for architecture by **`docs/DRIPS-AND-MEMORIES-SPEC.md`**. Staging prototype lives behind `VITE_DRIPS_MEMORIES_ENABLED` (staging only).
+
+**Legacy note:** Feasibility & interaction design — does **not** replace the functional Discover/Explore feed.  
 **Identity constraint:** Preserve cyber-noir grid, `#39FF14` signal green, and dystopian-OS typography; this layer adds *meaning*, not a new skin.
 
 ## Concept
