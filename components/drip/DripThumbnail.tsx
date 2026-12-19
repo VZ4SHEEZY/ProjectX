@@ -6,6 +6,7 @@ import DripCanvas from './DripCanvas';
 interface DripThumbnailProps {
   contentId: string;
   mediaFingerprint?: string;
+  styleId?: string | null;
   factionKey?: string | null;
   className?: string;
 }
@@ -13,12 +14,13 @@ interface DripThumbnailProps {
 const DripThumbnail: React.FC<DripThumbnailProps> = ({
   contentId,
   mediaFingerprint = '',
+  styleId = null,
   factionKey = null,
   className = '',
 }) => {
   const descriptor = useMemo(
-    () => deriveDripDescriptor({ contentId, mediaFingerprint, factionKey }),
-    [contentId, mediaFingerprint, factionKey],
+    () => deriveDripDescriptor({ contentId, mediaFingerprint, styleId, factionKey }),
+    [contentId, mediaFingerprint, styleId, factionKey],
   );
 
   if (!DRIPS_MEMORIES_ENABLED) return null;

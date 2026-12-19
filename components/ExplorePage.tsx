@@ -9,6 +9,8 @@ import { OUTRIDER_ENABLED } from '../config';
 import VideoModal from './VideoModal';
 import { User } from '../types';
 import { ExploreSkeleton } from './LoadingStates';
+import DripExploreTile from './drip/DripExploreTile';
+import { DRIPS_MEMORIES_ENABLED } from '../config';
 
 // Listen for follow updates to refresh
 const useFollowRefresh = () => {
@@ -42,6 +44,8 @@ interface ContentItem {
   id: string;
   type: string;
   thumbnail: string;
+  dripStyleId?: string | null;
+  factionKey?: string | null;
   title: string;
   creator: {
     name: string;
@@ -142,6 +146,8 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
             id: post._id,
             type: post.type || 'post',
             thumbnail: post.mediaUrl || post.thumbnailUrl || `https://picsum.photos/seed/${post._id}/400/600`,
+            dripStyleId: post.dripStyleId || null,
+            factionKey: post.author?.faction || null,
             title: post.title || post.content || 'Untitled',
             creator: {
               name: post.author?.username || 'unknown',
@@ -481,28 +487,56 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
             {filteredContent.map((item) => (
               <div
                 key={item.id}
-                onClick={() => {
-                  // Find the original post to get actual video URL
-                  const originalPost = rawPosts.find((p: any) => p._id === item.id);
-                  if (originalPost) {
-                    setSelectedVideo({
-                      id: originalPost._id,
-                      url: originalPost.mediaUrl,
-                      mediaUrl: originalPost.mediaUrl,
-                      title: originalPost.title,
-                      description: originalPost.description || '',
-                      user: originalPost.author,
-                      likes: originalPost.likesCount || 0,
-                      comments: originalPost.commentsCount || 0
-                    });
-                  }
-                }}
-                className={`group cursor-pointer overflow-hidden bg-black border border-gray-800 hover:border-[#39FF14]/50 transition-all ${
+                className={`group overflow-hidden bg-black border border-gray-800 hover:border-[#39FF14]/50 transition-all ${
                   viewMode === 'grid' ? 'rounded-lg' : 'rounded-lg flex'
                 }`}
               >
-                {/* Thumbnail */}
-                <div className={`relative overflow-hidden ${viewMode === 'grid' ? 'aspect-[3/4]' : 'w-48 h-32 flex-shrink-0'}`}>
+                {DRIPS_MEMORIES_ENABLED ? (
+                  <DripExploreTile
+                    item={{
+                      ...item,
+                      blurThumb: item.isNSFW && nsfwFilter === 'blur',
+                    }}
+                    viewMode={viewMode}
+                    typeIcon={getTypeIcon(item.type)}
+                    nsfwBlurred={item.isNSFW && nsfwFilter === 'blur'}
+                    onOpen={() => {
+                      const originalPost = rawPosts.find((p: any) => p._id === item.id);
+                      if (originalPost) {
+                        setSelectedVideo({
+                          id: originalPost._id,
+                          url: originalPost.mediaUrl,
+                          mediaUrl: originalPost.mediaUrl,
+                          title: originalPost.title,
+                          description: originalPost.description || '',
+                          user: originalPost.author,
+                          likes: originalPost.likesCount || 0,
+                          comments: originalPost.commentsCount || 0,
+                        });
+                      }
+                    }}
+                  />
+                ) : (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    const originalPost = rawPosts.find((p: any) => p._id === item.id);
+                    if (originalPost) {
+                      setSelectedVideo({
+                        id: originalPost._id,
+                        url: originalPost.mediaUrl,
+                        mediaUrl: originalPost.mediaUrl,
+                        title: originalPost.title,
+                        description: originalPost.description || '',
+                        user: originalPost.author,
+                        likes: originalPost.likesCount || 0,
+                        comments: originalPost.commentsCount || 0,
+                      });
+                    }
+                  }}
+                  className={`relative overflow-hidden cursor-pointer ${viewMode === 'grid' ? 'aspect-[3/4]' : 'w-48 h-32 flex-shrink-0'}`}
+                >
                   <img
                     src={item.thumbnail}
                     alt={item.title}
@@ -510,56 +544,23 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
                       item.isNSFW && nsfwFilter === 'blur' ? 'blur-xl' : ''
                     }`}
                   />
-                  
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  
-                  {/* Type Badge */}
                   <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/60 backdrop-blur px-2 py-1 rounded text-[10px] text-white">
                     {getTypeIcon(item.type)}
                     <span className="uppercase">{item.type}</span>
                   </div>
-
-                  {/* NSFW Badge */}
-                  {item.isNSFW && (
-                    <div className="absolute top-2 right-2 bg-pink-600/90 px-2 py-1 rounded text-[10px] text-white font-bold flex items-center gap-1">
-                      <EyeOff size={10} />
-                      18+
+                  {item.isNSFW && nsfwFilter === 'blur' && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                      <EyeOff size={32} className="text-pink-500" />
                     </div>
                   )}
-
-                  {/* Premium Badge */}
-                  {item.isPremium && (
-                    <div className="absolute bottom-2 right-2 bg-yellow-500/90 px-2 py-1 rounded text-[10px] text-black font-bold flex items-center gap-1">
-                      <Lock size={10} />
-                      {item.price ? `$${item.price}` : 'SUB'}
-                    </div>
-                  )}
-
-                  {/* Live Badge */}
-                  {item.type === 'live' && (
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-red-500 px-3 py-1 rounded-full text-xs text-white font-bold animate-pulse">
-                      LIVE
-                    </div>
-                  )}
-
-                  {/* Play Button Overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40">
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
                     <div className="w-16 h-16 rounded-full bg-[#39FF14]/80 flex items-center justify-center">
                       <Video className="w-8 h-8 text-black ml-1" fill="currentColor" />
                     </div>
                   </div>
-
-                  {/* NSFW Blur Overlay */}
-                  {item.isNSFW && nsfwFilter === 'blur' && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                      <div className="text-center">
-                        <EyeOff size={32} className="text-pink-500 mx-auto mb-2" />
-                        <p className="text-pink-500 text-xs font-bold">18+ CONTENT</p>
-                        <p className="text-gray-500 text-[10px]">Verify to view</p>
-                      </div>
-                    </div>
-                  )}
                 </div>
+                )}
 
                 {/* Info */}
                 <div className={`p-3 ${viewMode === 'list' ? 'flex-1' : ''}`}>

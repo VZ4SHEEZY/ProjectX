@@ -89,4 +89,5 @@ module.exports = {
   validateProgressionCosmeticsShape,
   authorizeProgressionCosmetics,
   unlockCatalogForPresentation,
+  unlockedIdsForUser,
 };

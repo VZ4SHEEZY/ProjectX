@@ -440,13 +440,15 @@ router.post('/', protect, async (req, res) => {
       type,
       mediaUrl,
       thumbnail,
+      thumbnailUrl,
       visibility,
       price,
       isNSFW,
       isSensitive,
       tags,
       location,
-      duration
+      duration,
+      dripStyleId,
     } = req.body;
 
     // Validate required fields
@@ -466,9 +468,14 @@ router.post('/', protect, async (req, res) => {
     }
 
     const storedMediaUrl = require('../services/managedMedia').canonicalPath(mediaUrl);
+    const { resolvePostDripStyleId } = require('../services/dripCosmeticsValidation');
+    const authorizedDripStyleId = await resolvePostDripStyleId(String(req.user._id), dripStyleId);
     const post = await withProgressionOutbox(async ({ session, enqueue }) => {
       const [created] = await Post.create([{
-        author: req.user._id, content, type: type || 'text', mediaUrl: storedMediaUrl, thumbnail,
+        author: req.user._id, content, type: type || 'text', mediaUrl: storedMediaUrl,
+        thumbnail: thumbnail || thumbnailUrl || '',
+        thumbnailUrl: thumbnailUrl || thumbnail || '',
+        dripStyleId: authorizedDripStyleId,
         visibility: visibility || 'public', price, isNSFW: isNSFW || false,
         isSensitive: isSensitive || false, tags: tags || [], location, duration,
         status: 'published', faction: req.user.faction
@@ -542,13 +549,18 @@ router.put('/:id', protect, async (req, res) => {
     if (post.moderationState === 'removed') return res.status(403).json({ success: false, message: 'Moderated content cannot be edited or republished' });
     if ((post.isNSFW || req.body.isNSFW) && !hasVerifiedAge(req.user)) return res.status(403).json({ success: false, message: 'Age verification provider unavailable' });
     const updateFields = {};
-    const allowedFields = ['title', 'description', 'content', 'thumbnail', 'visibility', 'price', 'isNSFW', 'isSensitive', 'tags', 'status'];
+    const allowedFields = ['title', 'description', 'content', 'thumbnail', 'thumbnailUrl', 'visibility', 'price', 'isNSFW', 'isSensitive', 'tags', 'status', 'dripStyleId'];
     
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) {
         updateFields[field] = req.body[field];
       }
     });
+    if (req.body.dripStyleId !== undefined) {
+      const { authorizeDripStyleId } = require('../services/dripCosmeticsValidation');
+      const ownerId = String(post.author);
+      updateFields.dripStyleId = await authorizeDripStyleId(ownerId, req.body.dripStyleId);
+    }
 
     const update = async session => {
       const updated = await Post.findOneAndUpdate({ _id: req.params.id, moderationState: { $ne: 'removed' } }, updateFields, { new: true, runValidators: true, ...(session ? { session } : {}) }).populate('author', 'username displayName avatar isVerified');

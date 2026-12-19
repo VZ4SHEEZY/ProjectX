@@ -292,6 +292,7 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
                     <DripThumbnail
                       contentId={v.id}
                       mediaFingerprint={v.thumbnail || v.thumbnailUrl || v.url || ''}
+                      styleId={v.dripStyleId}
                       factionKey={v.user?.faction || null}
                     />
                   ) : (

@@ -28,6 +28,8 @@ const postSchema = new mongoose.Schema({
   // Media
   mediaUrl: { type: String, default: '' },
   thumbnailUrl: { type: String, default: '' },
+  /** Presentation-only Drip style catalog id; does not gate media access. */
+  dripStyleId: { type: String, default: null },
   duration: { type: Number, default: 0 }, // in seconds
   
   // Monetization

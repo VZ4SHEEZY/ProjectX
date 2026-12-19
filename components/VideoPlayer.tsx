@@ -245,7 +245,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   return (
     <div 
       className="relative w-full h-full bg-black snap-start shrink-0 overflow-hidden"
-      onClick={togglePlay}
+      onClick={() => {
+        if (!DRIPS_MEMORIES_ENABLED || dripRevealed) togglePlay();
+      }}
       onDoubleClick={handleDoubleClick}
     >
       
@@ -265,9 +267,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       <DripMediaShell
         contentId={video.id}
         mediaFingerprint={video.thumbnail || video.thumbnailUrl || video.url || ''}
+        styleId={video.dripStyleId}
         factionKey={video.user?.faction || null}
         isActive={isActive}
         isTransitioning={isTransitioning}
+        revealMode="tap"
         revealAllowed={decrypted && unlocked && canViewNSFW}
         onRevealChange={setDripRevealed}
         className="absolute inset-0"

@@ -174,7 +174,8 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
     tags: post.tags || [],
     createdAt: post.createdAt,
     postType: post.type || 'video',
-      user: {
+    dripStyleId: post.dripStyleId || null,
+    user: {
       id: post.author?._id || post.author?.id || '',
       username: post.author?.username || 'Unknown',
       walletAddress: post.author?.walletAddress || '',

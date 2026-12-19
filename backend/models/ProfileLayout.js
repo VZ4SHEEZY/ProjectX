@@ -16,6 +16,9 @@ const profileLayoutSchema = new mongoose.Schema({
     spotlightDimension: { type: String, default: null },
     auraEnabled: { type: Boolean, default: false },
   },
+  dripCosmetics: {
+    defaultDripStyleId: { type: String, default: null },
+  },
   version: { type: Number, default: 1 },
   migrationRunId: { type: String, index: true },
   sourceLegacyId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }

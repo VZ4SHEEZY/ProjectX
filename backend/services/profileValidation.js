@@ -72,7 +72,7 @@ function validateProfileUpdate(body) {
 
 function validateLayoutUpdate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'Layout update must be an object' };
-  const allowed = new Set(['theme','factionStarterTheme','progressionCosmetics']);
+  const allowed = new Set(['theme','factionStarterTheme','progressionCosmetics','dripCosmetics']);
   const unknown = Object.keys(body).filter(key => !allowed.has(key));
   if (unknown.length) return { error: `Unsupported layout fields: ${unknown.join(', ')}` };
   if (body.factionStarterTheme !== undefined && !['full','partial','off'].includes(body.factionStarterTheme)) return { error: 'Invalid faction influence' };
@@ -85,11 +85,19 @@ function validateLayoutUpdate(body) {
     if (cosmeticsValidation.error) return cosmeticsValidation;
     progressionCosmetics = cosmeticsValidation.update;
   }
+  let dripCosmetics;
+  if (body.dripCosmetics !== undefined) {
+    const { validateDripCosmeticsShape } = require('./dripCosmeticsValidation');
+    const dripValidation = validateDripCosmeticsShape(body.dripCosmetics);
+    if (dripValidation.error) return dripValidation;
+    dripCosmetics = dripValidation.update;
+  }
   return {
     update: {
       ...(body.theme !== undefined ? { theme: validated.update.theme } : {}),
       ...(body.factionStarterTheme !== undefined ? { factionStarterTheme: body.factionStarterTheme } : {}),
       ...(progressionCosmetics !== undefined ? { progressionCosmetics } : {}),
+      ...(dripCosmetics !== undefined ? { dripCosmetics } : {}),
     },
   };
 }

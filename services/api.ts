@@ -204,6 +204,11 @@ export const outriderAPI = {
 };
 
 // ==================== POST API ====================
+export const dripAPI = {
+  getCatalog: () => api.get('/drip/catalog'),
+  getCatalogMe: () => api.get('/drip/catalog/me'),
+};
+
 export const postAPI = {
   getPosts: (params?: { type?: string; visibility?: string; sort?: string; page?: number; limit?: number; following?: boolean; author?: string }) =>
     api.get('/posts', { params }),

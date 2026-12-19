@@ -9,6 +9,7 @@ const ProfileModule = require('../models/ProfileModule');
 const AccountCapability = require('../models/AccountCapability');
 const { validateProfileUpdate, validateLayoutUpdate, validateModuleConfig, MODULES } = require('../services/profileValidation');
 const { authorizeProgressionCosmetics } = require('../services/progressionCosmeticsValidation');
+const { authorizeDripCosmetics } = require('../services/dripCosmeticsValidation');
 const { canViewProfile, buildContext, evaluateAccessExpression, validateAccessExpression, publicUserProjection } = require('../services/accessPolicy');
 
 const router = express.Router();
@@ -51,6 +52,12 @@ router.put('/me', protect, async (req, res) => {
       layoutUpdate.progressionCosmetics = await authorizeProgressionCosmetics(
         String(req.user._id),
         layoutUpdate.progressionCosmetics,
+      );
+    }
+    if (layoutUpdate.dripCosmetics !== undefined) {
+      layoutUpdate.dripCosmetics = await authorizeDripCosmetics(
+        String(req.user._id),
+        layoutUpdate.dripCosmetics,
       );
     }
     await ProfileLayout.findOneAndUpdate({ profile: profile._id }, { $set: layoutUpdate }, { upsert: true, new: true, runValidators: true });

@@ -8,6 +8,7 @@ import {
 import GlitchButton from './GlitchButton';
 import { AIGenerator } from './AIGenerator';
 import { uploadAPI, postAPI } from '../services/api';
+import DripStylePicker from './drip/DripStylePicker';
 
 interface PostComposerProps {
   isOpen: boolean;
@@ -43,6 +44,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
   const [uploadedThumbnailUrl, setUploadedThumbnailUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [dripStyleId, setDripStyleId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -99,6 +101,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         tags,
         visibility: 'public',
         status: 'published',
+        dripStyleId: dripStyleId || undefined,
       });
       onPublish(response.data.data);
       const { notifyParticipationActivity } = await import('../utils/participationActivity');
@@ -112,6 +115,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
       setMonetization('free');
       setIsNSFW(false);
       setIsSensitive(false);
+      setDripStyleId(null);
     } catch (err: any) {
       setUploadError('Publish failed. Try again.');
     } finally {
@@ -343,6 +347,12 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
               </div>
             )}
           </div>
+
+          <DripStylePicker
+            value={dripStyleId}
+            onChange={setDripStyleId}
+            mediaFingerprint={uploadedThumbnailUrl || uploadedMediaUrl || ''}
+          />
 
           {/* Content Flags */}
           <div className="space-y-3">

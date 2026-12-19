@@ -26,30 +26,39 @@ const DripCanvas: React.FC<DripCanvasProps> = ({
     const { familyId, colors, geometry, motion } = descriptor;
     const { shards, drips, ringCount, latticeStep } = geometry;
 
-    if (familyId === 'vertical_bleed' || familyId === 'drip_cascade') {
+    if (familyId === 'vertical_bleed') {
       return (
         <g>
           {drips.map((d, i) => (
-            <rect
+            <path
               key={i}
-              x={d.x}
-              y={0}
-              width={d.w}
-              height={d.h}
-              rx={d.w}
-              fill={colors.primary}
-              opacity={0.35 + (i % 3) * 0.12}
+              d={`M ${d.x} 0 Q ${d.x + d.w} ${d.h * 0.35} ${d.x} ${d.h} L ${d.x + d.w * 0.6} ${d.h} Q ${d.x + d.w * 1.4} ${d.h * 0.5} ${d.x + d.w * 0.5} 0 Z`}
+              fill={i % 2 ? colors.secondary : colors.primary}
+              opacity={0.32 + (i % 3) * 0.1}
             >
               {!reducedMotion && (
-                <animate
-                  attributeName="height"
-                  values={`${d.h * 0.6};${d.h};${d.h * 0.75}`}
-                  dur={`${motion.bleedSpeed * 2.4}s`}
-                  begin={`${d.delay}s`}
-                  repeatCount="indefinite"
-                />
+                <animate attributeName="opacity" values="0.25;0.55;0.3" dur={`${motion.bleedSpeed * 2}s`} begin={`${d.delay}s`} repeatCount="indefinite" />
               )}
-            </rect>
+            </path>
+          ))}
+        </g>
+      );
+    }
+
+    if (familyId === 'drip_cascade') {
+      return (
+        <g>
+          {drips.map((d, i) => (
+            <g key={i}>
+              <ellipse cx={d.x} cy={8 + i * 3} rx={d.w * 1.2} ry={d.w * 0.8} fill={colors.glow} opacity={0.35} />
+              <path
+                d={`M ${d.x - d.w} 12 C ${d.x} ${d.h * 0.5} ${d.x + d.w * 2} ${d.h * 0.8} ${d.x} ${d.h + 8}`}
+                fill="none"
+                stroke={colors.primary}
+                strokeWidth={1.4}
+                opacity={0.55}
+              />
+            </g>
           ))}
         </g>
       );
@@ -75,19 +84,46 @@ const DripCanvas: React.FC<DripCanvasProps> = ({
       );
     }
 
-    if (familyId === 'circuit_lattice' || familyId === 'hex_weave') {
-      const lines = [];
-      for (let x = 0; x <= 100; x += latticeStep) {
-        lines.push(
-          <line key={`v${x}`} x1={x} y1={0} x2={x} y2={100} stroke={colors.secondary} strokeWidth={0.4} opacity={0.35} />,
-        );
+    if (familyId === 'circuit_lattice') {
+      const nodes = [];
+      for (let x = latticeStep; x < 100; x += latticeStep) {
+        for (let y = latticeStep; y < 100; y += latticeStep) {
+          nodes.push(
+            <g key={`${x}-${y}`}>
+              <line x1={x - latticeStep} y1={y} x2={x} y2={y} stroke={colors.primary} strokeWidth={0.35} opacity={0.4} />
+              <line x1={x} y1={y - latticeStep} x2={x} y2={y} stroke={colors.secondary} strokeWidth={0.35} opacity={0.35} />
+              <circle cx={x} cy={y} r={0.9} fill={colors.glow} opacity={0.65} />
+            </g>,
+          );
+        }
       }
-      for (let y = 0; y <= 100; y += latticeStep) {
-        lines.push(
-          <line key={`h${y}`} x1={0} y1={y} x2={100} y2={y} stroke={colors.primary} strokeWidth={0.4} opacity={0.3} />,
-        );
+      return <g transform={`rotate(${motion.rotation * 0.12} 50 50)`}>{nodes}</g>;
+    }
+
+    if (familyId === 'hex_weave') {
+      const hex = [];
+      const r = latticeStep * 0.55;
+      for (let row = 0; row < 6; row += 1) {
+        for (let col = 0; col < 6; col += 1) {
+          const cx = 12 + col * (r * 1.75) + (row % 2 ? r * 0.85 : 0);
+          const cy = 10 + row * (r * 1.5);
+          const pts = Array.from({ length: 6 }).map((_, i) => {
+            const a = (Math.PI / 3) * i - Math.PI / 6;
+            return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+          });
+          hex.push(
+            <polygon
+              key={`${row}-${col}`}
+              points={polygonPoints(pts)}
+              fill="none"
+              stroke={col % 2 ? colors.secondary : colors.primary}
+              strokeWidth={0.45}
+              opacity={0.42}
+            />,
+          );
+        }
       }
-      return <g transform={`rotate(${motion.rotation * 0.2} 50 50)`}>{lines}</g>;
+      return <g transform={`rotate(${motion.rotation * 0.08} 50 50)`}>{hex}</g>;
     }
 
     if (familyId === 'arc_burst') {
@@ -120,12 +156,12 @@ const DripCanvas: React.FC<DripCanvasProps> = ({
     if (familyId === 'void_blobs') {
       return (
         <g>
-          {shards.slice(0, 4).map((verts, i) => (
+          {shards.slice(0, 5).map((verts, i) => (
             <polygon
               key={i}
-              points={polygonPoints(verts.map(([x, y]) => [x * 1.1, y * 1.05]))}
+              points={polygonPoints(verts.map(([x, y]) => [x * 1.08, y * 1.04]))}
               fill={colors.secondary}
-              opacity={0.22 + i * 0.08}
+              opacity={0.2 + i * 0.07}
             />
           ))}
         </g>
@@ -175,6 +211,9 @@ const DripCanvas: React.FC<DripCanvasProps> = ({
               <feMergeNode in="b" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
+          </filter>
+          <filter id="void-blur">
+            <feGaussianBlur stdDeviation="0.8" />
           </filter>
         </defs>
         <rect width="100" height="100" fill={`url(#${uid}-bg)`} />

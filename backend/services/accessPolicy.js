@@ -108,7 +108,7 @@ function publicUserProjection(user, { includePresence = false } = {}) {
 
 function publicPostProjection(post) {
   const source = post?.toObject ? post.toObject() : post;
-  const fields = ['_id','type','title','description','content','mediaUrl','thumbnailUrl','duration','monetizationType','price','isNSFW','isSensitive','views','likesCount','commentsCount','sharesCount','tags','isLive','isPinned','status','visibility','stats','faction','contentOrigin','createdAt','updatedAt'];
+  const fields = ['_id','type','title','description','content','mediaUrl','thumbnailUrl','dripStyleId','duration','monetizationType','price','isNSFW','isSensitive','views','likesCount','commentsCount','sharesCount','tags','isLive','isPinned','status','visibility','stats','faction','contentOrigin','createdAt','updatedAt'];
   const result = Object.fromEntries(fields.filter(key => source[key] !== undefined).map(key => [key, source[key]]));
   result.author = publicUserProjection(source.author);
   result.canAccess = true;

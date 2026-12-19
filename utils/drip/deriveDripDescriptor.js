@@ -21,11 +21,12 @@ function hsl(h, s, l, a = 1) {
  */
 export function deriveDripDescriptor(input) {
   const { contentId, mediaFingerprint = '', styleId = null, factionKey = null } = input;
-  const rng = prngForContent(contentId, 'drip-v1');
-  const familyIndex = styleId
-    ? Math.max(0, DRIP_EFFECT_FAMILIES.findIndex(f => f.id === styleId))
-    : Math.floor(rng() * DRIP_EFFECT_FAMILIES.length);
-  const family = DRIP_EFFECT_FAMILIES[familyIndex] || DRIP_EFFECT_FAMILIES[0];
+  const catalogId = styleId && DRIP_EFFECT_FAMILIES.some(f => f.id === styleId) ? styleId : null;
+  const rng = prngForContent(contentId, `drip-v1:${catalogId || 'auto'}`);
+  const family = catalogId
+    ? DRIP_EFFECT_FAMILIES.find(f => f.id === catalogId)
+    : DRIP_EFFECT_FAMILIES[Math.floor(rng() * DRIP_EFFECT_FAMILIES.length)];
+  const resolvedFamily = family || DRIP_EFFECT_FAMILIES[0];
 
   const primaryHue = pickHue(rng, hashFold(mediaFingerprint || contentId));
   const accentHue = (primaryHue + 40 + Math.floor(rng() * 80)) % 360;
@@ -65,7 +66,7 @@ export function deriveDripDescriptor(input) {
   return {
     version: 1,
     contentId,
-    familyId: family.id,
+    familyId: resolvedFamily.id,
     seedLabel: `${contentId.slice(-8)}`,
     colors: {
       primary: hsl(primaryHue, 72, 52),
@@ -86,7 +87,7 @@ export function deriveDripDescriptor(input) {
     },
     meta: {
       factionKey: factionKey || null,
-      styleSource: styleId ? 'catalog' : 'automatic',
+      styleSource: catalogId ? 'catalog' : 'automatic',
     },
   };
 }

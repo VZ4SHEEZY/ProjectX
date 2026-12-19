@@ -100,6 +100,7 @@ app.use('/api/territory', require('./routes/territory'));
 app.use('/api/factions', require('./routes/factions'));
 app.use('/api/ai-inhabitants', require('./routes/aiInhabitants'));
 app.use('/api/posts', require('./routes/posts'));
+app.use('/api/drip', require('./routes/drip'));
 app.use('/api', require('./routes/comments'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/messages', require('./routes/messages'));

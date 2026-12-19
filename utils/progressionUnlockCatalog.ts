@@ -25,6 +25,15 @@ export const PROGRESSION_UNLOCK_CATALOG = [
   { id: 'apex_signature', level: 100, type: 'profile_cosmetic', name: 'Apex Signature' },
 ] as const;
 
+/** Maps progression unlock ids → Drip catalog family ids (presentation only). */
+export const DRIP_STYLE_PROGRESSION_MAP: Record<string, string> = {
+  profile_accent: 'circuit_lattice',
+  dimension_spotlight: 'arc_burst',
+  signal_aura: 'void_blobs',
+  legend_mark: 'hex_weave',
+  apex_signature: 'drip_cascade',
+};
+
 export const BADGE_SELECT_OPTIONS = [
   { id: 'signal_mark', unlockId: 'signal_mark', label: 'Signal Mark' },
   { id: 'legend_mark', unlockId: 'legend_mark', label: 'Legend Mark' },

@@ -31,6 +31,8 @@ Smooth **resolve** transitions expose the real video/image when the item is acti
 
 ## 3. Staging prototype (shipped scope)
 
+**P1 (2026-12-18):** Tap-to-reveal on Discover/Explore; `GET /api/drip/catalog`; `Post.dripStyleId` + `ProfileLayout.dripCosmetics.defaultDripStyleId` with server authorization; Post Composer style picker; progression-mapped earned families (no purchases).
+
 | Capability | Behavior |
 |------------|----------|
 | Flag | `VITE_DRIPS_MEMORIES_ENABLED=true` **only** when `VITE_DEPLOYMENT_ENV=staging` |
