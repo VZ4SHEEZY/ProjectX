@@ -171,9 +171,11 @@ router.get('/feed/foryou', protect, async (req, res) => {
     const { page, limit, skip } = pagination(req.query);
 
     // Simple feed: show all published public posts
+    const { discoverSurfaceMongoExclusions, prioritizeDiscoverFeedPosts } = require('../services/discoverFeedCuration');
     let query = {
       status: 'published',
-      visibility: 'public'
+      visibility: 'public',
+      ...discoverSurfaceMongoExclusions(),
     };
 
     // Exclude NSFW for non-verified users
@@ -182,17 +184,31 @@ router.get('/feed/foryou', protect, async (req, res) => {
     }
 
     const authorFields = 'username displayName avatar isVerified isCreator profilePrivacy isPrivate faction showOnlineStatus isActive';
-    const {
-      prioritizeDiscoverFeedPosts,
-    } = require('../services/discoverFeedCuration');
     const fetchLimit = Math.min(150, Math.max(limit * 4, limit));
-    const posts = await Post.find(query)
+    let posts = await Post.find({ ...query, mediaUrl: { $nin: [null, ''] } })
       .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
       .populate('author', authorFields)
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(fetchLimit)
       .lean();
+    if (posts.length < limit) {
+      const filler = await Post.find(query)
+        .select('type title content description mediaUrl thumbnailUrl createdAt visibility isNSFW monetizationType price tags stats author faction')
+        .populate('author', authorFields)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(fetchLimit)
+        .lean();
+      const seen = new Set(posts.map(p => String(p._id)));
+      for (const row of filler) {
+        if (posts.length >= fetchLimit) break;
+        const id = String(row._id);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        posts.push(row);
+      }
+    }
 
     const postsWithAccess = await filterPublicVisibilityFeedPosts(req.user, posts);
     const curated = prioritizeDiscoverFeedPosts(postsWithAccess).slice(0, limit);

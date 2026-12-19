@@ -31,7 +31,7 @@ function isStagingDemoPost(post) {
 }
 
 function prioritizeDiscoverFeedPosts(posts) {
-  const eligible = posts.filter(p => !isQaAutomationPost(p));
+  const eligible = posts.filter(p => !isQaAutomationPost(p) && !isRecruitmentNoisePost(p));
   const withMedia = eligible.filter(hasDiscoverMedia);
   const rest = eligible.filter(p => !hasDiscoverMedia(p));
   const byDemoThenRecency = (a, b) => {
@@ -44,6 +44,23 @@ function prioritizeDiscoverFeedPosts(posts) {
   withMedia.sort(byDemoThenRecency);
   rest.sort(byDemoThenRecency);
   return [...withMedia, ...rest];
+}
+
+function discoverSurfaceMongoExclusions() {
+  return {
+    $nor: [
+      { tags: QA_AUTOMATION_TAG },
+      { tags: QA_PARTICIPATION_TAG },
+      { content: /^Staging participation qa_part_/i },
+    ],
+  };
+}
+
+function isRecruitmentNoisePost(post) {
+  const tags = Array.isArray(post.tags) ? post.tags : [];
+  if (tags.some(t => String(t).startsWith('faction_recruitment'))) return true;
+  if (tags.some(t => String(t).startsWith('frec_'))) return true;
+  return false;
 }
 
 function maybeTagQaAutomation(content, tags = []) {
@@ -61,6 +78,7 @@ module.exports = {
   QA_AUTOMATION_TAG,
   isQaAutomationPost,
   hasDiscoverMedia,
+  discoverSurfaceMongoExclusions,
   prioritizeDiscoverFeedPosts,
   maybeTagQaAutomation,
 };

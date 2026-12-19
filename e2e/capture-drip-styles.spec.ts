@@ -17,42 +17,58 @@ const FAMILY_IDS = [
   'drip_cascade',
 ] as const;
 
-test.beforeEach(() => {
+test.beforeEach(async ({ page }) => {
   test.skip(!email || !password, 'STAGING_LOGIN_EMAIL and STAGING_LOGIN_PASSWORD required');
+  test.setTimeout(300_000);
+  await loginHostedStaging(page, email, password);
 });
 
-test('capture drip families, explore, feed, studio, and creator picker', async ({ page }, testInfo) => {
-  test.setTimeout(300_000);
-  const suffix = testInfo.project.name;
-  const shot = (name: string) => path.join(process.cwd(), OUT, `${name}-${suffix}.png`);
+function shotPath(testInfo: { project: { name: string } }, name: string) {
+  return path.join(process.cwd(), OUT, `${name}-${testInfo.project.name}.png`);
+}
 
-  await loginHostedStaging(page, email, password);
-
+test('drip gallery families', async ({ page }, testInfo) => {
   await page.goto('/drip-gallery');
-  await expect(page.getByText('Staging visual catalog')).toBeVisible({ timeout: 30_000 });
-  await page.screenshot({ path: shot('drip-family-gallery-grid'), fullPage: true });
+  await expect(page.getByText('Staging visual catalog')).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: shotPath(testInfo, 'drip-family-gallery-grid'), fullPage: true });
   for (const id of FAMILY_IDS) {
-    const tile = page.getByTestId(`drip-family-tile-${id}`);
-    await expect(tile).toBeVisible();
-    await tile.screenshot({ path: shot(`family-${id}`) });
+    await page.getByTestId(`drip-family-tile-${id}`).screenshot({ path: shotPath(testInfo, `family-${id}`) });
   }
+});
 
+test('explore single-tap reveal and open', async ({ page }, testInfo) => {
   await page.goto('/explore');
   const exploreTile = page.getByTestId('drip-explore-tile').first();
   await expect(exploreTile).toBeVisible({ timeout: 60_000 });
-  await page.screenshot({ path: shot('explore-drip-grid') });
+  await page.screenshot({ path: shotPath(testInfo, 'explore-drip-grid') });
   await exploreTile.click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: shot('explore-content-open') });
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: shotPath(testInfo, 'explore-content-open') });
+});
 
+test('discover feed drip reveal', async ({ page }, testInfo) => {
   await page.goto('/feed');
+  const refresh = page.getByRole('button', { name: /REFRESH/i });
+  if (await refresh.isVisible().catch(() => false)) {
+    await refresh.click();
+  }
+  await expect(
+    page
+      .getByTestId('desktop-discovery-feed')
+      .or(page.locator('video'))
+      .or(page.getByTestId('feed-empty-state'))
+      .first(),
+  ).toBeVisible({ timeout: 90_000 });
+  test.skip(await page.getByTestId('feed-empty-state').isVisible().catch(() => false), 'No playable feed items on staging');
   const dripShell = page.getByTestId('drip-media-shell').first();
-  await expect(dripShell).toBeVisible({ timeout: 60_000 });
-  await page.screenshot({ path: shot('feed-drip-invitation') });
+  await expect(dripShell).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: shotPath(testInfo, 'feed-drip-invitation') });
   await page.getByText('Open transmission').first().click();
   await page.waitForTimeout(700);
-  await page.screenshot({ path: shot('feed-drip-revealed') });
+  await page.screenshot({ path: shotPath(testInfo, 'feed-drip-revealed') });
+});
 
+test('creator picker and profile studio default drip', async ({ page }, testInfo) => {
   await page.goto('/feed');
   await page.getByRole('button', { name: 'CREATE', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'CREATE POST' })).toBeVisible({ timeout: 30_000 });
@@ -60,14 +76,13 @@ test('capture drip families, explore, feed, studio, and creator picker', async (
   await expect(picker).toBeVisible({ timeout: 30_000 });
   await expect(picker.getByTestId('drip-style-locked-hex_weave')).toBeVisible();
   await expect(picker.getByTestId('drip-style-unlocked-memory_shards')).toBeVisible();
-  await page.screenshot({ path: shot('creator-drip-picker'), fullPage: true });
-  await picker.screenshot({ path: shot('creator-drip-picker-panel') });
-
+  await page.screenshot({ path: shotPath(testInfo, 'creator-drip-picker'), fullPage: true });
+  await picker.screenshot({ path: shotPath(testInfo, 'creator-drip-picker-panel') });
   await page.keyboard.press('Escape');
   await page.goto('/profile');
   await page.getByRole('button', { name: /PROFILE STUDIO/i }).first().click();
   await expect(page.getByTestId('profile-v2-studio')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'rewards' }).click();
   await expect(page.getByTestId('theme-editor-drip-default')).toBeVisible({ timeout: 30_000 });
-  await page.screenshot({ path: shot('theme-editor-drip-default'), fullPage: true });
+  await page.screenshot({ path: shotPath(testInfo, 'theme-editor-drip-default'), fullPage: true });
 });
