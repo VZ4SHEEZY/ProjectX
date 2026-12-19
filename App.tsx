@@ -2,7 +2,7 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import AuthPage from './components/AuthPage';
 import { authAPI, userAPI, messageAPI } from './services/api';
-import { API_BASE_URL, OUTRIDER_ENABLED } from './config';
+import { API_BASE_URL, OUTRIDER_ENABLED, DRIPS_MEMORIES_ENABLED } from './config';
 import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
@@ -27,6 +27,7 @@ const NSFWPrompt = lazy(() => import('./components/NSFWPrompt'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const PostComposer = lazy(() => import('./components/PostComposer'));
 const ExplorePage = lazy(() => import('./components/ExplorePage'));
+const DripFamilyGallery = lazy(() => import('./components/drip/DripFamilyGallery'));
 const UserProfilePage = lazy(() => import('./components/UserProfilePage'));
 const NotificationPanel = lazy(() => import('./components/NotificationPanel'));
 const SubscriptionTiers = lazy(() => import('./components/SubscriptionTiers'));
@@ -45,7 +46,7 @@ const FactionsPage = lazy(() => import('./components/FactionsPage'));
 const ParticipationSignalToast = lazy(() => import('./components/ParticipationSignalToast'));
 
 type OnboardingStep = 'auth' | 'faction-reveal' | 'profile-setup' | 'app';
-type MainView = 'feed' | 'explore' | 'factions' | 'messages' | 'profile' | 'userprofile' | 'admin' | 'outrider' | 'creator' | 'creators';
+type MainView = 'feed' | 'explore' | 'factions' | 'messages' | 'profile' | 'userprofile' | 'admin' | 'outrider' | 'creator' | 'creators' | 'drip-gallery';
 type FeedTab = 'discover' | 'following' | 'faction';
 // Cache bust: force redeploy
 
@@ -55,6 +56,9 @@ const routeFromLocation = (): { view: MainView; userId?: string; factionKey?: st
     return { view: 'userprofile', userId: decodeURIComponent(segments[1]) };
   }
   if (segments[0] === 'factions') return { view: 'factions', factionKey: segments[1] ? decodeURIComponent(segments[1]) : undefined };
+  if (segments[0] === 'drip-gallery') {
+    return { view: 'drip-gallery' };
+  }
   if (['feed', 'explore', 'factions', 'messages', 'profile', 'creator', 'creators', 'admin', ...(OUTRIDER_ENABLED ? ['outrider'] : [])].includes(segments[0])) {
     return { view: segments[0] as MainView };
   }
@@ -706,6 +710,13 @@ const App: React.FC = () => {
         )}
         
         {/* EXPLORE VIEW */}
+        {currentView === 'drip-gallery' && DRIPS_MEMORIES_ENABLED && (
+          <div className="h-full w-full overflow-y-auto bg-[#0a0a0a]">
+            <Suspense fallback={<div className="p-8 text-gray-500 text-sm">Loading…</div>}>
+              <DripFamilyGallery />
+            </Suspense>
+          </div>
+        )}
         {currentView === 'explore' && (
           <div className="h-full w-full overflow-y-auto">
             <ExplorePage 
