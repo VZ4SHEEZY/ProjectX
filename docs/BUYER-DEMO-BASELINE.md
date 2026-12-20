@@ -7,7 +7,9 @@
 
 | Surface | Git SHA | URL |
 |---------|---------|-----|
-| **Frontend (walkthrough)** | `4dcf2bb609084f1d7f289ef7deb4c22d28c391a0` | https://cyberdope-staging.vercel.app |
+| **Frontend (staging)** | `dfed6a647f041cce17276d8687b4c7341636dab7` | https://cyberdope-staging.vercel.app |
+| **Classic walkthrough** | `/feed` (unchanged behavior) | Same host |
+| **Experience preview** | `/experience-preview/*` | Owner UX review (v2 chrome) |
 | **API (staging)** | `2c17bd598fd0fac6bdeb26da3cbc8f8e3c35c376` | https://cyberdope-api-staging.onrender.com |
 | **Repo / gates pack** | `2c17bd5` | Pushed; CI green |
 | **Buyer-demo product FE** | `4dcf2bb` | Unchanged until experience overhaul FE promote |

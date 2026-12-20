@@ -1,6 +1,7 @@
 # Experience overhaul — visual audit & session 1
 
-**Checkpoint in:** `3810802` · **Preview shipped in:** (this commit)  
+**Checkpoint in:** `3810802` · **Preview shipped:** `dfed6a6` on staging FE  
+**CI:** https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50598279663  
 **Estimate budget:** 52–82h initial · **This session:** ~6h engineering (audit, design system, preview routes, baseline capture, deploy verify)
 
 ## Current weaknesses (classic UI @ staging)
