@@ -336,6 +336,9 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
   );
   useEffect(() => {
     if (!isOpen) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+      setDevice('mobile');
+    }
     setLoading(true);
     profileAPI
       .getMine()

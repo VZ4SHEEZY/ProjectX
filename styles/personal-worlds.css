@@ -145,3 +145,15 @@
     border-radius: 0 !important;
   }
 }
+
+/* Profile Studio — larger touch targets on phones */
+@media (max-width: 767px) {
+  [data-testid='profile-v2-studio'] button,
+  [data-testid='profile-v2-studio'] select {
+    min-height: 44px;
+  }
+  [data-testid='profile-v2-studio'] .xp-segment__btn {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+}

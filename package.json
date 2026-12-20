@@ -27,6 +27,8 @@
     "staging:phase3:seed": "node backend/scripts/run-staging-phase3-setup.js",
     "staging:demo:seed": "node backend/scripts/run-staging-demo-dataset.js",
     "staging:demo:additive": "node backend/scripts/run-staging-demo-additive.js",
+    "staging:personal-worlds:seed": "node backend/scripts/run-staging-personal-worlds-seed.js",
+    "staging:profile:access-matrix": "node backend/scripts/verify-staging-profile-access-matrix.js",
     "staging:integrity:verify": "node backend/scripts/verify-staging-data-integrity.js",
     "staging:api:benchmark": "node backend/scripts/staging-api-benchmark.js",
     "staging:feed:performance": "node backend/scripts/verify-staging-feed-performance.js",

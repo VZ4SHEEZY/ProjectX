@@ -4,6 +4,8 @@ import type { ProfileV2Module } from '../components/ProfileV2Modules';
 
 export interface ExamplePersonalWorld {
   id: string;
+  /** Staging demo user created by `staging:personal-worlds:seed` */
+  stagingUsername: string;
   title: string;
   tagline: string;
   faction: string;
@@ -25,6 +27,7 @@ const baseModules = (extra: ProfileV2Module[] = []): ProfileV2Module[] => [
 export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
   {
     id: 'neon-parlor',
+    stagingUsername: 'pw_neon_parlor',
     title: 'Neon Parlor',
     tagline: 'MySpace energy · phosphor nights',
     faction: 'Neon Wraith',
@@ -46,6 +49,7 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
   },
   {
     id: 'gold-archive',
+    stagingUsername: 'pw_gold_archive',
     title: 'Gold Archive',
     tagline: 'Serif luxury · subscriber shrine',
     faction: 'Gold Syndicate',
@@ -66,6 +70,7 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
   },
   {
     id: 'terminal-ops',
+    stagingUsername: 'pw_binary_ops',
     title: 'Terminal Ops',
     tagline: 'Optional phosphor shell — not mandatory',
     faction: 'Binary Ghost',

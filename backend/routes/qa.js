@@ -307,6 +307,13 @@ router.get('/demo/inventory', asyncHandler(async (req, res) => {
   res.json({ success: true, data: await collectStagingDataInventory({ datasetId }) });
 }));
 
+const { seedPersonalWorldsShowcase } = require('../services/stagingPersonalWorldsSeed');
+
+router.post('/personal-worlds', asyncHandler(async (req, res) => {
+  const result = await seedPersonalWorldsShowcase({});
+  res.status(201).json(result);
+}));
+
 router.post('/demo', asyncHandler(async (req, res) => {
   const datasetId = String(req.body.datasetId || DATASET_ID).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
   const replace = req.body.replace === true || req.body.mode === 'replace';

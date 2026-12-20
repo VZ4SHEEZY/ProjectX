@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { OsWindow, PhosphorButton } from './retro';
-import { CreatorPublishJourney } from './CreatorPublishJourney';
 import type { User } from '../../types';
 
 const CreatorStudio = lazy(() => import('../CreatorStudio'));
@@ -20,16 +19,12 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
   onOpenProfileStudio,
   onOpenTiers,
 }) => {
-  const [journeyStep, setJourneyStep] = useState<'upload' | 'edit' | 'drip' | 'classify' | 'audience' | 'preview' | 'publish'>('upload');
-
   return (
     <div className="experience-v2" data-testid="experience-preview-creator-studio">
       <OsWindow title="Creator Studio" emoji="📼">
-        <CreatorPublishJourney
-          activeStep={journeyStep}
-          onStepClick={id => setJourneyStep(id)}
-          onOpenComposer={onOpenComposer}
-        />
+        <p className="text-xs text-gray-400 mb-3">
+          Publishing journey lives in <strong className="text-[#39FF14]">New post</strong> — upload through publish with classification and audience confirmation.
+        </p>
         <div className="flex flex-wrap gap-2 mb-3">
           <PhosphorButton variant="primary" onClick={onOpenComposer}>
             New post 📤

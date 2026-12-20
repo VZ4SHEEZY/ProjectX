@@ -65,6 +65,18 @@
 - https://cyberdope-staging.vercel.app/experience-preview/creator — Creator Studio + journey
 - Classic: https://cyberdope-staging.vercel.app/profile
 
+## Music & video backgrounds
+
+- **Shipped:** Safe **image** URLs via `ProfileLayout.theme.backgroundImage` and banner fields (server-sanitized tokens).
+- **Not shipped:** Autoplay profile music or full-screen video backgrounds — browser autoplay/sleep policies and mobile data caps. Documented for a future optional muted loop module with user gesture unlock.
+
+## Functional integration (session 2)
+
+- `POST /api/qa/personal-worlds` + `npm run staging:personal-worlds:seed` — additive staging accounts `pw_neon_parlor`, `pw_gold_archive`, `pw_binary_ops`.
+- `/experience-preview/worlds` loads live `GET /api/profiles/:username` (server module locks).
+- **PostComposer** integrated 7-step publish wizard with draft save and audience confirmation.
+- `backend/tests/synthetic-restricted-media.test.js` — synthetic URL authorization checks.
+
 ## Hours (this session)
 
 | Block | h |

@@ -9,6 +9,13 @@ import GlitchButton from './GlitchButton';
 import { AIGenerator } from './AIGenerator';
 import { uploadAPI, postAPI } from '../services/api';
 import DripStylePicker from './drip/DripStylePicker';
+import {
+  COMPOSER_STEPS,
+  STEP_LABELS,
+  audienceFromMonetization,
+  audienceSummary,
+  type ComposerStep,
+} from './postComposer/publishWizard';
 
 interface PostComposerProps {
   isOpen: boolean;
@@ -45,7 +52,19 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [dripStyleId, setDripStyleId] = useState<string | null>(null);
+  const [step, setStep] = useState<ComposerStep>('upload');
+  const [confirmPublish, setConfirmPublish] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const stepIndex = COMPOSER_STEPS.indexOf(step);
+  const goNext = () => {
+    const next = COMPOSER_STEPS[Math.min(stepIndex + 1, COMPOSER_STEPS.length - 1)];
+    setStep(next);
+  };
+  const goBack = () => setStep(COMPOSER_STEPS[Math.max(stepIndex - 1, 0)]);
+
+  const canLeaveUpload =
+    postType === 'text' || Boolean(uploadedMediaUrl) || Boolean(previewUrl);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -85,43 +104,62 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
     setTags(tags.filter(tag => tag !== tagToRemove));
   };
 
-  const handlePublish = async () => {
+  const resetComposer = () => {
+    setCaption('');
+    setTags([]);
+    setPreviewUrl(null);
+    setUploadedMediaUrl(null);
+    setUploadedThumbnailUrl(null);
+    setMonetization('free');
+    setIsNSFW(false);
+    setIsSensitive(false);
+    setDripStyleId(null);
+    setStep('upload');
+    setConfirmPublish(false);
+  };
+
+  const submitPost = async (status: 'draft' | 'published') => {
     setIsPublishing(true);
     try {
+      const audience = audienceFromMonetization(monetization);
       const response = await postAPI.createPost({
         type: postType,
         content: caption,
         description: caption,
         mediaUrl: uploadedMediaUrl || '',
         thumbnailUrl: uploadedThumbnailUrl || '',
-        monetizationType: monetization,
+        monetizationType: audience.monetizationType,
         price: monetization === 'ppv' ? price : 0,
         isNSFW,
         isSensitive,
         tags,
-        visibility: 'public',
-        status: 'published',
+        visibility: audience.visibility,
+        status,
         dripStyleId: dripStyleId || undefined,
       });
       onPublish(response.data.data);
-      const { notifyParticipationActivity } = await import('../utils/participationActivity');
-      notifyParticipationActivity('post');
+      if (status === 'published') {
+        const { notifyParticipationActivity } = await import('../utils/participationActivity');
+        notifyParticipationActivity('post');
+      }
       onClose();
-      setCaption('');
-      setTags([]);
-      setPreviewUrl(null);
-      setUploadedMediaUrl(null);
-      setUploadedThumbnailUrl(null);
-      setMonetization('free');
-      setIsNSFW(false);
-      setIsSensitive(false);
-      setDripStyleId(null);
+      resetComposer();
     } catch (err: any) {
-      setUploadError('Publish failed. Try again.');
+      setUploadError(status === 'draft' ? 'Draft save failed. Try again.' : 'Publish failed. Try again.');
     } finally {
       setIsPublishing(false);
     }
   };
+
+  const handlePublish = () => {
+    if (!confirmPublish) {
+      setUploadError('Confirm audience before publishing.');
+      return;
+    }
+    void submitPost('published');
+  };
+
+  const handleSaveDraft = () => void submitPost('draft');
 
   if (!isOpen) return null;
 
@@ -143,8 +181,23 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
           </button>
         </div>
 
+        <nav className="flex flex-wrap gap-1 px-3 py-2 border-b border-gray-800 bg-black/40" aria-label="Publishing steps">
+          {COMPOSER_STEPS.map((s, i) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => i <= stepIndex && setStep(s)}
+              className={`text-[9px] uppercase tracking-wider px-2 py-1 rounded ${
+                s === step ? 'bg-[#39FF14]/20 text-[#39FF14]' : i < stepIndex ? 'text-gray-400' : 'text-gray-600'
+              }`}
+            >
+              {STEP_LABELS[s]}
+            </button>
+          ))}
+        </nav>
+
         {/* Content Type Selector */}
-        <div className="flex border-b border-gray-800">
+        {step === 'upload' && <div className="flex border-b border-gray-800">
           {[
             { id: 'video', label: 'Video', icon: Video },
             { id: 'image', label: 'Photo', icon: ImageIcon },
@@ -165,13 +218,12 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
               {type.label.toUpperCase()}
             </button>
           ))}
-        </div>
+        </div>}
 
         {/* Main Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           
-          {/* Upload Area */}
-          {!previewUrl && (
+          {(step === 'upload' || step === 'edit') && !previewUrl && step === 'upload' && (
             <div className="space-y-4">
               <div 
                 onClick={() => fileInputRef.current?.click()}
@@ -209,8 +261,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
             </div>
           )}
 
-          {/* Upload Progress */}
-          {isUploading && (
+          {(step === 'upload' || step === 'edit') && isUploading && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-400">Uploading...</span>
@@ -225,8 +276,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
             </div>
           )}
 
-          {/* Preview */}
-          {previewUrl && (
+          {(step === 'upload' || step === 'edit') && previewUrl && (
             <div className="relative rounded-lg overflow-hidden border border-gray-800">
               {postType === 'video' && (
                 <video src={previewUrl} className="w-full max-h-64 object-cover" controls />
@@ -248,7 +298,16 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
             </div>
           )}
 
-          {/* Caption */}
+          {step === 'edit' && postType === 'text' && !previewUrl && (
+            <textarea
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              placeholder="Write your transmission…"
+              className="w-full h-32 bg-black border border-gray-700 rounded-lg p-3 text-white"
+            />
+          )}
+
+          {step === 'edit' && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-gray-500 text-xs font-mono uppercase">Caption</label>
@@ -269,7 +328,9 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
             </div>
           </div>
 
-          {/* Tags */}
+          )}
+
+          {step === 'edit' && (
           <div className="space-y-2">
             <label className="text-gray-500 text-xs font-mono uppercase">Tags</label>
             <div className="flex flex-wrap gap-2 p-2 bg-black border border-gray-700 rounded-lg min-h-[44px]">
@@ -294,8 +355,17 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
               />
             </div>
           </div>
+          )}
 
-          {/* Monetization */}
+          {step === 'drip' && (
+          <DripStylePicker
+            value={dripStyleId}
+            onChange={setDripStyleId}
+            mediaFingerprint={uploadedThumbnailUrl || uploadedMediaUrl || ''}
+          />
+          )}
+
+          {step === 'audience' && (
           <div className="space-y-3">
             <label className="text-gray-500 text-xs font-mono uppercase">Monetization</label>
             <div className="grid grid-cols-2 gap-3">
@@ -347,14 +417,9 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
               </div>
             )}
           </div>
+          )}
 
-          <DripStylePicker
-            value={dripStyleId}
-            onChange={setDripStyleId}
-            mediaFingerprint={uploadedThumbnailUrl || uploadedMediaUrl || ''}
-          />
-
-          {/* Content Flags */}
+          {step === 'classify' && (
           <div className="space-y-3">
             <label className="text-gray-500 text-xs font-mono uppercase">Content Flags</label>
             
@@ -390,32 +455,80 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
               </div>
             </label>
           </div>
+          )}
+
+          {step === 'preview' && (
+            <div className="space-y-3 border border-[#39FF14]/30 p-4 rounded-lg">
+              <p className="text-[#39FF14] text-xs font-mono uppercase">Viewer preview (policy)</p>
+              <p className="text-sm text-gray-300">{audienceSummary(monetization, isNSFW)}</p>
+              {isNSFW && (
+                <p className="text-xs text-pink-400">NSFW: thumbnails and feeds stay gated until age verification passes on the server.</p>
+              )}
+              <p className="text-xs text-gray-500">Drip style: {dripStyleId || 'Automatic'}</p>
+            </div>
+          )}
+
+          {step === 'publish' && (
+            <div className="space-y-3">
+              <p className="text-sm text-gray-300">{audienceSummary(monetization, isNSFW)}</p>
+              <label className="flex items-start gap-3 p-3 border border-gray-700 rounded-lg cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmPublish}
+                  onChange={(e) => setConfirmPublish(e.target.checked)}
+                  className="mt-1 w-5 h-5 accent-[#39FF14]"
+                />
+                <span className="text-sm text-white">
+                  I confirm this audience is correct. Unauthorized viewers must not receive restricted media.
+                </span>
+              </label>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-800 bg-black/50 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 text-gray-500 hover:text-white text-sm">
-              <Clock size={16} />
-              Schedule
-            </button>
+        <div className="p-4 border-t border-gray-800 bg-black/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {step !== 'upload' && (
+              <button type="button" onClick={goBack} className="px-4 py-2 text-xs border border-gray-700 text-gray-400">
+                Back
+              </button>
+            )}
+            {(step === 'edit' || step === 'drip') && (
+              <button type="button" onClick={handleSaveDraft} disabled={isPublishing} className="px-4 py-2 text-xs border border-gray-600 text-gray-300">
+                Save draft
+              </button>
+            )}
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3 items-center ml-auto">
             <button 
               onClick={onClose}
-              className="px-6 py-2 border border-gray-700 text-gray-400 hover:text-white hover:border-white transition-colors text-sm font-bold"
+              className="px-4 py-2 border border-gray-700 text-gray-400 hover:text-white text-xs font-bold"
             >
-              CANCEL
+              Cancel
             </button>
             {uploadError && <span className="text-red-400 text-xs font-mono">{uploadError}</span>}
-            <GlitchButton 
-              onClick={handlePublish}
-              disabled={isPublishing || isUploading || (!uploadedMediaUrl && postType !== 'text')}
-              className="px-8 py-2"
-            >
-              <Check size={16} className="mr-2" />
-              {isPublishing ? 'PUBLISHING...' : 'PUBLISH'}
-            </GlitchButton>
+            {step !== 'publish' ? (
+              <GlitchButton
+                onClick={goNext}
+                disabled={
+                  (step === 'upload' && !canLeaveUpload)
+                  || isUploading
+                }
+                className="px-6 py-2"
+              >
+                Next
+              </GlitchButton>
+            ) : (
+              <GlitchButton 
+                onClick={handlePublish}
+                disabled={isPublishing || isUploading || !confirmPublish || (postType !== 'text' && !uploadedMediaUrl)}
+                className="px-8 py-2"
+              >
+                <Check size={16} className="mr-2" />
+                {isPublishing ? 'Publishing…' : 'Publish'}
+              </GlitchButton>
+            )}
           </div>
         </div>
       </div>

@@ -474,6 +474,8 @@ router.post('/', protect, async (req, res) => {
       location,
       duration,
       dripStyleId,
+      monetizationType,
+      status: bodyStatus,
     } = req.body;
 
     // Validate required fields
@@ -503,9 +505,12 @@ router.post('/', protect, async (req, res) => {
         thumbnail: thumbnail || thumbnailUrl || '',
         thumbnailUrl: thumbnailUrl || thumbnail || '',
         dripStyleId: authorizedDripStyleId,
-        visibility: visibility || 'public', price, isNSFW: isNSFW || false,
+        visibility: visibility || 'public',
+        monetizationType: monetizationType || 'free',
+        price, isNSFW: isNSFW || false,
         isSensitive: isSensitive || false, tags: publishTags, location, duration,
-        status: 'published', faction: req.user.faction
+        status: bodyStatus === 'draft' ? 'draft' : 'published',
+        faction: req.user.faction
       }], { session });
       await require('../services/managedMedia').bind(storedMediaUrl, req.user._id, created._id, session);
       await enqueue({
