@@ -53,6 +53,8 @@ npm run staging:drip:performance   # API latency snapshot
 
 **Physical device FPS:** requires operator pass on hardware; lab shows live fps overlay per tile (emulation ≠ device).
 
+**Hosted capture (2026-12-20):** Playwright `mobile-hosted` + `desktop-hosted` — `docs/screenshots/drip-organic/drip-lab-mobile-hosted.png`, `discover-organic-mobile-hosted.png`. API For You median **691ms** (`docs/staging-performance/drip-performance-2026-12-20.json`). Lab fps overlay from **browser emulation** only; not a substitute for iPhone Safari / Android Chrome hardware profiling.
+
 ## Review URLs (staging)
 
 - https://cyberdope-staging.vercel.app/experience-preview/drip-lab
