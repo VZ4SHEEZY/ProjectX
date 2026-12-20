@@ -277,7 +277,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         revealAllowed={decrypted && unlocked && canViewNSFW}
         onRevealChange={setDripRevealed}
         organicRender={dripOrganic}
-        mediaPreviewUrl={video.thumbnail || video.thumbnailUrl || video.poster || ''}
+        mediaPreviewUrl={video.thumbnail || video.thumbnailUrl || (video as { poster?: string }).poster || ''}
         className="absolute inset-0"
       >
       {/* Video or still (staging demo images in Discover) */}
