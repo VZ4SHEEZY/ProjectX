@@ -503,6 +503,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
                 onComment={onCommentClick}
                 userAgeVerified={currentUser.isAgeVerified}
                 isTransitioning={isTransitioning}
+                dripOrganic={isExperienceV2}
              />
           </div>
         ))}

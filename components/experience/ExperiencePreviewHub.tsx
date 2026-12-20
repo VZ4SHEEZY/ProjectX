@@ -30,6 +30,9 @@ export const ExperiencePreviewHub: React.FC = () => (
           <PhosphorButton variant="ghost" href="/experience-preview/profile">
             🖥️ Terminal
           </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/drip-lab">
+            🫧 Drip lab
+          </PhosphorButton>
         </div>
       </div>
 

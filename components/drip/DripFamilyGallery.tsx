@@ -38,6 +38,12 @@ const DripFamilyGallery: React.FC = () => {
         <p className="text-xs text-gray-500 mt-2 max-w-xl">
           Procedural variation per content id; fixed style id per tile for buyer documentation.
         </p>
+        <a
+          href="/experience-preview/drip-lab"
+          className="inline-block mt-3 text-[10px] uppercase tracking-widest border border-[#39FF14]/50 text-[#39FF14] px-3 py-1.5"
+        >
+          Organic Drip lab →
+        </a>
       </header>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {tiles.map(({ row, descriptor }) => (

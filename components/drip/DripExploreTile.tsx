@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { DRIPS_MEMORIES_ENABLED } from '../../config';
 import { deriveDripDescriptor } from '../../utils/drip/deriveDripDescriptor.js';
-import DripCanvas from './DripCanvas';
+import DripView from './DripView';
 import { Lock, Play, Video, EyeOff } from 'lucide-react';
 
 export interface DripExploreItem {
@@ -75,7 +75,13 @@ const DripExploreTile: React.FC<DripExploreTileProps> = ({
       aria-label={revealed ? `Play ${item.title}` : `Reveal memory drip for ${item.title}`}
     >
       {DRIPS_MEMORIES_ENABLED && !revealed ? (
-        <DripCanvas descriptor={descriptor} compact className={artifact ? 'drip-artifact-canvas' : ''} />
+        <DripView
+          descriptor={descriptor}
+          mediaUrl={item.thumbnail}
+          organic={artifact && DRIPS_MEMORIES_ENABLED}
+          compact
+          className={artifact ? 'drip-artifact-canvas' : ''}
+        />
       ) : (
         <img
           src={item.thumbnail}

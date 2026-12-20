@@ -5,13 +5,17 @@ import { ExperiencePreviewHub } from './ExperiencePreviewHub';
 import { ExperienceDiscoverView } from './ExperienceDiscoverView';
 import { ExperienceExploreView } from './ExperienceExploreView';
 import { ExperienceProfileTerminal } from './ExperienceProfileTerminal';
+import DripAdvancedGallery from '../drip/DripAdvancedGallery';
 import { User } from '../../types';
 
-function parseExperiencePage(): ExperiencePage {
+type PreviewRoute = ExperiencePage | 'drip-lab';
+
+function parseExperiencePage(): PreviewRoute {
   const segments = window.location.pathname.split('/').filter(Boolean);
   if (segments[0] !== 'experience-preview') return 'hub';
   const sub = segments[1];
   if (sub === 'discover' || sub === 'explore' || sub === 'profile') return sub;
+  if (sub === 'drip-lab') return 'drip-lab';
   return 'hub';
 }
 
@@ -24,7 +28,7 @@ interface ExperiencePreviewRouterProps {
 }
 
 export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = props => {
-  const [page, setPage] = useState<ExperiencePage>(parseExperiencePage);
+  const [page, setPage] = useState<PreviewRoute>(parseExperiencePage);
 
   useEffect(() => {
     const onPop = () => setPage(parseExperiencePage());
@@ -67,6 +71,14 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
       <ExperienceShell active="profile">
         <ExperienceProfileTerminal user={props.user} onOpenProfileStudio={props.onOpenProfileStudio} />
       </ExperienceShell>
+    );
+  }
+
+  if (page === 'drip-lab') {
+    return (
+      <div className="experience-v2 min-h-screen bg-[#050505]" data-testid="experience-preview-drip-lab">
+        <DripAdvancedGallery />
+      </div>
     );
   }
 

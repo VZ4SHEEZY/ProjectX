@@ -16,6 +16,7 @@ interface VideoPlayerProps {
   onComment?: (postId: string) => void;
   userAgeVerified?: boolean;
   isTransitioning?: boolean;
+  dripOrganic?: boolean;
 }
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ 
@@ -24,7 +25,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onTip, 
   onComment, 
   userAgeVerified = false,
-  isTransitioning = false
+  isTransitioning = false,
+  dripOrganic = false,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -274,6 +276,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         revealMode="tap"
         revealAllowed={decrypted && unlocked && canViewNSFW}
         onRevealChange={setDripRevealed}
+        organicRender={dripOrganic}
+        mediaPreviewUrl={video.thumbnail || video.thumbnailUrl || video.poster || ''}
         className="absolute inset-0"
       >
       {/* Video or still (staging demo images in Discover) */}

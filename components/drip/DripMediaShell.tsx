@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DRIPS_MEMORIES_ENABLED } from '../../config';
 import { deriveDripDescriptor } from '../../utils/drip/deriveDripDescriptor.js';
-import DripCanvas from './DripCanvas';
+import DripView from './DripView';
 
 export type DripRevealMode = 'tap' | 'auto';
 
@@ -17,6 +17,9 @@ interface DripMediaShellProps {
   children: React.ReactNode;
   className?: string;
   onRevealChange?: (revealed: boolean) => void;
+  /** Experience-preview organic metaball renderer (staging). */
+  organicRender?: boolean;
+  mediaPreviewUrl?: string | null;
 }
 
 const DripMediaShell: React.FC<DripMediaShellProps> = ({
@@ -31,6 +34,8 @@ const DripMediaShell: React.FC<DripMediaShellProps> = ({
   children,
   className = '',
   onRevealChange,
+  organicRender = false,
+  mediaPreviewUrl,
 }) => {
   const descriptor = useMemo(
     () => deriveDripDescriptor({ contentId, mediaFingerprint, styleId, factionKey }),
@@ -100,7 +105,12 @@ const DripMediaShell: React.FC<DripMediaShellProps> = ({
           }
         }}
       >
-        <DripCanvas descriptor={descriptor} />
+        <DripView
+          descriptor={descriptor}
+          organic={organicRender}
+          mediaUrl={mediaPreviewUrl || mediaFingerprint}
+          animate={isActive && !revealed}
+        />
         {awaitingTap && (
           <div className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 pointer-events-none px-4">
             <span className="cd-kicker text-[9px] bg-black/60 px-3 py-1 border border-[#39FF14]/35 text-center">

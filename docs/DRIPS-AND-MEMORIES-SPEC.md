@@ -39,7 +39,7 @@ Smooth **resolve** transitions expose the real video/image when the item is acti
 | Assignment | Automatic: `deriveDripDescriptor({ contentId, mediaFingerprint, factionKey })` |
 | Variation | 8 effect families; seeded PRNG; hues biased by media fingerprint |
 | Reveal | ~420ms cross-fade when slide active; reduced-motion ~80ms |
-| Performance | SVG-only Drips; media decode deferred until reveal; inactive mobile slides reset Drip |
+| Performance | SVG catalog + staging organic Canvas tier (`DripView`); media decode deferred until reveal; visibility/GPU slot gates |
 | Desktop rail | `DripThumbnail` replaces static thumb when flag on |
 
 **Code map:** `utils/drip/*`, `components/drip/*`, `VideoPlayer` + `DesktopFeedWrapper`.
