@@ -8,7 +8,7 @@
 |---------|---------|-----|
 | **Frontend (canonical)** | `4dcf2bb609084f1d7f289ef7deb4c22d28c391a0` | https://cyberdope-staging.vercel.app |
 | **API (feature)** | `e24a4f923be0bd76803a45bccc6fc5d15e9c6c57` | https://cyberdope-api-staging.onrender.com |
-| **Docs / gates pack** | `be4602f` (`discover-direct` HEAD; push + CI) | Repo; **FE stays `4dcf2bb`** for OAT |
+| **Docs / gates pack** | `discover-direct` HEAD (push + CI after each gates change) | Repo; **FE stays `4dcf2bb`** for OAT |
 | **Buyer-demo product SHA** | `4dcf2bb` | Same as staged FE above |
 
 FE matches `4dcf2bb`; API carries Discover curation + drip catalog (no FE change required for OAT). Redeploy API only when `backend/` changes on a promoted SHA.
