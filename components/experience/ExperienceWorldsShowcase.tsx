@@ -159,7 +159,7 @@ const WorldPreview: React.FC<{
     </header>
     <div className="p-3 max-h-[70vh] overflow-y-auto">
       <ProfileV2Modules
-        modules={modules.filter(m => m.enabled !== false)}
+        modules={modules}
         userId={String(owner._id || `example-${example.id}`)}
         owner={owner}
         posts={posts}
