@@ -1,0 +1,46 @@
+{
+  "ok": false,
+  "generatedAt": "2026-12-20T08:38:07.673Z",
+  "api": "https://cyberdope-api-staging.onrender.com",
+  "route": "/api/posts/feed/foryou?page=1&limit=20",
+  "optimizationNote": "lean+select + batched public feed auth",
+  "warmTargetMs": 2000,
+  "meetsWarmTarget": true,
+  "samples": [
+    {
+      "status": 200,
+      "durationMs": 587,
+      "routing": null,
+      "count": 20,
+      "payloadBytes": 20060
+    },
+    {
+      "status": 503,
+      "durationMs": 192,
+      "routing": "hibernate-wake-error",
+      "payloadBytes": 0
+    },
+    {
+      "status": 503,
+      "durationMs": 197,
+      "routing": "hibernate-wake-error",
+      "payloadBytes": 0
+    },
+    {
+      "status": 429,
+      "durationMs": 47,
+      "routing": null,
+      "payloadBytes": 5638
+    },
+    {
+      "status": 503,
+      "durationMs": 207,
+      "routing": "hibernate-wake-error",
+      "payloadBytes": 0
+    }
+  ],
+  "medianDurationMs": 587,
+  "maxDurationMs": 587,
+  "minDurationMs": 587,
+  "successSampleCount": 1
+}

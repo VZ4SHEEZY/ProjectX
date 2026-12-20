@@ -1,7 +1,7 @@
 # Experience overhaul — visual audit & session 1
 
-**Checkpoint in:** `3810802` · **Preview shipped:** `dfed6a6` on staging FE  
-**CI:** https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50598279663  
+**Checkpoint in:** `3810802` · **Preview shipped:** `8e79824` on staging FE (phosphor OS pass)  
+**CI:** https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50601835144  
 **Estimate budget:** 52–82h initial · **Session 1:** ~6h · **Session 2:** ~5h (phosphor retune, OS components, content-first discover/explore, terminal profile, drip artifacts)
 
 ## Current weaknesses (classic UI @ staging)
@@ -52,7 +52,7 @@ Classic UI unchanged at `/feed`, `/explore`, `/profile`.
 | Messages, notifications, creator studio | 10–16 |
 | Drip organic pass + profile collectible UX | 8–12 |
 | Design system in `index.css` promotion | 6–10 |
-| **Remaining after session 1** | **~46–76** |
+| **Remaining after session 2** | **~41–71** |
 
 NFT, GPS, Memories purchases, marketplace: **out of scope** (strategic docs only).
 
