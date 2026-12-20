@@ -36,6 +36,7 @@ interface DesktopFeedWrapperProps {
   canGoNext?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
+  presentation?: 'classic' | 'experience-v2';
 }
 
 const feedChannelLabel: Record<FeedLabel, string> = {
@@ -80,7 +81,9 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
   canGoNext,
   hasMore,
   isLoadingMore,
+  presentation = 'classic',
 }) => {
+  const isXp = presentation === 'experience-v2';
   const [isFollowing, setIsFollowing] = React.useState(false);
 
   const handleFollow = async () => {
@@ -104,9 +107,11 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
   return (
     <div
       data-testid="desktop-discovery-feed"
-      className="desktop-discovery-feed w-full h-full min-h-0 flex gap-3 lg:gap-5 p-3 md:p-4 lg:p-5"
+      data-presentation={presentation}
+      className={`desktop-discovery-feed w-full h-full min-h-0 flex gap-3 lg:gap-5 ${isXp ? 'xp-desktop-feed p-2 lg:p-3' : 'p-3 md:p-4 lg:p-5'}`}
     >
       <div className="flex-[0.65] min-w-0 flex flex-col gap-2.5 lg:gap-3">
+        {!isXp && (
         <div className="flex items-center justify-between gap-3 px-0.5">
           <div className="min-w-0">
             <p className="desktop-discovery-kicker text-[#39FF14]/85 uppercase">
@@ -138,6 +143,13 @@ const DesktopFeedWrapper: React.FC<DesktopFeedWrapperProps> = ({
             </div>
           </div>
         </div>
+        )}
+        {isXp && (
+          <p className="xp-feed-counter" aria-live="polite">
+            Signal <strong>{activeIndex + 1}</strong> of {allVideos.length}
+            {signalAge ? ` · ${signalAge}` : ''}
+          </p>
+        )}
 
         <div className="desktop-discovery-stage relative flex-1 min-h-[320px] rounded-2xl overflow-hidden bg-black/80">
           <VideoPlayer

@@ -1,55 +1,47 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
 import { ExperienceShell } from './ExperienceShell';
+import { MatrixLogo, PhosphorButton } from './retro';
 
 export const ExperiencePreviewHub: React.FC = () => (
   <ExperienceShell active="hub">
     <div className="xp-hub" data-testid="experience-preview-hub">
-      <p className="xp-progress-chip">
-        <Sparkles size={14} /> Experience overhaul · staging preview
-      </p>
-      <h1 className="xp-display text-3xl md:text-4xl mt-4 mb-2">A dystopian OS for social life</h1>
-      <p className="xp-muted max-w-xl">
-        Owner direction: 1984 Mac × Matrix × Blade Runner × dieselpunk — green phosphor brand, personal
-        terminals, organic Drips. See docs/CYBERDOPE-CREATIVE-DIRECTION.md. Preview routes only until you
-        sign off.
-      </p>
+      <div className="xp-card">
+        <MatrixLogo href="/experience-preview" className="xp-display text-lg mb-3 block" />
+        <p className="xp-progress-chip">Experience overhaul · staging 🧪</p>
+        <h1 className="xp-display text-2xl md:text-3xl mt-4 mb-2">
+          Dystopian OS for real friends
+        </h1>
+        <p className="xp-muted">
+          1984 Mac clarity × Matrix phosphor × Blade Runner depth × dieselpunk steel. Emoji welcome
+          👋 — classic UI stays at <a href="/feed">/feed</a> until you approve.
+        </p>
+      </div>
 
-      <ButtonRow />
-    </div>
-  </ExperienceShell>
-);
+      <div className="xp-card">
+        <h2>Prototype apps</h2>
+        <p className="xp-muted">Live data, new chrome only on these routes.</p>
+        <div className="xp-cta-row">
+          <PhosphorButton variant="primary" href="/experience-preview/discover">
+            📺 Discover
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/explore">
+            🫧 Explore
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/profile">
+            🖥️ Terminal
+          </PhosphorButton>
+        </div>
+      </div>
 
-const ButtonRow = () => (
-  <>
-    <div className="xp-card mt-8">
-      <h2>Creative direction</h2>
-      <p className="xp-muted">
-        Matrix-green signal, Macintosh clarity, industrial faction identity, cinematic depth — expressive
-        and human (emoji welcome), not a generic SaaS dashboard.
-      </p>
-    </div>
-    <div className="xp-card">
-      <h2>Prototype surfaces</h2>
-      <p className="xp-muted">Live data, new chrome only on these routes.</p>
-      <div className="xp-cta-row">
-        <a className="xp-btn xp-btn-primary" href="/experience-preview/discover">
-          Discover feed
-        </a>
-        <a className="xp-btn xp-btn-ghost" href="/experience-preview/explore">
-          Explore & Drips
-        </a>
-        <a className="xp-btn xp-btn-ghost" href="/experience-preview/profile">
-          Profile & rewards
-        </a>
+      <div className="xp-card">
+        <h2>Compare</h2>
+        <p className="xp-muted mb-3">
+          Before: docs/screenshots/experience-overhaul/before/ · After: …/after/
+        </p>
+        <PhosphorButton variant="ghost" href="/feed">
+          Open classic shell
+        </PhosphorButton>
       </div>
     </div>
-    <div className="xp-card">
-      <h2>Compare</h2>
-      <p className="xp-muted">Before shots: docs/screenshots/experience-overhaul/before/</p>
-      <a className="xp-btn xp-btn-ghost mt-3" href="/feed">
-        Open classic Discover
-      </a>
-    </div>
-  </>
+  </ExperienceShell>
 );

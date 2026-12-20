@@ -2,7 +2,7 @@
 
 **Checkpoint in:** `3810802` · **Preview shipped:** `dfed6a6` on staging FE  
 **CI:** https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50598279663  
-**Estimate budget:** 52–82h initial · **This session:** ~6h engineering (audit, design system, preview routes, baseline capture, deploy verify)
+**Estimate budget:** 52–82h initial · **Session 1:** ~6h · **Session 2:** ~5h (phosphor retune, OS components, content-first discover/explore, terminal profile, drip artifacts)
 
 ## Current weaknesses (classic UI @ staging)
 

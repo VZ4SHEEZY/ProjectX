@@ -23,6 +23,7 @@ interface DripExploreTileProps {
   onOpen: () => void;
   typeIcon?: React.ReactNode;
   nsfwBlurred?: boolean;
+  visualVariant?: 'default' | 'artifact';
 }
 
 const DripExploreTile: React.FC<DripExploreTileProps> = ({
@@ -31,7 +32,9 @@ const DripExploreTile: React.FC<DripExploreTileProps> = ({
   onOpen,
   typeIcon,
   nsfwBlurred,
+  visualVariant = 'default',
 }) => {
+  const artifact = visualVariant === 'artifact';
   const [revealed, setRevealed] = useState(false);
   const descriptor = useMemo(
     () =>
@@ -59,7 +62,7 @@ const DripExploreTile: React.FC<DripExploreTileProps> = ({
   return (
     <div
       data-testid="drip-explore-tile"
-      className={`relative overflow-hidden ${viewMode === 'grid' ? 'aspect-[3/4]' : 'w-48 h-32 flex-shrink-0'}`}
+      className={`relative overflow-hidden ${artifact ? 'drip-artifact-shell' : ''} ${viewMode === 'grid' ? 'aspect-[3/4]' : 'w-48 h-32 flex-shrink-0'}`}
       onClick={handleActivate}
       onKeyDown={(event) => {
         if (['Enter', ' '].includes(event.key)) {
@@ -72,7 +75,7 @@ const DripExploreTile: React.FC<DripExploreTileProps> = ({
       aria-label={revealed ? `Play ${item.title}` : `Reveal memory drip for ${item.title}`}
     >
       {DRIPS_MEMORIES_ENABLED && !revealed ? (
-        <DripCanvas descriptor={descriptor} compact />
+        <DripCanvas descriptor={descriptor} compact className={artifact ? 'drip-artifact-canvas' : ''} />
       ) : (
         <img
           src={item.thumbnail}

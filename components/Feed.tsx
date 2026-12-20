@@ -20,6 +20,8 @@ interface FeedProps {
   onDiscoverPeople?: () => void;
   onDiscoverFactions?: () => void;
   onCreatorClick?: (username: string) => void;
+  /** Experience preview: less chrome, content-first layout */
+  presentation?: 'classic' | 'experience-v2';
 }
 
 type FeedTab = 'discover' | 'following' | 'faction';
@@ -123,7 +125,8 @@ const VideoCounter: React.FC<{ current: number; total: number }> = ({ current, t
   );
 };
 
-const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, activeTab, onTabChange, onCreate, onDiscoverPeople, onDiscoverFactions, onCreatorClick }) => {
+const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, activeTab, onTabChange, onCreate, onDiscoverPeople, onDiscoverFactions, onCreatorClick, presentation = 'classic' }) => {
+  const isExperienceV2 = presentation === 'experience-v2';
   const containerRef = useRef<HTMLDivElement>(null);
   const feedRequestId = useRef(0);
   const feedLoadAttempts = useRef(0);
@@ -368,12 +371,12 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
 
   if (feedLoading && apiVideos.length === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-black">
+      <div className={`w-full h-full flex items-center justify-center ${isExperienceV2 ? 'xp-feed-loading' : 'bg-black'}`}>
         <div className="text-center">
           <div className="w-12 h-12 rounded-full border-2 border-gray-800 relative mx-auto mb-4">
             <div className="absolute inset-0 rounded-full border-2 border-[#39FF14] border-t-transparent animate-spin" />
           </div>
-          <p className="text-[#39FF14] font-mono text-sm animate-pulse">LOADING FEED...</p>
+          <p className="text-[#39FF14] font-mono text-sm animate-pulse">{isExperienceV2 ? 'Syncing…' : 'LOADING FEED...'}</p>
         </div>
       </div>
     );
@@ -432,6 +435,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         allVideos={visibleVideos}
         activeIndex={activeIndex}
         feedLabel={activeTab}
+        presentation={presentation}
         onTipClick={onTipClick}
         onCommentClick={onCommentClick}
         hasMore={hasMore}
@@ -452,27 +456,18 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
   }
 
   return (
-    <div className="relative w-full h-full bg-[#050505]">
-      
-      {/* Announcement Banner */}
-      <AnnouncementBanner />
-      
-      {/* Status Bar */}
-      <StatusBar systemMsg={systemMsg} />
-
-      {/* Feed Tabs - Now controlled by App.tsx */}
-        
-      {/* Top System Message */}
-      <div className="absolute top-16 left-0 w-full z-30 p-3 sm:p-4 pointer-events-none flex justify-center">
-        <div className="bg-black/80 backdrop-blur border border-[#39FF14]/30 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full flex items-center gap-2">
+    <div className={`relative w-full h-full ${isExperienceV2 ? 'xp-mobile-feed' : 'bg-[#050505]'}`}>
+      {!isExperienceV2 && <AnnouncementBanner />}
+      {!isExperienceV2 && <StatusBar systemMsg={systemMsg} />}
+      {!isExperienceV2 && (
+        <div className="absolute top-16 left-0 w-full z-30 p-3 sm:p-4 pointer-events-none flex justify-center">
+          <div className="bg-black/80 backdrop-blur border border-[#39FF14]/30 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full flex items-center gap-2">
             <div className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#39FF14] animate-pulse" />
             <span className="text-[9px] sm:text-[10px] text-[#39FF14] font-mono tracking-widest truncate max-w-[150px] sm:max-w-none">{systemMsg}</span>
+          </div>
         </div>
-      </div>
-
-      {/* Progress Indicator */}
-      <ProgressIndicator total={visibleVideos.length} current={activeIndex} />
-
+      )}
+      {!isExperienceV2 && <ProgressIndicator total={visibleVideos.length} current={activeIndex} />}
       {/* Navigation Arrows */}
       <NavigationArrows 
         onPrev={goToPrev} 
@@ -487,7 +482,7 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
       {/* Snap Scroll Container */}
       <div 
         ref={containerRef}
-        className="w-full h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar pt-20"
+        className={`w-full h-full overflow-y-scroll snap-y snap-mandatory no-scrollbar ${isExperienceV2 ? 'pt-2 xp-snap-feed' : 'pt-20'}`}
         onScroll={handleScroll}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}

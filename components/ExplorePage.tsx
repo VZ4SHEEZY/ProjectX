@@ -38,6 +38,7 @@ interface ExplorePageProps {
   onOpenFactions?: () => void;
   onOpenPost?: (postId: string) => void;
   onOpenOutrider?: () => void;
+  presentation?: 'classic' | 'experience-v2';
 }
 
 interface ContentItem {
@@ -81,7 +82,16 @@ const CATEGORIES = [
   { id: 'nsfw', label: 'NSFW 🔞', icon: EyeOff },
 ];
 
-const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, onUsernameClick, onOpenFactions, onOpenPost, onOpenOutrider }) => {
+const ExplorePage: React.FC<ExplorePageProps> = ({
+  isAgeVerified,
+  currentUser,
+  onUsernameClick,
+  onOpenFactions,
+  onOpenPost,
+  onOpenOutrider,
+  presentation = 'classic',
+}) => {
+  const isExperienceV2 = presentation === 'experience-v2';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -267,16 +277,20 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
   };
 
   return (
-    <div className="w-full min-h-full bg-[#050505] p-4 md:p-8">
-      {/* Header */}
+    <div className={isExperienceV2 ? 'xp-explore-embed w-full min-h-0' : 'w-full min-h-full bg-[#050505] p-4 md:p-8'}>
+      {!isExperienceV2 && (
       <div className="max-w-7xl mx-auto mb-8">
         <p className="cd-kicker mb-2">Network scan · creators & civilization</p>
         <h1 className="text-3xl font-bold text-white mb-2 tracking-wider font-['Orbitron']">EXPLORE</h1>
         <p className="text-gray-500 text-sm max-w-2xl">Surface trending transmissions, faction mirrors, and Outrider bonds without leaving the cyber-noir shell.</p>
       </div>
+      )}
 
       {civilizationFeed.length > 0 && (
-        <section data-testid="explore-civilization-feed" className="max-w-7xl mx-auto mb-6 border border-cyan-400/25 bg-cyan-950/15 p-4">
+        <section
+          data-testid="explore-civilization-feed"
+          className={isExperienceV2 ? 'xp-civ-strip' : 'max-w-7xl mx-auto mb-6 border border-cyan-400/25 bg-cyan-950/15 p-4'}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Living civilization</p>
             <div className="flex gap-2">
@@ -285,7 +299,7 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
             </div>
           </div>
           <ul className="mt-3 space-y-2">
-            {civilizationFeed.slice(0, 4).map(row => {
+            {civilizationFeed.slice(0, isExperienceV2 ? 2 : 4).map(row => {
               const postId = row.canonicalRef?.startsWith('post:') ? row.canonicalRef.slice(5) : null;
               return (
                 <li key={row.eventId} className="flex flex-wrap items-center justify-between gap-2 border border-white/10 px-3 py-2 text-xs">
@@ -300,7 +314,7 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
         </section>
       )}
 
-      {aiInhabitants.length > 0 && (
+      {!isExperienceV2 && aiInhabitants.length > 0 && (
         <section data-testid="explore-ai-inhabitants" className="max-w-7xl mx-auto mb-6 border border-cyan-400/20 bg-cyan-950/10 p-4">
           <p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">AI inhabitants · Outrider ↔ CyberDope</p>
           <p className="mt-1 text-xs text-gray-500">Autonomous entities live in Outrider; profiles and social activity appear here.</p>
@@ -323,7 +337,7 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
         </section>
       )}
 
-      {agentRelationships.length > 0 && (
+      {!isExperienceV2 && agentRelationships.length > 0 && (
         <section data-testid="explore-agent-relationships" className="max-w-7xl mx-auto mb-6 cd-panel-accent-violet p-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -373,15 +387,17 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
       )}
 
       {/* Search Bar */}
-      <div className="max-w-7xl mx-auto mb-6">
+      <div className={isExperienceV2 ? 'xp-explore-search mb-3' : 'max-w-7xl mx-auto mb-6'}>
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search creators, tags, content..."
-            className="w-full bg-black border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#39FF14]"
+            placeholder={isExperienceV2 ? '🔎 Search memories…' : 'Search creators, tags, content...'}
+            className={isExperienceV2
+              ? 'xp-search-input w-full pl-12 pr-4 py-3 min-h-[44px]'
+              : 'w-full bg-black border border-gray-700 rounded-lg pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#39FF14]'}
           />
         </div>
       </div>
@@ -498,6 +514,7 @@ const ExplorePage: React.FC<ExplorePageProps> = ({ isAgeVerified, currentUser, o
                       blurThumb: item.isNSFW && nsfwFilter === 'blur',
                     }}
                     viewMode={viewMode}
+                    visualVariant={isExperienceV2 ? 'artifact' : 'default'}
                     typeIcon={getTypeIcon(item.type)}
                     nsfwBlurred={item.isNSFW && nsfwFilter === 'blur'}
                     onOpen={() => {

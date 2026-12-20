@@ -1,12 +1,13 @@
 import React from 'react';
-import { Compass, Home, Sparkles, User } from 'lucide-react';
+import { Compass, Home, Mail, Plus, User } from 'lucide-react';
+import { MatrixLogo, PhosphorButton, SystemStatusBar } from './retro';
 
 export type ExperiencePage = 'hub' | 'discover' | 'explore' | 'profile';
 
 const NAV: { page: ExperiencePage; href: string; label: string; icon: React.ElementType }[] = [
   { page: 'discover', href: '/experience-preview/discover', label: 'Discover', icon: Home },
   { page: 'explore', href: '/experience-preview/explore', label: 'Explore', icon: Compass },
-  { page: 'profile', href: '/experience-preview/profile', label: 'You', icon: User },
+  { page: 'profile', href: '/experience-preview/profile', label: 'Terminal', icon: User },
 ];
 
 interface ExperienceShellProps {
@@ -16,42 +17,47 @@ interface ExperienceShellProps {
 
 export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, children }) => (
   <div className="experience-v2" data-testid="experience-preview-shell">
+    <SystemStatusBar mood="phosphor online" />
     <header className="xp-header">
-      <a href="/experience-preview" className="xp-logo" data-testid="experience-preview-logo">
-        Cyber<span>Dope</span>
-      </a>
-      <div className="xp-journey" aria-hidden>
-        <span>Discover</span>
-        <span>→</span>
-        <span>Participate</span>
-        <span>→</span>
-        <span>Belong</span>
-      </div>
-      <nav className="xp-nav hidden md:flex" aria-label="Experience preview">
+      <MatrixLogo />
+      <nav className="xp-nav" aria-label="Main">
         {NAV.map(({ page, href, label }) => (
           <a key={page} href={href} aria-current={active === page ? 'page' : undefined}>
             {label}
           </a>
         ))}
-        <a href="/factions" className="xp-nav-item" style={{ padding: '0.5rem 0.85rem' }}>
+        <a href="/messages" className="xp-nav-aux">
+          Messages ✉️
+        </a>
+        <a href="/factions" className="xp-nav-aux">
           Factions
         </a>
-        <a href="/outrider" className="xp-nav-item" style={{ padding: '0.5rem 0.85rem' }}>
+        <a href="/outrider" className="xp-nav-aux">
           Outrider
         </a>
       </nav>
-      <a href="/feed" className="xp-classic-link hidden sm:inline">
-        Classic UI
-      </a>
+      <div className="xp-header-actions">
+        <PhosphorButton variant="tactile" href="/feed" className="xp-create-btn" aria-label="Create post">
+          <Plus size={18} strokeWidth={2.5} />
+          <span className="hidden sm:inline">Create</span>
+        </PhosphorButton>
+        <a href="/feed" className="xp-classic-link">
+          Classic
+        </a>
+      </div>
     </header>
-    <main className="xp-main">{children}</main>
-    <nav className="xp-mobile-bar md:hidden" aria-label="Experience preview mobile">
+    <main className="xp-main xp-main--padded">{children}</main>
+    <nav className="xp-mobile-bar" aria-label="Mobile main">
       {NAV.map(({ page, href, label, icon: Icon }) => (
         <a key={page} href={href} aria-current={active === page ? 'page' : undefined}>
-          <Icon size={20} strokeWidth={1.75} />
-          {label}
+          <Icon size={22} strokeWidth={1.75} />
+          <span>{label}</span>
         </a>
       ))}
+      <a href="/messages">
+        <Mail size={22} strokeWidth={1.75} />
+        <span>Inbox</span>
+      </a>
     </nav>
   </div>
 );
