@@ -42,7 +42,16 @@ test('Profile Studio exposes product language, responsive preview, modules, acce
   } else await page.getByLabel('Open Profile Studio').click();
   const studio = page.getByTestId('profile-v2-studio');
   await expect(studio).toBeVisible();
-  await expect(studio.getByText(/Live desktop preview/i)).toBeVisible();
+  const mobileProject = testInfo.project.name === 'mobile-chromium';
+  if (mobileProject) {
+    await expect(studio.getByText(/Live mobile preview/i)).toBeVisible();
+    await page.getByLabel('Switch preview device').click();
+    await expect(studio.getByText(/Live desktop preview/i)).toBeVisible();
+  } else {
+    await expect(studio.getByText(/Live desktop preview/i)).toBeVisible();
+    await page.getByLabel('Switch preview device').click();
+    await expect(studio.getByText(/Live mobile preview/i)).toBeVisible();
+  }
   await expect(page.getByText('Typography')).toBeVisible();
   await expect(page.getByText('fontFamily')).toHaveCount(0);
   await expect(page.getByRole('option', { name: 'Right Sidebar' })).toHaveCount(1);
@@ -54,6 +63,4 @@ test('Profile Studio exposes product language, responsive preview, modules, acce
   await expect(page.getByText('Your Top Friends')).toBeVisible();
   await page.getByRole('button', { name: 'social', exact: true }).click();
   await expect(page.getByText(/Follow, Friend, Block, and Mute are separate controls/i)).toBeVisible();
-  await page.getByLabel('Switch preview device').click();
-  await expect(studio.getByText(/Live mobile preview/i)).toBeVisible();
 });

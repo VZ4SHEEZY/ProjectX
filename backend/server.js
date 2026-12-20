@@ -68,10 +68,16 @@ app.use('/uploads', express.static('uploads'));
 
 // MongoDB Connection
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI,
-      require('./config/runtimeDatabase').runtimeMongoOptions());
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
+  const mongoOptions = require('./config/runtimeDatabase').runtimeMongoOptions();
+  const maxAttempts = process.env.NODE_ENV === 'staging' ? 5 : 1;
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const conn = await mongoose.connect(process.env.MONGODB_URI, mongoOptions);
+      if (attempt > 1) {
+        console.log(`MongoDB connected after ${attempt} attempts`);
+      }
+      console.log(`MongoDB Connected: ${conn.connection.host}`);
     
     // Initialize GridFS after connection
     try {
@@ -83,11 +89,16 @@ const connectDB = async () => {
       // Continue anyway - GridFS errors will be caught at upload time
     }
     
-    return conn;
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    throw error;
+      return conn;
+    } catch (error) {
+      lastError = error;
+      console.error(`MongoDB connect attempt ${attempt}/${maxAttempts}: ${error.message}`);
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+      }
+    }
   }
+  throw lastError;
 };
 
 // Routes
