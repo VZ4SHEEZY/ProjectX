@@ -1,0 +1,347 @@
+/**
+ * CyberDope Experience v2 — scoped design system (preview routes only).
+ * Cinematic Blade Runner atmosphere: depth, fog, warm accents — not neon grid clichés.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+.experience-v2 {
+  --xp-bg-deep: #07080c;
+  --xp-bg-mist: #0e1118;
+  --xp-surface: rgba(18, 22, 32, 0.72);
+  --xp-surface-hover: rgba(28, 34, 48, 0.85);
+  --xp-text: #e8eaef;
+  --xp-text-muted: #8b93a7;
+  --xp-accent: #c9a227;
+  --xp-accent-soft: rgba(201, 162, 39, 0.18);
+  --xp-signal: #5eb8ff;
+  --xp-faction-neon: #7b5cff;
+  --xp-radius-lg: 1.25rem;
+  --xp-radius-md: 0.75rem;
+  --xp-shadow-deep: 0 24px 80px rgba(0, 0, 0, 0.55);
+  --xp-font-display: 'Syne', system-ui, sans-serif;
+  --xp-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --xp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --xp-header-h: 3.75rem;
+
+  min-height: 100dvh;
+  background: var(--xp-bg-deep);
+  color: var(--xp-text);
+  font-family: var(--xp-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  position: relative;
+  isolation: isolate;
+}
+
+.experience-v2::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(94, 184, 255, 0.12), transparent 55%),
+    radial-gradient(ellipse 80% 60% at 100% 50%, rgba(201, 162, 39, 0.08), transparent 45%),
+  linear-gradient(180deg, var(--xp-bg-mist) 0%, var(--xp-bg-deep) 100%);
+}
+
+.experience-v2::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.experience-v2 > * {
+  position: relative;
+  z-index: 1;
+}
+
+.experience-v2 h1,
+.experience-v2 h2,
+.experience-v2 h3,
+.experience-v2 .xp-display {
+  font-family: var(--xp-font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.experience-v2 .xp-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--xp-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  gap: 1rem;
+  backdrop-filter: blur(16px) saturate(1.2);
+  background: rgba(7, 8, 12, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 50;
+}
+
+.experience-v2 .xp-logo {
+  font-family: var(--xp-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--xp-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.experience-v2 .xp-logo span {
+  color: var(--xp-accent);
+}
+
+.experience-v2 .xp-journey {
+  display: none;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--xp-text-muted);
+  gap: 0.35rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .experience-v2 .xp-journey {
+    display: flex;
+  }
+}
+
+.experience-v2 .xp-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+  justify-content: center;
+  max-width: 42rem;
+}
+
+.experience-v2 .xp-nav a,
+.experience-v2 .xp-nav button.xp-nav-item {
+  font-family: var(--xp-font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--xp-text-muted);
+  text-decoration: none;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s var(--xp-ease), background 0.2s var(--xp-ease);
+}
+
+.experience-v2 .xp-nav a:hover,
+.experience-v2 .xp-nav button.xp-nav-item:hover {
+  color: var(--xp-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.experience-v2 .xp-nav a[aria-current='page'],
+.experience-v2 .xp-nav button.xp-nav-item[aria-current='true'] {
+  color: var(--xp-bg-deep);
+  background: var(--xp-accent);
+}
+
+.experience-v2 .xp-main {
+  padding-top: var(--xp-header-h);
+  min-height: 100dvh;
+}
+
+.experience-v2 .xp-mobile-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: rgba(7, 8, 12, 0.92);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 50;
+}
+
+@media (min-width: 768px) {
+  .experience-v2 .xp-mobile-bar {
+    display: none;
+  }
+}
+
+.experience-v2 .xp-mobile-bar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.625rem;
+  color: var(--xp-text-muted);
+  text-decoration: none;
+  padding: 0.35rem 0.5rem;
+}
+
+.experience-v2 .xp-mobile-bar a[aria-current='page'] {
+  color: var(--xp-accent);
+}
+
+.experience-v2 .xp-hub {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 6rem;
+}
+
+.experience-v2 .xp-card {
+  background: var(--xp-surface);
+  border-radius: var(--xp-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--xp-shadow-deep);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 1.25rem;
+}
+
+.experience-v2 .xp-card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.experience-v2 .xp-muted {
+  color: var(--xp-text-muted);
+  font-size: 0.875rem;
+}
+
+.experience-v2 .xp-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.experience-v2 .xp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s var(--xp-ease), box-shadow 0.2s var(--xp-ease);
+}
+
+.experience-v2 .xp-btn-primary {
+  background: var(--xp-accent);
+  color: var(--xp-bg-deep);
+}
+
+.experience-v2 .xp-btn-ghost {
+  background: transparent;
+  color: var(--xp-text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.experience-v2 .xp-btn:hover {
+  transform: translateY(-1px);
+}
+
+.experience-v2 .xp-classic-link {
+  font-size: 0.75rem;
+  color: var(--xp-signal);
+}
+
+/* ——— Reskin embedded legacy feed/explore inside preview ——— */
+.experience-v2 .xp-embed {
+  padding-bottom: 5rem;
+}
+
+.experience-v2 .xp-embed .scanlines-effect {
+  display: none !important;
+}
+
+.experience-v2 .xp-embed [class*='border-[#39FF14]'] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.experience-v2 .xp-embed .text-\[\#39FF14\] {
+  color: var(--xp-accent) !important;
+}
+
+.experience-v2 .xp-embed .desktop-discovery-feed {
+  background: transparent !important;
+}
+
+.experience-v2 .xp-embed .desktop-discovery-stage {
+  border-radius: var(--xp-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--xp-shadow-deep);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.experience-v2 .xp-embed .desktop-discovery-rail {
+  background: var(--xp-surface) !important;
+  border-radius: var(--xp-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.experience-v2 .xp-profile-hero {
+  padding: 1.5rem 1.25rem 2rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .experience-v2 .xp-profile-hero {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    max-width: 56rem;
+    margin: 0 auto;
+  }
+}
+
+.experience-v2 .xp-avatar-ring {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, var(--xp-accent), var(--xp-signal));
+  box-shadow: 0 0 40px rgba(201, 162, 39, 0.25);
+}
+
+.experience-v2 .xp-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--xp-bg-deep);
+}
+
+.experience-v2 .xp-progress-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--xp-accent-soft);
+  color: var(--xp-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-v2 .xp-btn:hover {
+    transform: none;
+  }
+  .experience-v2 * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

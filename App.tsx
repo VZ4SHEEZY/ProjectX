@@ -44,6 +44,9 @@ const CreatorDiscovery = lazy(() => import('./components/CreatorDiscovery'));
 const CreatorStudio = lazy(() => import('./components/CreatorStudio'));
 const FactionsPage = lazy(() => import('./components/FactionsPage'));
 const ParticipationSignalToast = lazy(() => import('./components/ParticipationSignalToast'));
+const ExperiencePreviewRouter = lazy(() =>
+  import('./components/experience/ExperiencePreviewRouter').then(m => ({ default: m.ExperiencePreviewRouter }))
+);
 
 type OnboardingStep = 'auth' | 'faction-reveal' | 'profile-setup' | 'app';
 type MainView = 'feed' | 'explore' | 'factions' | 'messages' | 'profile' | 'userprofile' | 'admin' | 'outrider' | 'creator' | 'creators' | 'drip-gallery';
@@ -445,6 +448,40 @@ const App: React.FC = () => {
 
   if (onboardingStep === 'profile-setup' && user) {
     return <FirstRunProfileSetup user={user} onComplete={handleFirstRunComplete} />;
+  }
+
+  if (
+    user &&
+    onboardingStep === 'app' &&
+    typeof window !== 'undefined' &&
+    window.location.pathname.startsWith('/experience-preview')
+  ) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Loading preview…</div>}>
+        <ExperiencePreviewRouter
+          user={user}
+          onCommentClick={(postId) => {
+            setActivePostId(postId);
+            setIsCommentsOpen(true);
+          }}
+          onTipClick={handleTipClick}
+          onCreatorClick={handleViewUserProfile}
+          onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
+        />
+        {isThemeEditorOpen && <ThemeEditor isOpen={isThemeEditorOpen} onClose={() => setIsThemeEditorOpen(false)} />}
+        {isCommentsOpen && activePostId && (
+          <CommentSystem
+            isOpen={isCommentsOpen}
+            onClose={() => setIsCommentsOpen(false)}
+            contentId={activePostId}
+            currentUser={{ name: user.username, avatar: user.avatar }}
+          />
+        )}
+        {isTipModalOpen && activeCreatorId && (
+          <TipModal isOpen={isTipModalOpen} onClose={() => setIsTipModalOpen(false)} creatorId={activeCreatorId} />
+        )}
+      </Suspense>
+    );
   }
 
   // Step 4: Main Application
