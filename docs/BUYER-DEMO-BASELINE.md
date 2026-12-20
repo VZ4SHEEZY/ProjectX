@@ -1,46 +1,45 @@
 # Buyer-demo baseline (frozen for owner acceptance)
 
-**Effective:** 2026-12-19 · **Branch:** `discover-direct` · **Tag intent:** `buyer-demo-2026-12-19` (operator may create when OAT signed)
+**Effective:** 2026-12-20 · **Branch:** `discover-direct` · **Gates checkpoint:** `2c17bd5`  
+**Tag intent:** `buyer-demo-2026-12-19` (operator may create when OAT signed)
 
 ## Pinned revisions
 
 | Surface | Git SHA | URL |
 |---------|---------|-----|
-| **Frontend (canonical)** | `4dcf2bb609084f1d7f289ef7deb4c22d28c391a0` | https://cyberdope-staging.vercel.app |
-| **API (feature)** | `e24a4f923be0bd76803a45bccc6fc5d15e9c6c57` | https://cyberdope-api-staging.onrender.com |
-| **Docs / gates pack** | `discover-direct` HEAD (push + CI after each gates change) | Repo; **FE stays `4dcf2bb`** for OAT |
-| **Buyer-demo product SHA** | `4dcf2bb` | Same as staged FE above |
+| **Frontend (walkthrough)** | `4dcf2bb609084f1d7f289ef7deb4c22d28c391a0` | https://cyberdope-staging.vercel.app |
+| **API (staging)** | `2c17bd598fd0fac6bdeb26da3cbc8f8e3c35c376` | https://cyberdope-api-staging.onrender.com |
+| **Repo / gates pack** | `2c17bd5` | Pushed; CI green |
+| **Buyer-demo product FE** | `4dcf2bb` | Unchanged until experience overhaul FE promote |
 
-FE matches `4dcf2bb`; API carries Discover curation + drip catalog (no FE change required for OAT). Redeploy API only when `backend/` changes on a promoted SHA.
+API at `2c17bd5` includes Discover curation, drip backend, and Outrider bond legacy enum (`mentor_alliance`). Promote Vercel FE when experience overhaul packages land.
 
 ## CI (GitHub Actions)
 
 | SHA | Result | Run |
 |-----|--------|-----|
+| **`2c17bd5`** | **success** | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50594606291 |
 | **`95b3d23`** | **success** | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50475901919 |
 | **`4dcf2bb`** | **success** | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50467430916 |
-| `f0ad2b0` | success | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50465837364 |
 
-## Regression bundle (must be green before owner demos)
+## Regression bundle (verified 2026-12-20 @ checkpoint `2c17bd5`)
 
 ```bash
-npm run staging:revision:check      # wake-aware; ok: true
-npm run staging:rewards:verify      # onboarding + restart + Outrider + participation
-npm run staging:demo:additive       # non-destructive demo media upsert
+npm run staging:revision:check      # ok: true; API matches 2c17bd5; FE 4dcf2bb
+npm run staging:rewards:verify      # onboarding + restart + Outrider + participation — ok
+npm run staging:demo:additive       # non-destructive demo media upsert — ok
+npm run staging:integrity:verify    # ok, gaps []
+npm run staging:outrider:civilization:verify
+npm run staging:outrider:bonds:reconcile
 ```
 
-**Last full green `staging:rewards:verify`:** 2026-12-20 (all four steps ok) with staging FE **`4dcf2bb`** / API **`e24a4f9`**.
-
-**`staging:revision:check` (2026-12-20):** `ok: true`, `feFeatureOk` / `apiFeatureOk` / `apiStandingsOk` true; FE **`4dcf2bb`**, API **`e24a4f9`** (`feMatchesGitHead: false` expected until FE promote).
-
-**After push:** pin staging API to this commit when `backend/` changes (relationship enum compatibility); keep FE at **`4dcf2bb`** for OAT unless owner requests promote.
+**Last full green `staging:rewards:verify`:** 2026-12-20 after API deploy.
 
 Optional depth:
 
 ```bash
 npm run staging:feed:performance
 npm run staging:drip:performance
-npm run staging:outrider:civilization:verify
 ```
 
 ## Owner walkthrough
@@ -59,6 +58,6 @@ npm run staging:outrider:civilization:verify
 
 - Production deploys, `PAYMENT_EXECUTION_ENABLED`, paid LLM inference, NFT/marketplace, Memories expansion, Drip purchases.
 
-## Drift policy (during OAT)
+## Drift policy
 
-No major UI redesign or new epics until owner feedback. Allowed: P0 staging stability, gate flakes, copy/screenshot refresh, non-destructive demo seed.
+Staging API/deploy pushes are routine. FE promote ties to packaged experience work. No production or financial activation without explicit promotion.
