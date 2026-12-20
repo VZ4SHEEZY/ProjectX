@@ -29,7 +29,7 @@ export const ExperienceDiscoverView: React.FC<Props> = ({
 
   return (
     <OsWindow title="Broadcast channel" emoji="📺" data-testid="experience-discover-window">
-      <PhosphorSegment
+      <PhosphorSegment<FeedTab>
         aria-label="Feed source"
         options={TABS}
         value={tab}
