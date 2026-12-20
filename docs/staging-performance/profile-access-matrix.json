@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "capturedAt": "2026-12-20T10:33:53.468Z",
+  "worlds": [
+    {
+      "username": "pw_neon_parlor",
+      "status": 200,
+      "modules": 7,
+      "layoutStyle": "masonry"
+    },
+    {
+      "username": "pw_gold_archive",
+      "status": 200,
+      "modules": 7,
+      "layoutStyle": "sidebar-left"
+    },
+    {
+      "username": "pw_binary_ops",
+      "status": 200,
+      "modules": 6,
+      "layoutStyle": "single"
+    }
+  ],
+  "authProfileOk": true
+}

@@ -39,9 +39,9 @@
 |-----|--------------|-----------|
 | Terminal-only experience preview profile | **Replaced** with Personal World + optional terminal **skin** | Polish module spacing (UX-022) |
 | Viewer-state preview for owners | **Toolbar** + `previewModulesForViewer` (client demo) | Server-driven preview API for exact parity |
-| Example profile gallery | **3 presets** at `/experience-preview/worlds` | Live staging creator demos wired to real modules |
-| Unified mobile Creator Studio shell | **Experience route** + publish journey stepper | Draft/schedule, crop/trim, analytics |
-| Publishing flow end-to-end | Journey UI + composer hook | Classify/preview steps inside `PostComposer` wizard |
+| Example profile gallery | **3 presets** + live `pw_*` staging profiles | Desktop capture + multi-viewer matrix automation |
+| Unified mobile Creator Studio shell | **Experience route** + composer wizard | Schedule step, crop/trim, analytics |
+| Publishing flow end-to-end | **PostComposer** 7-step wizard + drafts | NSFW publish gate, NFT UI inactive |
 | Music / atmosphere | Marquee + atmosphere CSS | Profile music module (not started) |
 | Custom video backgrounds | Token `backgroundImage` only | Hosted video backgrounds with perf caps |
 
@@ -76,15 +76,15 @@
 - `/experience-preview/worlds` loads live `GET /api/profiles/:username` (server module locks).
 - **PostComposer** integrated 7-step publish wizard with draft save and audience confirmation.
 - `backend/tests/synthetic-restricted-media.test.js` — synthetic URL authorization checks.
+- `npm run staging:profile:access-matrix` → `docs/staging-performance/profile-access-matrix.json` (three worlds HTTP 200, distinct layouts).
+- Staging revision parity at **`0021cbe`** (FE + API aligned).
 
-## Hours (this session)
+## Hours (sessions 1–2)
 
 | Block | h |
 |-------|---:|
-| Spec reconciliation + inventory doc | 1.0 |
-| Personal World shell + ProfileGrid viewer preview | 2.5 |
-| Example worlds + Creator Studio route | 2.0 |
-| Wiring, tests, deploy | 1.5 |
-| **Total** | **~7** |
+| Session 1: spec + Personal World shell + routes | ~7 |
+| Session 2: seed accounts, worlds API, composer wizard, security tests, deploy | ~6 |
+| **Total** | **~13** |
 
-**Revised remaining (profile + studio epic):** 24–40h (wizard publishing, music module, live example profiles, device QA, promote classic).
+**Revised remaining (profile + studio epic):** 18–32h (multi-account viewer E2E, profile save persistence E2E, music/video module, schedule publish, classic promote).
