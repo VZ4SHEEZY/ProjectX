@@ -8,7 +8,8 @@
 |---------|---------|-----|
 | **Frontend (canonical)** | `4dcf2bb609084f1d7f289ef7deb4c22d28c391a0` | https://cyberdope-staging.vercel.app |
 | **API (feature)** | `e24a4f923be0bd76803a45bccc6fc5d15e9c6c57` | https://cyberdope-api-staging.onrender.com |
-| **Docs / gates pack** | `4dcf2bb` (same as FE) | This commit |
+| **Docs / gates pack** | `be4602f` (`discover-direct` HEAD; push + CI) | Repo; **FE stays `4dcf2bb`** for OAT |
+| **Buyer-demo product SHA** | `4dcf2bb` | Same as staged FE above |
 
 FE matches `4dcf2bb`; API carries Discover curation + drip catalog (no FE change required for OAT). Redeploy API only when `backend/` changes on a promoted SHA.
 
@@ -16,6 +17,7 @@ FE matches `4dcf2bb`; API carries Discover curation + drip catalog (no FE change
 
 | SHA | Result | Run |
 |-----|--------|-----|
+| **`95b3d23`** | **success** | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50475901919 |
 | **`4dcf2bb`** | **success** | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50467430916 |
 | `f0ad2b0` | success | https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50465837364 |
 
@@ -27,7 +29,11 @@ npm run staging:rewards:verify      # onboarding + restart + Outrider + particip
 npm run staging:demo:additive       # non-destructive demo media upsert
 ```
 
-**Last full green `staging:rewards:verify`:** 2026-12-19 (~4.5 min, all four steps ok) at gate hardening **`4dcf2bb`**.
+**Last full green `staging:rewards:verify`:** 2026-12-20 (all four steps ok) with staging FE **`4dcf2bb`** / API **`e24a4f9`**.
+
+**`staging:revision:check` (2026-12-20):** `ok: true`, `feFeatureOk` / `apiFeatureOk` / `apiStandingsOk` true; FE **`4dcf2bb`**, API **`e24a4f9`** (`feMatchesGitHead: false` expected until FE promote).
+
+**After push:** pin staging API to this commit when `backend/` changes (relationship enum compatibility); keep FE at **`4dcf2bb`** for OAT unless owner requests promote.
 
 Optional depth:
 
@@ -40,8 +46,14 @@ npm run staging:outrider:civilization:verify
 ## Owner walkthrough
 
 - **OAT matrix:** `docs/OWNER-ACCEPTANCE-TESTING-STAGING.md`
+- **Feedback capture:** `docs/OWNER-FEEDBACK-BACKLOG.md` (page / function / visual / usability / severity)
 - **Drips quick list:** `docs/BUYER-DRIPS-OWNER-REVIEW.md`
 - **Screenshots:** `docs/screenshots/drips-2026-12-18/`, `docs/screenshots/onboarding-journey/`
+
+## Outrider bonds (legacy kinds)
+
+- `OutriderAgentRelationship.kind` accepts **`mentor_alliance`** (legacy, non-destructive) plus canonical kinds.
+- `npm run staging:outrider:bonds:reconcile` — additive upsert only; preserves existing memory refs.
 
 ## Explicitly out of baseline
 

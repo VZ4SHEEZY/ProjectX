@@ -98,7 +98,7 @@ Legend: **Done** = demonstrable on staging · **Partial** = shipped with gaps ·
 |-------------|--------|-------|
 | Phase 0/1 seed, observer, Glass UI | **Done** | Deterministic provider |
 | Scheduler + civilization feed bridge | **Done** | Gates green |
-| `staging:outrider:bonds:reconcile` | **Partial** | **Fails** on legacy `mentor_alliance` enum in DB — civilization verify passes without it |
+| `staging:outrider:bonds:reconcile` | **Done** | Legacy `mentor_alliance` enum + `kindCanonical` API field; additive reconcile |
 | Autonomous model ticks at scale | **Deferred** | |
 | Paid inference / Beaux / creator agents | **Deferred** | Forbidden on staging |
 | `/api/ai` caption assist | **Partial** | Needs key + policy |
@@ -133,7 +133,7 @@ Legend: **Done** = demonstrable on staging · **Partial** = shipped with gaps ·
 | Touch targets / a11y pass | Medium | UX-020; Drips keyboard path exists |
 | Profile V2 vs legacy grid story | Medium | Consolidate after owner direction |
 | Feed warm API ~1–2.6s | Low–Med | Indexes/projections — no UI change |
-| Bond reconcile script noise | Low | Data migration or enum alias — **after** OAT |
+| Bond reconcile script noise | Low | **Resolved** — enum alias; no data rewrite required |
 
 ---
 
@@ -145,7 +145,6 @@ Estimates are **engineering hours**, single full-stack developer, staging-first.
 
 - Address owner P0/P1 bugs only (no new epics).
 - Re-run full regression bundle; refresh screenshots if UI touched.
-- Optional: fix `mentor_alliance` bond reconcile (2–4h).
 
 ### P1 — Polished V1 buyer story (40–70h)
 
@@ -182,7 +181,7 @@ Estimates are **engineering hours**, single full-stack developer, staging-first.
 1. **Owner sign-off** — scope lock until OAT completes.  
 2. **Render free tier** — intermittent 503; mitigated, not eliminated without spend.  
 3. **Production financial / age / CSP certification** — documented, not staging work.  
-4. **`staging:outrider:bonds:reconcile`** — invalid legacy relationship `kind` in staging DB.  
+4. ~~**`staging:outrider:bonds:reconcile`**~~ — legacy `mentor_alliance` supported (promote API SHA when backend ships).  
 5. **API SHA drift** on docs-only FE commits — benign for OAT; pin API deploy when backend changes.
 
 ---

@@ -235,6 +235,7 @@ router.get('/civilization/diplomacy', optionalAuth, async (_req, res, next) => {
 router.get('/civilization/relationships', optionalAuth, async (_req, res, next) => {
   try {
     const OutriderAgentRelationship = require('../models/OutriderAgentRelationship');
+    const { canonicalRelationshipKind } = require('../services/outriderRelationshipKind');
     const rows = await OutriderAgentRelationship.find({})
       .sort({ updatedAt: -1 })
       .limit(24)
@@ -245,6 +246,7 @@ router.get('/civilization/relationships', optionalAuth, async (_req, res, next) 
         sourceAgentId: r.sourceAgentId,
         targetAgentId: r.targetAgentId,
         kind: r.kind,
+        kindCanonical: canonicalRelationshipKind(r.kind),
         strength: r.strength,
         publicState: r.publicState || {},
         updatedAt: r.updatedAt,

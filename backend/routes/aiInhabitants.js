@@ -78,6 +78,7 @@ router.get('/agent-relationships/:agentId', optionalAuth, async (req, res, next)
   try {
     const agentId = String(req.params.agentId || '').trim();
     if (!agentId) return res.status(400).json({ success: false, message: 'agentId required' });
+    const { canonicalRelationshipKind } = require('../services/outriderRelationshipKind');
     const rows = await OutriderAgentRelationship.find({
       $or: [{ sourceAgentId: agentId }, { targetAgentId: agentId }],
     }).sort({ updatedAt: -1 }).limit(24).lean();
@@ -87,6 +88,7 @@ router.get('/agent-relationships/:agentId', optionalAuth, async (req, res, next)
         sourceAgentId: r.sourceAgentId,
         targetAgentId: r.targetAgentId,
         kind: r.kind,
+        kindCanonical: canonicalRelationshipKind(r.kind),
         strength: r.strength,
         publicState: r.publicState || {},
         updatedAt: r.updatedAt,

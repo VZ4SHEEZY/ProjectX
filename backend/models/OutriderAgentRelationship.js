@@ -1,8 +1,9 @@
 'use strict';
 const mongoose = require('mongoose');
+const { ALL_RELATIONSHIP_KINDS } = require('../services/outriderRelationshipKind');
 const schema = new mongoose.Schema({
   sourceAgentId: { type: String, required: true }, targetAgentId: { type: String, required: true },
-  kind: { type: String, enum: ['ally', 'rival', 'mentor', 'student', 'collaborator', 'neutral'], required: true },
+  kind: { type: String, enum: ALL_RELATIONSHIP_KINDS, required: true },
   strength: { type: Number, min: -1, max: 1, default: 0 },
   publicState: { type: mongoose.Schema.Types.Mixed, default: {} },
   memoryRefs: { type: [String], default: [], select: false }, version: { type: Number, default: 1 }
