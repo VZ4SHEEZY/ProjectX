@@ -1,0 +1,78 @@
+# Personal Worlds & Creator Experience — spec reconciliation
+
+**Checkpoint:** after organic Drips `088b1e6` / `034d3ca` · **Scope:** staging experience preview + existing classic routes.
+
+## Original vision (recovered)
+
+| Source | Intent |
+|--------|--------|
+| `docs/CYBERDOPE_BLUEPRINT_SUMMARY.md` | TikTok + **MySpace** + Web3 + factions; creator-controlled monetization; profile HTML/CSS customization |
+| `docs/CYBERDOPE-CREATIVE-DIRECTION.md` | Profiles = personal terminals with **MySpace depth**; OS discipline |
+| Profile V2 (shipped) | `ProfileLayout`, `ProfileModule`, `ThemeEditor` — tokens/modules, **no arbitrary scripts** |
+| `backend/services/profileValidation.js` | Rejects `customCss` on save — **fail-closed** vs unsafe HTML/CSS |
+| Rewards / Drips | `ProfileLayout.progressionCosmetics`, `dripCosmetics`; `ThemeEditor` REWARDS tab |
+| Creator | `CreatorStudio`, `PostComposer`, `DripStylePicker`, testnet tips only — **no financial activation** |
+
+**Reconciliation:** MySpace expressiveness is delivered via **theme tokens, layouts, modules, Top 8, faction skins, progression cosmetics, Drips** — not executable custom HTML. Legacy `ProfileDesignModal` custom CSS remains client-only legacy; server strips unsupported theme fields.
+
+## Existing inventory (use, don’t rebuild)
+
+| Area | Status | Primary code |
+|------|--------|----------------|
+| Profile V2 modules | ✅ Shipped | `ProfileV2Modules`, `PROFILE_MODULE_REGISTRY`, `profileAPI` |
+| Theme Editor / Studio | ✅ Shipped | `ThemeEditor.tsx` (`profile-v2-studio`) |
+| Top 8 | ✅ Widget | `TopFriendsWidget` |
+| Layout / typography / colors | ✅ Tokens | `profileV2Themes.ts`, `ProfileLayout.theme` |
+| Faction visual influence | ✅ | `factionStarterTheme`, faction motifs |
+| Progression cosmetics | ✅ | `applyProgressionCosmetics`, REWARDS tab |
+| Drip styles (creator default) | ✅ Staging | `dripCosmetics.defaultDripStyleId` |
+| Organic Drips (preview) | ✅ | `DripView` on experience discover/explore |
+| Public profile viewer | ✅ | `UserProfilePage` + server module locks |
+| Creator Studio | ✅ Partial | `CreatorStudio.tsx` — content list, activate, testnet earnings |
+| Post composer | ✅ | `PostComposer` — drip pick, NSFW flags |
+| Access rules | ✅ Server | Module `accessRule`, `canViewPost`, `SecureMedia` |
+| Admin / owner | ✅ | `PLATFORM_OWNER_USER_ID`, `AdminDashboard` |
+
+## Gaps (this session + backlog)
+
+| Gap | Session work | Remaining |
+|-----|--------------|-----------|
+| Terminal-only experience preview profile | **Replaced** with Personal World + optional terminal **skin** | Polish module spacing (UX-022) |
+| Viewer-state preview for owners | **Toolbar** + `previewModulesForViewer` (client demo) | Server-driven preview API for exact parity |
+| Example profile gallery | **3 presets** at `/experience-preview/worlds` | Live staging creator demos wired to real modules |
+| Unified mobile Creator Studio shell | **Experience route** + publish journey stepper | Draft/schedule, crop/trim, analytics |
+| Publishing flow end-to-end | Journey UI + composer hook | Classify/preview steps inside `PostComposer` wizard |
+| Music / atmosphere | Marquee + atmosphere CSS | Profile music module (not started) |
+| Custom video backgrounds | Token `backgroundImage` only | Hosted video backgrounds with perf caps |
+
+## Content access (unchanged guarantees)
+
+- NSFW / premium / subscriber gates enforced in API + `SecureMedia` — **not** client blur alone.
+- Owner preview cannot weaken server rules for real media URLs.
+- `DRIPS-AND-MEMORIES-SPEC.md` — tap-to-reveal; organic renderer preserved on preview surfaces.
+
+## Administrator continuity
+
+- Canonical owner: **`vz4sheezy`** / **`69c03c1f50bf927b744dd5d9`** (`docs/PLATFORM-OWNER-ADMIN.md`).
+- Verification: `node --test backend/tests/platform-owner-authorization.test.js`; staging E2E `e2e/hosted-staging-admin.spec.ts` (requires operator credentials).
+- Experience preview: `/admin` link for owner accounts only via `ProfileGrid` / `onOpenAdmin`.
+- **No** password resets or account recreation in this package.
+
+## Staging review URLs
+
+- https://cyberdope-staging.vercel.app/experience-preview/profile — your Personal World
+- https://cyberdope-staging.vercel.app/experience-preview/worlds — three example layouts
+- https://cyberdope-staging.vercel.app/experience-preview/creator — Creator Studio + journey
+- Classic: https://cyberdope-staging.vercel.app/profile
+
+## Hours (this session)
+
+| Block | h |
+|-------|---:|
+| Spec reconciliation + inventory doc | 1.0 |
+| Personal World shell + ProfileGrid viewer preview | 2.5 |
+| Example worlds + Creator Studio route | 2.0 |
+| Wiring, tests, deploy | 1.5 |
+| **Total** | **~7** |
+
+**Revised remaining (profile + studio epic):** 24–40h (wizard publishing, music module, live example profiles, device QA, promote classic).

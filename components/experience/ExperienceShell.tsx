@@ -7,7 +7,7 @@ export type ExperiencePage = 'hub' | 'discover' | 'explore' | 'profile';
 const NAV: { page: ExperiencePage; href: string; label: string; icon: React.ElementType }[] = [
   { page: 'discover', href: '/experience-preview/discover', label: 'Discover', icon: Home },
   { page: 'explore', href: '/experience-preview/explore', label: 'Explore', icon: Compass },
-  { page: 'profile', href: '/experience-preview/profile', label: 'Terminal', icon: User },
+  { page: 'profile', href: '/experience-preview/profile', label: 'World', icon: User },
 ];
 
 interface ExperienceShellProps {

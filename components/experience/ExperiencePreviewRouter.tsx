@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/experience-v2.css';
+import '../../styles/personal-worlds.css';
 import { ExperienceShell, ExperiencePage } from './ExperienceShell';
 import { ExperiencePreviewHub } from './ExperiencePreviewHub';
 import { ExperienceDiscoverView } from './ExperienceDiscoverView';
 import { ExperienceExploreView } from './ExperienceExploreView';
-import { ExperienceProfileTerminal } from './ExperienceProfileTerminal';
+import { ExperiencePersonalWorldView } from './ExperiencePersonalWorldView';
+import { ExperienceWorldsShowcase } from './ExperienceWorldsShowcase';
+import { ExperienceCreatorStudioView } from './ExperienceCreatorStudioView';
 import DripAdvancedGallery from '../drip/DripAdvancedGallery';
 import { User } from '../../types';
 
-type PreviewRoute = ExperiencePage | 'drip-lab';
+type PreviewRoute = ExperiencePage | 'drip-lab' | 'worlds' | 'creator';
 
 function parseExperiencePage(): PreviewRoute {
   const segments = window.location.pathname.split('/').filter(Boolean);
@@ -16,6 +19,8 @@ function parseExperiencePage(): PreviewRoute {
   const sub = segments[1];
   if (sub === 'discover' || sub === 'explore' || sub === 'profile') return sub;
   if (sub === 'drip-lab') return 'drip-lab';
+  if (sub === 'worlds') return 'worlds';
+  if (sub === 'creator') return 'creator';
   return 'hub';
 }
 
@@ -25,6 +30,11 @@ interface ExperiencePreviewRouterProps {
   onTipClick: (creatorId: string) => void;
   onCreatorClick: (username: string) => void;
   onOpenProfileStudio: () => void;
+  onOpenCreatorStudio?: () => void;
+  onOpenComposer: () => void;
+  onOpenSubscriptionTiers: () => void;
+  onOpenAdmin?: () => void;
+  onUserRefresh: () => Promise<void>;
 }
 
 export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = props => {
@@ -69,7 +79,38 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
   if (page === 'profile') {
     return (
       <ExperienceShell active="profile">
-        <ExperienceProfileTerminal user={props.user} onOpenProfileStudio={props.onOpenProfileStudio} />
+        <ExperiencePersonalWorldView
+          user={props.user}
+          onOpenProfileStudio={props.onOpenProfileStudio}
+          onOpenCreatorStudio={() => {
+            if (props.onOpenCreatorStudio) props.onOpenCreatorStudio();
+            else window.location.assign('/experience-preview/creator');
+          }}
+          onOpenAdmin={props.onOpenAdmin}
+          onTip={props.onTipClick}
+        />
+      </ExperienceShell>
+    );
+  }
+
+  if (page === 'worlds') {
+    return (
+      <ExperienceShell active="profile">
+        <ExperienceWorldsShowcase />
+      </ExperienceShell>
+    );
+  }
+
+  if (page === 'creator') {
+    return (
+      <ExperienceShell active="profile">
+        <ExperienceCreatorStudioView
+          user={props.user}
+          onUserRefresh={props.onUserRefresh}
+          onOpenComposer={props.onOpenComposer}
+          onOpenProfileStudio={props.onOpenProfileStudio}
+          onOpenTiers={props.onOpenSubscriptionTiers}
+        />
       </ExperienceShell>
     );
   }

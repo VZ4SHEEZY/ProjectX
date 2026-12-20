@@ -28,7 +28,13 @@ export const ExperiencePreviewHub: React.FC = () => (
             🫧 Explore
           </PhosphorButton>
           <PhosphorButton variant="ghost" href="/experience-preview/profile">
-            🖥️ Terminal
+            🌍 Personal World
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/worlds">
+            🪐 Example worlds
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/creator">
+            📼 Creator Studio
           </PhosphorButton>
           <PhosphorButton variant="ghost" href="/experience-preview/drip-lab">
             🫧 Drip lab

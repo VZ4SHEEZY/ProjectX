@@ -18,6 +18,7 @@ import { progressionAPI } from '../services/api';
 import { progressionUnlockClassNames } from '../utils/progressionUnlockCosmetics';
 import { badgePresentation, normalizeCosmeticsPrefs } from '../utils/applyProgressionCosmetics';
 import { notifyParticipationActivity } from '../utils/participationActivity';
+import { previewModulesForViewer } from '../utils/profileViewerState';
 
 interface ProfileGridProps {
   onOpenAdmin?: () => void;
@@ -30,6 +31,9 @@ interface ProfileGridProps {
   onEditSubscriptionTiers?: () => void;
   /** Opens canonical Profile Studio (ThemeEditor) with REWARDS tab; legacy appearance modal if omitted. */
   onOpenProfileStudio?: () => void;
+  presentation?: 'classic' | 'personal-world';
+  shellTheme?: 'myspace' | 'terminal';
+  viewerPreview?: import('../utils/profileViewerState').ProfileViewerState;
 }
 
 interface Post {
@@ -218,6 +222,9 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
   onOpenAdmin,
   onEditSubscriptionTiers,
   onOpenProfileStudio,
+  presentation = 'classic',
+  shellTheme = 'myspace',
+  viewerPreview = 'owner',
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -249,6 +256,11 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
   const cosmeticsPrefs = normalizeCosmeticsPrefs(
     (v2Layout as { progressionCosmetics?: Record<string, unknown> } | null)?.progressionCosmetics,
   );
+  const displayV2Modules =
+    presentation === 'personal-world' && v2Modules.length
+      ? previewModulesForViewer(v2Modules, viewerPreview)
+      : v2Modules;
+  const isPersonalWorld = presentation === 'personal-world';
 
   const handleFollow = async () => {
     try {
@@ -408,7 +420,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
       id="profile-root"
       style={{ backgroundColor: localTheme.backgroundColor }}
     >
-      {showSparkles && <SparkleTrail />}
+      {showSparkles && !(isPersonalWorld && shellTheme === 'terminal') && <SparkleTrail />}
 
       <div className="fixed inset-0 z-[1] pointer-events-none">
         {!localTheme.backgroundImage && (
@@ -544,7 +556,7 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
             style={profileThemeStyle(resolvedTheme)}
             data-testid="own-profile-v2-modules"
           >
-            <ProfileV2Modules modules={v2Modules} userId={user.id} owner={v2Owner} posts={userPosts} preview />
+            <ProfileV2Modules modules={displayV2Modules} userId={user.id} owner={v2Owner} posts={userPosts} preview />
           </div>
           );
         })()}

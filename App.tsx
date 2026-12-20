@@ -467,8 +467,31 @@ const App: React.FC = () => {
           onTipClick={handleTipClick}
           onCreatorClick={handleViewUserProfile}
           onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
+          onOpenComposer={() => setIsPostComposerOpen(true)}
+          onOpenSubscriptionTiers={() => setIsSubscriptionTiersOpen(true)}
+          onOpenAdmin={() => window.location.assign('/admin')}
+          onUserRefresh={async () => {
+            const response = await authAPI.getMe();
+            const nextUser = mapApiUser(response.data.user);
+            setUser(nextUser);
+            storageSetItem('cdUser', JSON.stringify(nextUser));
+          }}
         />
         {isThemeEditorOpen && <ThemeEditor isOpen={isThemeEditorOpen} onClose={() => setIsThemeEditorOpen(false)} />}
+        {isPostComposerOpen && (
+          <PostComposer
+            isOpen={isPostComposerOpen}
+            onClose={() => setIsPostComposerOpen(false)}
+            onPublish={handlePublishPost}
+          />
+        )}
+        {isSubscriptionTiersOpen && (
+          <SubscriptionTiers
+            isOpen={isSubscriptionTiersOpen}
+            onClose={() => setIsSubscriptionTiersOpen(false)}
+            onSave={handleSaveTiers}
+          />
+        )}
         {isCommentsOpen && activePostId && (
           <CommentSystem
             isOpen={isCommentsOpen}

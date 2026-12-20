@@ -1,0 +1,147 @@
+/* Personal Worlds — MySpace-inspired layers scoped to experience preview */
+.personal-world {
+  min-height: 100%;
+  color: #f3f4f6;
+}
+
+.personal-world--myspace .pw-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--profile-primary, #39ff14) 25%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--profile-accent, #00ffff) 12%, transparent), transparent 40%);
+  opacity: 0.9;
+}
+
+.personal-world--terminal .pw-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.35;
+}
+
+.personal-world .pw-content {
+  position: relative;
+  z-index: 1;
+}
+
+.pw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(57, 255, 20, 0.25);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.pw-toolbar select,
+.pw-toolbar button {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.6);
+  color: #d1d5db;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.25rem;
+}
+
+.pw-toolbar button[aria-pressed='true'],
+.pw-toolbar .pw-chip--active {
+  border-color: rgba(57, 255, 20, 0.55);
+  color: #39ff14;
+}
+
+.pw-marquee {
+  overflow: hidden;
+  border-block: 1px solid color-mix(in srgb, var(--profile-primary) 35%, transparent);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  color: var(--profile-secondary, #ff00ff);
+}
+
+.pw-marquee__track {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.35rem 0;
+  animation: pw-marquee 18s linear infinite;
+}
+
+@keyframes pw-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.pw-journey {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(57, 255, 20, 0.2);
+  background: rgba(0, 0, 0, 0.5);
+  margin-bottom: 1rem;
+}
+
+.pw-journey__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.35rem;
+}
+
+.pw-journey__step {
+  text-align: center;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 0.35rem;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: #9ca3af;
+}
+
+.pw-journey__step--done {
+  border-style: solid;
+  border-color: rgba(57, 255, 20, 0.4);
+  color: #39ff14;
+}
+
+.pw-example-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  background: #050505;
+}
+
+.pw-chip {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.6);
+  color: #d1d5db;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .personal-world .profile-v2-page {
+    border-radius: 0 !important;
+  }
+}
