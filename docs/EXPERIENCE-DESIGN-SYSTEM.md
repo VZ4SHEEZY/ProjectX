@@ -1,18 +1,20 @@
 # CyberDope experience design system (v2 preview)
 
-**Scope:** `styles/experience-v2.css` and routes under `/experience-preview/*` until owner promotes platform-wide.
+**Canonical creative direction:** `docs/CYBERDOPE-CREATIVE-DIRECTION.md` (owner-approved).  
+**Scope:** `styles/experience-v2.css` and routes under `/experience-preview/*` until promoted platform-wide.
 
-## Creative direction
+## Direction summary (implementation)
 
-Premium social network from the future — Blade Runner **atmosphere** (fog, depth, practical lighting), not clipart cyberpunk.
+**1984 Mac × Matrix × Blade Runner × industrial dieselpunk** — dystopian **OS**, not SaaS. Preserve **green phosphor / `#39FF14`** brand introduction; Macintosh-clear affordances; cinematic depth; selective analog texture; human social expression (emoji). Preview tokens below will be **retuned** to phosphor green + industrial accents per canonical doc (gold accent in early preview is not final brand).
 
 | Principle | Do | Avoid |
 |-----------|-----|-------|
-| Identity | Syne display + IBM Plex Sans body; gold **signal** accent on charcoal | All-caps mono everywhere, triple neon logos |
-| Layout | Glass surfaces, soft radius, cinematic media frames | Heavy borders, dashboard grids, green matrix background |
-| Motion | Subtle hover lift; respect `prefers-reduced-motion` | Constant glitch, scanlines on content |
-| Factions | Accent color per faction on chips and hero only | Full-UI faction flood |
-| Drips | Organic procedural shells (existing canvas), reveal as ritual | Flat rectangular thumbnails |
+| Identity | OS chrome + readable body type; phosphor green signal; faction industrial accents | Generic dashboard, unreadable mono body |
+| Layout | Terminal/profile metaphors, cinematic media frames | Cluttered panels, endless bordered cards |
+| Motion | Smooth, purposeful; `prefers-reduced-motion` | Obstructive scanlines, decorative glitch |
+| Factions | Cultural + industrial identity per faction | Flat recolor only |
+| Drips | Organic digital memories (procedural canvas) | Generic geometric thumbnails |
+| Profiles | Personal digital terminals (collectible customization) | Anonymous grid templates |
 
 ## Tokens (preview)
 

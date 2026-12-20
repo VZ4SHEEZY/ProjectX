@@ -19,9 +19,11 @@
 
 **Before screenshots:** `docs/screenshots/experience-overhaul/before/` (hosted capture 2026-12-20).
 
-## Proposed creative direction
+## Creative direction
 
-Cinematic noir social: charcoal base, horizon wash, film grain, **gold** participation accent, **cool** link accent. Faction color as identity chip only. Plain-language nav aligned to journey.
+**Canonical (owner-approved 2026-12-20):** `docs/CYBERDOPE-CREATIVE-DIRECTION.md` — 1984 Mac × Matrix × Blade Runner × dieselpunk OS; preserve green phosphor brand; Drips as digital memories; profiles as terminals; factions as cultural/industrial identities.
+
+*Session 1 preview (`/experience-preview`) used interim gold-accent tokens; retune to canonical phosphor + industrial palette in next implementation pass.*
 
 ## Journey improvements (preview)
 

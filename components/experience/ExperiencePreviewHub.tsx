@@ -8,11 +8,11 @@ export const ExperiencePreviewHub: React.FC = () => (
       <p className="xp-progress-chip">
         <Sparkles size={14} /> Experience overhaul · staging preview
       </p>
-      <h1 className="xp-display text-3xl md:text-4xl mt-4 mb-2">A social network from the future</h1>
+      <h1 className="xp-display text-3xl md:text-4xl mt-4 mb-2">A dystopian OS for social life</h1>
       <p className="xp-muted max-w-xl">
-        Owner review build: cinematic atmosphere, clearer journey (Discover → Connect → Participate →
-        Progress → Customize → Belong), and premium typography — without replacing production routes until
-        you sign off.
+        Owner direction: 1984 Mac × Matrix × Blade Runner × dieselpunk — green phosphor brand, personal
+        terminals, organic Drips. See docs/CYBERDOPE-CREATIVE-DIRECTION.md. Preview routes only until you
+        sign off.
       </p>
 
       <ButtonRow />
@@ -25,8 +25,8 @@ const ButtonRow = () => (
     <div className="xp-card mt-8">
       <h2>Creative direction</h2>
       <p className="xp-muted">
-        Blade Runner–inspired depth: fog, warm gold signal accents, cool horizon light, organic Drips, and
-        faction color as accent — not full-screen neon grids or boxy dashboards.
+        Matrix-green signal, Macintosh clarity, industrial faction identity, cinematic depth — expressive
+        and human (emoji welcome), not a generic SaaS dashboard.
       </p>
     </div>
     <div className="xp-card">

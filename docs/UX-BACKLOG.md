@@ -3,7 +3,7 @@
 **Allocation:** ~25–30% of ongoing engineering (adjust from findings).  
 **Rule:** Every user-facing package ships **UX acceptance criteria**, **desktop + mobile browser verification**, and **visual review** before “complete.”
 
-Preserve `docs/CYBERDOPE_BLUEPRINT_SUMMARY.md` visual language (neon green `#39FF14`, faction colors, cyber-noir). No arbitrary redesigns.
+Follow **`docs/CYBERDOPE-CREATIVE-DIRECTION.md`** (canonical). Preserve Matrix-green introduction (`#39FF14`), faction identities, and dystopian-OS metaphor. No arbitrary redesigns off-brand.
 
 ## P0 — cohesion / first impression
 

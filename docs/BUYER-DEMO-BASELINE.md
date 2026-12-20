@@ -63,3 +63,5 @@ npm run staging:drip:performance
 ## Drift policy
 
 Staging API/deploy pushes are routine. FE promote ties to packaged experience work. No production or financial activation without explicit promotion.
+
+**Creative direction (canonical):** `docs/CYBERDOPE-CREATIVE-DIRECTION.md`
