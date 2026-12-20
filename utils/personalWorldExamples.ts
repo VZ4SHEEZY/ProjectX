@@ -1,6 +1,7 @@
 import type { ProfileThemeTokens } from '../profileV2Themes';
 import { resolveProfileTheme } from '../profileV2Themes';
 import type { ProfileV2Module } from '../components/ProfileV2Modules';
+import { atmosphereFromExamplePreset } from './personalWorldAtmosphere';
 
 export interface ExamplePersonalWorld {
   id: string;
@@ -9,7 +10,8 @@ export interface ExamplePersonalWorld {
   title: string;
   tagline: string;
   faction: string;
-  shellTheme: 'myspace' | 'terminal';
+  /** Gallery fallback when live layout is loading */
+  atmosphere: 'expressive' | 'matrix';
   layoutStyle: ProfileThemeTokens['layoutStyle'];
   owner: Record<string, unknown>;
   modules: ProfileV2Module[];
@@ -29,9 +31,9 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
     id: 'neon-parlor',
     stagingUsername: 'pw_neon_parlor',
     title: 'Neon Parlor',
-    tagline: 'MySpace energy · phosphor nights',
+    tagline: 'Phosphor nights and bold color',
     faction: 'Neon Wraith',
-    shellTheme: 'myspace',
+    atmosphere: 'expressive',
     layoutStyle: 'masonry',
     owner: {
       username: 'neon_parlor',
@@ -51,9 +53,9 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
     id: 'gold-archive',
     stagingUsername: 'pw_gold_archive',
     title: 'Gold Archive',
-    tagline: 'Serif luxury · subscriber shrine',
+    tagline: 'Serif luxury · patron gallery',
     faction: 'Gold Syndicate',
-    shellTheme: 'myspace',
+    atmosphere: 'expressive',
     layoutStyle: 'sidebar-left',
     owner: {
       username: 'gold_archive',
@@ -69,18 +71,18 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
     ]),
   },
   {
-    id: 'terminal-ops',
+    id: 'binary-ops',
     stagingUsername: 'pw_binary_ops',
-    title: 'Terminal Ops',
-    tagline: 'Optional phosphor shell — not mandatory',
+    title: 'Binary Ops',
+    tagline: 'Matrix green · compact grid',
     faction: 'Binary Ghost',
-    shellTheme: 'terminal',
+    atmosphere: 'matrix',
     layoutStyle: 'single',
     owner: {
       username: 'binary_ops',
       displayName: 'OPS//BINARY',
       avatar: 'https://cyberdope-staging.vercel.app/favicon.ico',
-      bio: 'Same Personal World modules — terminal skin for operators who want it. 🖥️',
+      bio: 'Highly customized layout with scanlines and monospace type — same modules as every Personal World. 🖥️',
       faction: 'Binary Ghost',
       isCreator: false,
     },
@@ -90,7 +92,8 @@ export const PERSONAL_WORLD_EXAMPLES: ExamplePersonalWorld[] = [
 
 export function themeForExample(example: ExamplePersonalWorld): ProfileThemeTokens {
   const custom: Partial<ProfileThemeTokens> = { layoutStyle: example.layoutStyle };
-  if (example.shellTheme === 'myspace') {
+  const mood = atmosphereFromExamplePreset(example.atmosphere);
+  if (mood === 'expressive') {
     custom.spacing = 'spacious';
     custom.borderRadius = 'large';
     custom.glowEffects = true;
@@ -98,6 +101,7 @@ export function themeForExample(example: ExamplePersonalWorld): ProfileThemeToke
     custom.fontFamily = 'mono';
     custom.scanlines = true;
     custom.spacing = 'compact';
+    custom.glowEffects = false;
   }
   return resolveProfileTheme(example.faction, 'full', custom);
 }

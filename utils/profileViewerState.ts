@@ -9,15 +9,13 @@ export type ProfileViewerState =
   | 'admin';
 
 export const VIEWER_STATE_OPTIONS: ReadonlyArray<{ id: ProfileViewerState; label: string; emoji: string }> = [
-  { id: 'owner', label: 'You (owner)', emoji: '🎨' },
-  { id: 'logged_out', label: 'Logged out', emoji: '👀' },
-  { id: 'visitor', label: 'Signed-in visitor', emoji: '🧑' },
+  { id: 'owner', label: 'You', emoji: '🎨' },
+  { id: 'logged_out', label: 'Guest', emoji: '👀' },
+  { id: 'visitor', label: 'Signed in', emoji: '🧑' },
   { id: 'follower', label: 'Follower', emoji: '🤝' },
-  { id: 'subscriber', label: 'Subscriber', emoji: '⭐' },
-  { id: 'admin', label: 'Administrator', emoji: '🛡️' },
+  { id: 'subscriber', label: 'Patron', emoji: '⭐' },
+  { id: 'admin', label: 'Moderator', emoji: '🛡️' },
 ];
-
-export type ProfileShellTheme = 'myspace' | 'terminal';
 
 /** Client-side preview only — server still enforces real entitlements on media URLs. */
 export function previewModulesForViewer(
@@ -47,16 +45,16 @@ export function previewModulesForViewer(
 export function viewerActionLabel(viewer: ProfileViewerState): string {
   switch (viewer) {
     case 'logged_out':
-      return 'Sign in to connect';
+      return 'Guests see the public layer';
     case 'visitor':
       return 'Follow to unlock more';
     case 'follower':
-      return 'Subscriber perks may apply';
+      return 'Patron perks may apply';
     case 'subscriber':
-      return 'Full supporter access';
+      return 'Full supporter view';
     case 'admin':
       return 'Moderation tools available';
     default:
-      return 'Edit your world';
+      return 'Your live profile';
   }
 }

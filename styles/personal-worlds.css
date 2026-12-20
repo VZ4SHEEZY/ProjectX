@@ -1,10 +1,10 @@
-/* Personal Worlds — MySpace-inspired layers scoped to experience preview */
+/* Personal Worlds — expressive customization layers (experience preview + profile) */
 .personal-world {
   min-height: 100%;
   color: #f3f4f6;
 }
 
-.personal-world--myspace .pw-atmosphere {
+.personal-world--expressive .pw-atmosphere {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -15,7 +15,7 @@
   opacity: 0.9;
 }
 
-.personal-world--terminal .pw-atmosphere {
+.personal-world--matrix .pw-atmosphere {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -47,6 +47,16 @@
   position: sticky;
   top: 0;
   z-index: 30;
+}
+
+.pw-toolbar__preview {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
 }
 
 .pw-toolbar select,

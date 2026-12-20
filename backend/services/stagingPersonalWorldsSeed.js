@@ -11,6 +11,8 @@ const { findOrCreateFaction } = require('./factionBootstrap');
 
 const DATASET_ID = 'personal_worlds_showcase';
 const DEMO_FOOTER = '\n\n— Personal Worlds staging showcase (fictional).';
+const SYNTHETIC_NSFW_URL = 'https://synthetic.cyberdope.test/restricted/nsfw-sample.jpg';
+const SYNTHETIC_SUBSCRIBER_URL = 'https://synthetic.cyberdope.test/restricted/subscribers-only.mp4';
 
 const WORLDS = [
   {
@@ -28,7 +30,8 @@ const WORLDS = [
     borderStyle: 'glow',
     bannerSeed: 'pw-neon-parlor',
     modules: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'creator_summary', 'links'],
-    identityConfig: { tagline: 'MySpace energy · phosphor nights 🫧' },
+    identityConfig: { tagline: 'Phosphor nights · expressive color 🫧' },
+    nsfwSyntheticGate: true,
     creatorConfig: { heading: 'Signals from the parlor' },
   },
   {
@@ -48,13 +51,14 @@ const WORLDS = [
     identityConfig: { tagline: 'Serif luxury · subscriber shrine 👑' },
     creatorConfig: { heading: 'Patron gallery' },
     subscriberCreatorModule: true,
+    subscriberSyntheticPost: true,
   },
   {
     username: 'pw_binary_ops',
     displayName: 'OPS//BINARY',
     faction: 'Binary Ghost',
     isCreator: false,
-    bio: 'Same Personal World modules — terminal skin for operators who want it.',
+    bio: 'Matrix-inspired theme — same modules and customization as every Personal World.',
     layoutStyle: 'single',
     fontFamily: 'mono',
     spacing: 'compact',
@@ -64,7 +68,7 @@ const WORLDS = [
     borderStyle: 'minimal',
     bannerSeed: 'pw-binary-ops',
     modules: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'links'],
-    identityConfig: { tagline: 'Optional phosphor shell — not mandatory 🖥️' },
+    identityConfig: { tagline: 'Scanlines & monospace · CyberDope matrix 🖥️' },
   },
 ];
 
@@ -220,6 +224,51 @@ async function seedPersonalWorldsShowcase(options = {}) {
       },
       { upsert: true },
     );
+    if (spec.nsfwSyntheticGate) {
+      await Post.findOneAndUpdate(
+        { tags: `pw_nsfw_gate_${spec.username}` },
+        {
+          $setOnInsert: {
+            author: user._id,
+            type: 'image',
+            status: 'published',
+            visibility: 'public',
+            title: `${spec.displayName} — auth gate sample`,
+            description: 'Synthetic NSFW URL for staging authorization tests only.',
+            mediaUrl: SYNTHETIC_NSFW_URL,
+            thumbnailUrl: SYNTHETIC_NSFW_URL,
+            faction: spec.faction,
+            isNSFW: true,
+            tags: [`pw_nsfw_gate_${spec.username}`, DATASET_ID, 'synthetic_restricted'],
+            stats: { views: 0, likes: 0, comments: 0, shares: 0 },
+          },
+        },
+        { upsert: true },
+      );
+    }
+    if (spec.subscriberSyntheticPost) {
+      await Post.findOneAndUpdate(
+        { tags: `pw_sub_gate_${spec.username}` },
+        {
+          $setOnInsert: {
+            author: user._id,
+            type: 'video',
+            status: 'published',
+            visibility: 'subscribers',
+            monetizationType: 'subscribers',
+            title: `${spec.displayName} — patron reel`,
+            description: 'Synthetic subscriber media for staging authorization tests only.',
+            mediaUrl: SYNTHETIC_SUBSCRIBER_URL,
+            thumbnailUrl: SYNTHETIC_SUBSCRIBER_URL,
+            faction: spec.faction,
+            isNSFW: false,
+            tags: [`pw_sub_gate_${spec.username}`, DATASET_ID, 'synthetic_restricted'],
+            stats: { views: 0, likes: 0, comments: 0, shares: 0 },
+          },
+        },
+        { upsert: true },
+      );
+    }
     results.push({ username: spec.username, profileId: String(profile._id), layoutStyle: spec.layoutStyle });
   }
   return { ok: true, datasetId: DATASET_ID, mode: 'additive', worlds: results };

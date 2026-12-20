@@ -29,6 +29,8 @@
     "staging:demo:additive": "node backend/scripts/run-staging-demo-additive.js",
     "staging:personal-worlds:seed": "node backend/scripts/run-staging-personal-worlds-seed.js",
     "staging:profile:access-matrix": "node backend/scripts/verify-staging-profile-access-matrix.js",
+    "staging:profile:access-e2e": "npm run test:e2e:hosted-staging -- e2e/hosted-staging-profile-access-matrix.spec.ts --project=desktop-hosted --retries=1",
+    "staging:owner:diagnose": "node backend/scripts/diagnose-staging-owner-login.js",
     "staging:integrity:verify": "node backend/scripts/verify-staging-data-integrity.js",
     "staging:api:benchmark": "node backend/scripts/staging-api-benchmark.js",
     "staging:feed:performance": "node backend/scripts/verify-staging-feed-performance.js",

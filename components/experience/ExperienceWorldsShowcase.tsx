@@ -8,8 +8,11 @@ import {
 } from '../../utils/personalWorldExamples';
 import { OsWindow, PhosphorButton } from './retro';
 import { profileAPI } from '../../services/api';
-import { themeWithProgressionAccent } from '../../utils/applyProgressionCosmetics';
-import { normalizeCosmeticsPrefs } from '../../utils/applyProgressionCosmetics';
+import { themeWithProgressionAccent, normalizeCosmeticsPrefs } from '../../utils/applyProgressionCosmetics';
+import {
+  atmosphereFromThemeTokens,
+  personalWorldAtmosphereClass,
+} from '../../utils/personalWorldAtmosphere';
 
 type LoadedWorld = {
   example: ExamplePersonalWorld;
@@ -84,12 +87,12 @@ export const ExperienceWorldsShowcase: React.FC = () => {
   );
 
   return (
-    <div className="personal-world personal-world--myspace experience-v2" data-testid="experience-preview-worlds">
+    <div className="personal-world personal-world--expressive experience-v2" data-testid="experience-preview-worlds">
       <div className="pw-atmosphere" aria-hidden />
       <OsWindow title="Example worlds (live staging)" emoji="🪐">
         {seedHint && <p className="text-xs text-amber-300 mb-2">{seedHint}</p>}
         <p className="xp-muted text-xs px-1 mb-3">
-          Connected to real staging profiles. Open links below to verify follower/subscriber/visitor states with separate accounts.
+          Each example is a live staging profile with its own layout, colors, and modules. Open a profile link to experience it as a guest or with your account.
         </p>
         <div className="flex flex-wrap gap-2 mb-4">
           {PERSONAL_WORLD_EXAMPLES.map(card => (
@@ -145,7 +148,7 @@ const WorldPreview: React.FC<{
   layoutStyle: string;
 }> = ({ example, theme, modules, owner, posts, layoutStyle }) => (
   <article
-    className={`pw-example-card profile-v2-page profile-layout-${layoutStyle} ${factionVisualClass(example.faction)} ${example.shellTheme === 'terminal' ? 'personal-world--terminal' : ''} ${theme.glowEffects ? 'profile-glow' : ''}`}
+    className={`pw-example-card profile-v2-page profile-layout-${layoutStyle} ${factionVisualClass(example.faction)} ${personalWorldAtmosphereClass(atmosphereFromThemeTokens(theme))} ${theme.glowEffects ? 'profile-glow' : ''}`}
     style={profileThemeStyle(theme)}
     data-testid="world-example-preview"
   >

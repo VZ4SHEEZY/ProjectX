@@ -47,4 +47,11 @@ const result = spawnSync(
   { cwd: repoRoot, env, stdio: 'inherit', shell: false },
 );
 
-process.exitCode = result.status === null ? 1 : result.status;
+if (result.status === null) {
+  console.error('[hosted-staging-e2e] Playwright did not start:', result.error?.message || result.signal);
+  process.exit(1);
+}
+if (result.status !== 0) {
+  console.error(`[hosted-staging-e2e] Playwright exited with status ${result.status}`);
+}
+process.exit(result.status);

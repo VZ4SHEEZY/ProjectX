@@ -37,7 +37,7 @@
 
 | Gap | Session work | Remaining |
 |-----|--------------|-----------|
-| Terminal-only experience preview profile | **Replaced** with Personal World + optional terminal **skin** | Polish module spacing (UX-022) |
+| Terminal-only experience preview profile | **Unified Personal World**; matrix look from **theme tokens** only | Polish module spacing (UX-022) |
 | Viewer-state preview for owners | **Toolbar** + `previewModulesForViewer` (client demo) | Server-driven preview API for exact parity |
 | Example profile gallery | **3 presets** + live `pw_*` staging profiles | Desktop capture + multi-viewer matrix automation |
 | Unified mobile Creator Studio shell | **Experience route** + composer wizard | Schedule step, crop/trim, analytics |
@@ -76,6 +76,8 @@
 - `/experience-preview/worlds` loads live `GET /api/profiles/:username` (server module locks).
 - **PostComposer** integrated 7-step publish wizard with draft save and audience confirmation.
 - `backend/tests/synthetic-restricted-media.test.js` — synthetic URL authorization checks.
+- `e2e/hosted-staging-profile-access-matrix.spec.ts` — multi-viewer staging API matrix (`npm run staging:profile:access-e2e`).
+- `npm run staging:owner:diagnose` → `docs/staging-performance/owner-login-diagnosis.json` (sanitized; no secrets).
 - `npm run staging:profile:access-matrix` → `docs/staging-performance/profile-access-matrix.json` (three worlds HTTP 200, distinct layouts).
 - Staging revision parity at **`0021cbe`** (FE + API aligned).
 

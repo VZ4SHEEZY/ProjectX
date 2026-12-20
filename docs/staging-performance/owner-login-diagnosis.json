@@ -1,0 +1,40 @@
+{
+  "ok": false,
+  "capturedAt": "2026-12-20T11:11:41.283Z",
+  "ownerUsername": "vz4sheezy",
+  "canonicalOwnerId": "69c03c1f50bf927b744dd5d9",
+  "credentialSources": {
+    "review52FilePresent": true,
+    "ownerStagingJsonPresent": true,
+    "ownerBcryptImportPresent": true,
+    "envStagingOwnerPasswordSet": false,
+    "envStagingLoginEmailSet": true
+  },
+  "ownerPublicProfile": {
+    "httpStatus": 200,
+    "reachable": true,
+    "ownerIdInPayload": true
+  },
+  "invalidPasswordProbe": {
+    "httpStatus": 401,
+    "category": "invalid_credentials",
+    "bodyLength": 31
+  },
+  "ownerLoginAttempts": [
+    {
+      "passwordSource": "file_vz4sheezy-staging-admin.json",
+      "httpStatus": 401,
+      "category": "invalid_credentials",
+      "bodyLength": 31
+    }
+  ],
+  "interpretation": {
+    "invalid_probe_expect": "HTTP 401 invalid_credentials confirms auth route is live (not confused with 503).",
+    "owner_failure_hints": [
+      "invalid_credentials: password in operator file/env does not match staging hash",
+      "api_unavailable: Render hibernate — rerun after wait-staging-api",
+      "rate_limited: space login attempts",
+      "owner profile 404: run npm run staging:platform-owner:bootstrap (staging only)"
+    ]
+  }
+}

@@ -19,6 +19,7 @@ import { progressionUnlockClassNames } from '../utils/progressionUnlockCosmetics
 import { badgePresentation, normalizeCosmeticsPrefs } from '../utils/applyProgressionCosmetics';
 import { notifyParticipationActivity } from '../utils/participationActivity';
 import { previewModulesForViewer } from '../utils/profileViewerState';
+import { atmosphereFromThemeTokens } from '../utils/personalWorldAtmosphere';
 
 interface ProfileGridProps {
   onOpenAdmin?: () => void;
@@ -32,8 +33,8 @@ interface ProfileGridProps {
   /** Opens canonical Profile Studio (ThemeEditor) with REWARDS tab; legacy appearance modal if omitted. */
   onOpenProfileStudio?: () => void;
   presentation?: 'classic' | 'personal-world';
-  shellTheme?: 'myspace' | 'terminal';
   viewerPreview?: import('../utils/profileViewerState').ProfileViewerState;
+  onLayoutThemeResolved?: (theme: ProfileThemeTokens) => void;
 }
 
 interface Post {
@@ -223,8 +224,8 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
   onEditSubscriptionTiers,
   onOpenProfileStudio,
   presentation = 'classic',
-  shellTheme = 'myspace',
   viewerPreview = 'owner',
+  onLayoutThemeResolved,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -325,6 +326,8 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
         const payload = mine.data?.data || {};
         setV2Modules(payload.modules || []);
         setV2Layout(payload.layout || null);
+        const themeTokens = payload.layout?.theme as ProfileThemeTokens | undefined;
+        if (themeTokens && onLayoutThemeResolved) onLayoutThemeResolved(themeTokens);
         const ownerBase = {
           ...user,
           ...(payload.profile || {}),
@@ -420,7 +423,11 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
       id="profile-root"
       style={{ backgroundColor: localTheme.backgroundColor }}
     >
-      {showSparkles && !(isPersonalWorld && shellTheme === 'terminal') && <SparkleTrail />}
+      {showSparkles &&
+        !(
+          isPersonalWorld &&
+          atmosphereFromThemeTokens((v2Layout?.theme as ProfileThemeTokens) || null) === 'matrix'
+        ) && <SparkleTrail />}
 
       <div className="fixed inset-0 z-[1] pointer-events-none">
         {!localTheme.backgroundImage && (

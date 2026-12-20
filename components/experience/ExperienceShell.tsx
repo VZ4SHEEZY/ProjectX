@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Home, Mail, Plus, User } from 'lucide-react';
+import { Clapperboard, Compass, Home, Mail, Plus, User } from 'lucide-react';
 import { MatrixLogo, PhosphorButton, SystemStatusBar } from './retro';
 
 export type ExperiencePage = 'hub' | 'discover' | 'explore' | 'profile';
@@ -35,6 +35,9 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, childr
         <a href="/outrider" className="xp-nav-aux">
           Outrider
         </a>
+        <a href="/experience-preview/creator" className="xp-nav-aux">
+          Creator
+        </a>
       </nav>
       <div className="xp-header-actions">
         <PhosphorButton variant="tactile" href="/feed" className="xp-create-btn" aria-label="Create post">
@@ -57,6 +60,10 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, childr
       <a href="/messages">
         <Mail size={22} strokeWidth={1.75} />
         <span>Inbox</span>
+      </a>
+      <a href="/experience-preview/creator">
+        <Clapperboard size={22} strokeWidth={1.75} />
+        <span>Creator</span>
       </a>
     </nav>
   </div>
