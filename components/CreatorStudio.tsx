@@ -119,7 +119,12 @@ const CreatorStudio: React.FC<Props> = ({
         return false;
       }
       if (previewLens === 'follower' && post.visibility === 'subscribers') return false;
-      if (previewLens === 'guest' && post.visibility !== 'public') return false;
+      if (
+        (previewLens === 'logged_out' || previewLens === 'visitor') &&
+        post.visibility !== 'public'
+      ) {
+        return false;
+      }
       return true;
     });
   }, [data?.posts, contentFilter, visibilityFilter, previewLens]);
@@ -221,7 +226,7 @@ const CreatorStudio: React.FC<Props> = ({
                   <span className="profile-chip">Scheduled: {data.scheduledCount}</span>
                 )}
               </div>
-              <motion className="flex flex-wrap gap-2 items-center">
+              <div className="flex flex-wrap gap-2 items-center">
                 <label className="text-xs text-gray-400">
                   Status
                   <select
@@ -264,7 +269,7 @@ const CreatorStudio: React.FC<Props> = ({
                     ))}
                   </select>
                 </label>
-              </motion>
+              </div>
               <p className="text-[10px] text-gray-500">
                 Preview lens filters the list for planning — server enforcement stays authoritative on publish.
               </p>
@@ -376,10 +381,5 @@ const CreatorStudio: React.FC<Props> = ({
     </div>
   );
 };
-
-/** Tiny wrapper so eslint does not complain about bare div */
-const motion = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div className={className}>{children}</div>
-);
 
 export default CreatorStudio;
