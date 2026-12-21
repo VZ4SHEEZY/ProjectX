@@ -88,8 +88,8 @@ const RelationshipManager: React.FC = () => {
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-400">
-        Follow, Friend, Block, and Mute are separate controls. Paid Subscribe
-        remains unavailable.
+        Follow, Friend, Block, and Mute are separate controls. Patron subscribe
+        uses staging-only synthetic entitlements when enabled — no real-money checkout.
       </p>
       {list("Follow requests", data.follow, (item) => (
         <>

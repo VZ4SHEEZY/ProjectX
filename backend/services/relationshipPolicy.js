@@ -2,6 +2,7 @@ const Block = require('../models/Block');
 const Follow = require('../models/Follow');
 const Friendship = require('../models/Friendship');
 const User = require('../models/User');
+const { hasActiveSubscription, isSubscriptionAuthorityEnabled } = require('./subscriptionEntitlement');
 
 const id = value => value?._id?.toString?.() || value?.toString?.() || '';
 const orderedPair = (a, b) => id(a) < id(b) ? [a, b] : [b, a];
@@ -38,8 +39,13 @@ async function canDirectMessage(sender, recipient) {
   if (audience === 'friends') return { allowed: friends, reason: friends ? undefined : 'friends_required' };
   const mutual = await isFollowing(sender, recipient) && await isFollowing(recipient, sender);
   if (audience === 'mutual_follows') return { allowed: mutual, reason: mutual ? undefined : 'mutual_follow_required' };
-  // Subscription authority does not exist yet: subscriber branches fail closed.
-  if (audience === 'friends_subscribers') return { allowed: friends, reason: friends ? undefined : 'friend_or_subscription_required' };
+  if (audience === 'friends_subscribers' || audience === 'subscribers') {
+    const subscribed = isSubscriptionAuthorityEnabled() && await hasActiveSubscription(sender, recipient);
+    if (audience === 'friends_subscribers') {
+      return { allowed: friends || subscribed, reason: friends || subscribed ? undefined : 'friend_or_subscription_required' };
+    }
+    return { allowed: subscribed, reason: subscribed ? undefined : 'subscription_required' };
+  }
   return { allowed: false, reason: 'subscription_required' };
 }
 

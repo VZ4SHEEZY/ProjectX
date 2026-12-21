@@ -13,6 +13,7 @@ import {
   themeWithProgressionAccent,
 } from '../utils/applyProgressionCosmetics';
 import { FullPageLoader } from './LoadingStates';
+import CreatorPatronPanel from './CreatorPatronPanel';
 
 interface UserProfilePageProps {
   userId: string;
@@ -211,6 +212,16 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
                 <button aria-label="Block user" onClick={handleBlock} className="p-2 border border-red-800 text-red-400 rounded"><Ban size={16} /></button>
               </div>
             )}
+        </div>
+        <div className="max-w-6xl mx-auto mt-3 w-full">
+          <CreatorPatronPanel
+            creatorId={user._id}
+            creatorUsername={user.username}
+            isCreator={user.isCreator}
+            isOwnProfile={user._id === currentUser?.id}
+            onRequireAuth={onRequireAuth}
+            onEntitlementChange={loadUserProfile}
+          />
         </div>
       </div>
 

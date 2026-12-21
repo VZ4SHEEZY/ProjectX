@@ -35,7 +35,8 @@ launch(process.execPath, ['backend/server.js'], {
   RATE_LIMIT_MAX: '2000',
   FRONTEND_URL: frontendURL, PAYMENT_EXECUTION_ENABLED: 'false',
   USER_FACING_PROGRESSION_ENABLED: 'true', VITE_USER_FACING_PROGRESSION_ENABLED: 'true', PROGRESSION_ROLLOUT_STAGE: '4',
-  OUTRIDER_ENV: 'test', OUTRIDER_ENABLED: 'true', OUTRIDER_GLASS_ENABLED: 'true', OUTRIDER_OBSERVER_ENABLED: 'true'
+  OUTRIDER_ENV: 'test', OUTRIDER_ENABLED: 'true', OUTRIDER_GLASS_ENABLED: 'true', OUTRIDER_OBSERVER_ENABLED: 'true',
+  SYNTHETIC_SUBSCRIPTIONS_ENABLED: 'true',
 });
 await waitFor(`${apiOrigin}/api/health`);
 const seedResponse = await fetch(`${apiOrigin}/api/qa/seed`, {

@@ -6,6 +6,7 @@ const API = HOSTED_STAGING_API;
 const SYNTHETIC_NSFW = 'synthetic.cyberdope.test';
 const SYNTHETIC_SUBSCRIBER = 'synthetic.cyberdope.test/restricted/subscribers-only';
 const PW_DATASET_PASSWORD = 'pw-seed-personal_worlds_showcase';
+const PATRON_ACTIVE_EMAIL = 'pw_patron_alec@demo.cyberdope.staging';
 const EXPECTED_LAYOUTS: Record<string, string> = {
   pw_neon_parlor: 'masonry',
   pw_gold_archive: 'sidebar-left',
@@ -52,6 +53,22 @@ test.describe('hosted staging personal worlds access matrix', () => {
     const goldData = parseProfile(await gold.json());
     const creator = (goldData.modules || []).find(m => m.type === 'creator_summary');
     expect(creator?.locked, 'subscriber module should be locked_preview server-side').toBe(true);
+  });
+
+  test('active synthetic patron unlocks pw_gold_archive patron module', async ({ request }) => {
+    const login = await stagingApiRequest(request, 'POST', '/api/auth/login', {
+      data: { email: PATRON_ACTIVE_EMAIL, password: PW_DATASET_PASSWORD },
+    });
+    if (!login.ok()) {
+      test.skip(true, 'Patron seed missing — run staging:personal-worlds:seed with SYNTHETIC_SUBSCRIPTIONS_ENABLED');
+    }
+    const { token } = await login.json();
+    expect(token).toBeTruthy();
+    const res = await fetchProfile(request, 'pw_gold_archive', token);
+    expect(res.ok()).toBeTruthy();
+    const data = parseProfile(await res.json());
+    const creator = (data.modules || []).find(m => m.type === 'creator_summary');
+    expect(creator?.locked).toBeFalsy();
   });
 
   test('regular signed-in user still sees patron lock (subscriptions fail closed)', async ({ request }) => {
@@ -142,6 +159,23 @@ test.describe('hosted staging personal worlds access matrix', () => {
     for (const post of feedJson.data || []) {
       expect(String(post.mediaUrl || '')).not.toContain(SYNTHETIC_NSFW);
     }
+  });
+
+  test('active patron feed includes synthetic subscriber media', async ({ request }) => {
+    const login = await stagingApiRequest(request, 'POST', '/api/auth/login', {
+      data: { email: PATRON_ACTIVE_EMAIL, password: PW_DATASET_PASSWORD },
+    });
+    if (!login.ok()) test.skip(true, 'Patron seed missing');
+    const { token } = await login.json();
+    const userRes = await stagingApiRequest(request, 'GET', '/api/users/pw_gold_archive', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    expect(userRes.ok()).toBeTruthy();
+    const userJson = (await userRes.json()) as { posts?: Array<{ mediaUrl?: string }> };
+    const hasSubscriberMedia = (userJson.posts || []).some(p =>
+      String(p.mediaUrl || '').includes(SYNTHETIC_SUBSCRIBER),
+    );
+    expect(hasSubscriberMedia).toBe(true);
   });
 
   test('synthetic subscriber post is omitted for anonymous feed consumers', async ({ request }) => {

@@ -41,6 +41,7 @@ async function main() {
     OUTRIDER_PROPOSALS_ENABLED: 'false',
     PLATFORM_OWNER_USER_ID: '69c03c1f50bf927b744dd5d9',
     RATE_LIMIT_MAX: '600',
+    SYNTHETIC_SUBSCRIPTIONS_ENABLED: 'true',
   };
   for (const [key, value] of Object.entries(vars)) await putEnv(key, value);
   const trigger = await fetch(`https://api.render.com/v1/services/${SERVICE}/deploys`, {

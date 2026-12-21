@@ -16,6 +16,7 @@ const ProfileLayout = require('../models/ProfileLayout');
 const ProfileModule = require('../models/ProfileModule');
 const FactionMembership = require('../models/FactionMembership');
 const Creator = require('../models/Creator');
+const CreatorSubscription = require('../models/CreatorSubscription');
 const AccountCapability = require('../models/AccountCapability');
 const PlatformRole = require('../models/PlatformRole');
 const ContentView = require('../models/ContentView');
@@ -70,6 +71,7 @@ async function removeQaData(runId) {
     ,PlatformRole.deleteMany({ user: { $in: ids } })
     ,ContentView.deleteMany({ $or: [{ viewer: { $in: ids } }, { post: { $in: postIds } }] })
     ,AccessRule.deleteMany({ owner: { $in: ids } })
+    ,CreatorSubscription.deleteMany({ $or: [{ subscriber: { $in: ids } }, { creator: { $in: ids } }] })
   ]);
   await User.deleteMany({ _id: { $in: ids }, isQaAccount: true });
   return ids.length;
@@ -312,6 +314,13 @@ const { seedPersonalWorldsShowcase } = require('../services/stagingPersonalWorld
 router.post('/personal-worlds', asyncHandler(async (req, res) => {
   const result = await seedPersonalWorldsShowcase({});
   res.status(201).json(result);
+}));
+
+const { seedSyntheticSubscriptionMatrix } = require('../services/stagingSyntheticSubscriptionsSeed');
+
+router.post('/synthetic-subscriptions', asyncHandler(async (req, res) => {
+  const result = await seedSyntheticSubscriptionMatrix({ password: req.body.password });
+  res.status(result.ok ? 201 : 400).json(result);
 }));
 
 router.post('/demo', asyncHandler(async (req, res) => {

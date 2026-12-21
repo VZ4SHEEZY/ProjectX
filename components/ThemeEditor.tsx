@@ -83,7 +83,7 @@ const predicateOptions = [
   ["friends", "Friends"],
   ["same_faction", "Same faction"],
   ["age_verified", "Age verified"],
-  ["subscribers", "Subscriber (coming later)"],
+  ["subscribers", "Subscriber (synthetic staging)"],
   ["creator_tier", "Membership tier (coming later)"],
   ["owner", "Only me"],
 ];

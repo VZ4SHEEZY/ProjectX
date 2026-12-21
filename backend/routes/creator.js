@@ -8,6 +8,7 @@ const Creator = require('../models/Creator');
 const AccountCapability = require('../models/AccountCapability');
 const { ethers } = require('ethers');
 const tipService = require('../services/tip');
+const { isSubscriptionAuthorityEnabled } = require('../services/subscriptionEntitlement');
 const { requireAdmin, logAdminAction } = require('../middleware/admin');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 
@@ -269,7 +270,8 @@ router.get('/studio', protect, async (req, res) => {
     if (tipService.executionRequested) { try { await tipService.verifyConfiguration(); } catch {} }
     const posts = user.isCreator ? await Post.find({ author: user._id }).select('title content type status visibility isNSFW moderationState createdAt stats likesCount commentsCount').sort({ createdAt: -1 }).limit(100).lean() : [];
     const counts = user.isCreator ? await Post.aggregate([{ $match: { author: user._id } }, { $group: { _id: '$status', count: { $sum: 1 } } }]) : [];
-    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: false, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
+    const syntheticMemberships = isSubscriptionAuthorityEnabled();
+    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: syntheticMemberships, syntheticSubscriptionsOnly: syntheticMemberships, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
   } catch { res.status(500).json({ error: 'Unable to load Creator Studio' }); }
 });
 

@@ -269,9 +269,33 @@ async function seedPersonalWorldsShowcase(options = {}) {
         { upsert: true },
       );
     }
+    if (spec.username === 'pw_gold_archive' && spec.isCreator) {
+      const tiers = [
+        {
+          name: 'Archive Patron',
+          price: 4.99,
+          description: 'Patron gallery access on staging (synthetic — no charge).',
+          benefits: ['Patron gallery', 'Subscriber-only media'],
+          color: 'yellow',
+          icon: 'crown',
+          isActive: true,
+        },
+      ];
+      if (!user.subscriptionTiers?.length) {
+        user.subscriptionTiers = tiers;
+        await user.save();
+      }
+    }
     results.push({ username: spec.username, profileId: String(profile._id), layoutStyle: spec.layoutStyle });
   }
-  return { ok: true, datasetId: DATASET_ID, mode: 'additive', worlds: results };
+  let subscriptions = { skipped: true };
+  try {
+    const { seedSyntheticSubscriptionMatrix } = require('./stagingSyntheticSubscriptionsSeed');
+    subscriptions = await seedSyntheticSubscriptionMatrix({ password });
+  } catch (err) {
+    subscriptions = { ok: false, error: err.message };
+  }
+  return { ok: true, datasetId: DATASET_ID, mode: 'additive', worlds: results, subscriptions };
 }
 
 module.exports = { seedPersonalWorldsShowcase, DATASET_ID, WORLDS };

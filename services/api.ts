@@ -322,13 +322,22 @@ export const tipAPI = {
     api.get('/tips/received', { params }),
 
   subscribe: (data: { creatorId: string; tierId: string; paymentMethod?: string }) =>
-    api.post('/tips/subscriptions', data),
+    api.post('/subscriptions/synthetic', { action: 'subscribe', ...data }),
 
   getSubscriptions: () =>
-    api.get('/tips/subscriptions'),
+    api.get('/subscriptions/me'),
 
   purchaseContent: (data: { postId: string; paymentMethod?: string }) =>
     api.post('/tips/purchases', data),
+};
+
+export const subscriptionAPI = {
+  getStatus: (creatorId: string) => api.get(`/subscriptions/status/${creatorId}`),
+  listMine: () => api.get('/subscriptions/me'),
+  syntheticSubscribe: (data: { creatorId: string; tierId?: string }) =>
+    api.post('/subscriptions/synthetic', { action: 'subscribe', ...data }),
+  syntheticCancel: (creatorId: string) =>
+    api.post('/subscriptions/synthetic', { action: 'cancel', creatorId }),
 };
 
 export const creatorAPI = {

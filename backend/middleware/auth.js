@@ -101,13 +101,8 @@ exports.requireAgeVerified = async (req, res, next) => {
 // Check if user has active subscription to creator
 exports.requireSubscription = async (req, res, next) => {
   const { creatorId } = req.params;
-  
-  // Check if user is subscribed to this creator
-  const isSubscribed = req.user.subscriptions.some(
-    sub => sub.creator.toString() === creatorId && 
-           sub.status === 'active' && 
-           sub.expiresAt > new Date()
-  );
+  const { hasActiveSubscription } = require('../services/subscriptionEntitlement');
+  const isSubscribed = await hasActiveSubscription(req.user._id, creatorId);
 
   if (!isSubscribed && req.user._id.toString() !== creatorId) {
     return res.status(403).json({

@@ -1,4 +1,5 @@
 const { id, isBlockedEitherWay, isFollowing, areFriends } = require('./relationshipPolicy');
+const { getSubscriptionEntitlement, isSubscriptionAuthorityEnabled } = require('./subscriptionEntitlement');
 
 // No legitimate provider adapter is installed. Legacy flags never grant restricted access.
 const hasVerifiedAge = () => false;
@@ -13,15 +14,23 @@ async function buildContext(viewer, owner) {
   const ownerId = id(owner);
   const isOwner = Boolean(viewerId && viewerId === ownerId);
   const blocked = !isOwner && Boolean(viewerId) && await isBlockedEitherWay(viewerId, ownerId);
-  return {
+  const context = {
     viewer, owner, viewerId, ownerId, isOwner, blocked,
     authenticated: Boolean(viewerId),
     follows: !blocked && !isOwner && Boolean(viewerId) && await isFollowing(viewerId, ownerId),
     followedByOwner: !blocked && !isOwner && Boolean(viewerId) && await isFollowing(ownerId, viewerId),
     friends: !blocked && !isOwner && Boolean(viewerId) && await areFriends(viewerId, ownerId),
     sameFaction: !blocked && Boolean(viewer?.faction && owner?.faction && viewer.faction === owner.faction),
-    ageVerified: hasVerifiedAge(viewer)
+    ageVerified: hasVerifiedAge(viewer),
+    subscribed: false,
+    activeTierId: null,
   };
+  if (isSubscriptionAuthorityEnabled() && viewerId && ownerId && !context.isOwner) {
+    const entitlement = await getSubscriptionEntitlement(viewerId, ownerId);
+    context.subscribed = entitlement.active === true;
+    context.activeTierId = entitlement.tierId || null;
+  }
+  return context;
 }
 
 async function canViewProfile(viewer, owner) {
@@ -57,7 +66,10 @@ async function canViewPost(viewer, post, owner = post.author) {
     return { allowed: matchesFaction, reason: matchesFaction ? undefined : 'faction_required', context };
   }
   if (visibility === 'ppv') return { allowed: Boolean(viewer && post.unlocks?.some(unlock => id(unlock.user) === context.viewerId)), reason: 'purchase_required', context };
-  // Paid subscriptions are intentionally unavailable in Release 1A. Never infer entitlement.
+  if (visibility === 'subscribers' || visibility === 'subscription') {
+    if (context.subscribed) return { allowed: true, context };
+    return { allowed: false, reason: 'subscription_required', context };
+  }
   return { allowed: false, reason: 'subscription_required', context };
 }
 
@@ -73,7 +85,10 @@ function evaluateAccessExpression(context, node) {
   const evaluate = current => {
     if (current.op === 'and') return current.children.every(evaluate);
     if (current.op === 'or') return current.children.some(evaluate);
-    return ({ everyone: true, authenticated: context.authenticated, followers: context.follows, friends: context.friends, same_faction: context.sameFaction, age_verified: context.ageVerified, owner: context.isOwner, subscribers: false, creator_tier: false })[current.type] === true;
+    if (current.type === 'creator_tier') {
+      return Boolean(context.activeTierId && current.creatorTierId && context.activeTierId === current.creatorTierId);
+    }
+    return ({ everyone: true, authenticated: context.authenticated, followers: context.follows, friends: context.friends, same_faction: context.sameFaction, age_verified: context.ageVerified, owner: context.isOwner, subscribers: context.subscribed === true })[current.type] === true;
   };
   const containsAgeGate = current => current.op === 'predicate' ? current.type === 'age_verified' : current.children.some(containsAgeGate);
   const allowed = (context.isOwner && !containsAgeGate(node)) || evaluate(node);
