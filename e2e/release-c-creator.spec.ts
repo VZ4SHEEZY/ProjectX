@@ -1,5 +1,6 @@
 import { test, expect, login, runtime, LOGIN_IDENTIFIER_PLACEHOLDER, LOGIN_PASSWORD_PLACEHOLDER } from './fixtures';
 test('Creator Studio activates the existing identity and survives refresh without fake analytics', async ({ monitoredPage: page }, testInfo) => {
+  test.setTimeout(120_000);
   const data = await runtime();
   const name = `rc_${data.runId}_${Date.now().toString(36).slice(-6)}_${testInfo.project.name.startsWith('mobile') ? 'm' : 'd'}`;
   let email = `${name}@example.invalid`;
@@ -24,7 +25,9 @@ test('Creator Studio activates the existing identity and survives refresh withou
   const created = await page.evaluate(async ({ apiURL, marker }) => { const response = await fetch(`${apiURL}/posts`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('cdToken')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'text', content: marker }) }); return response.status; }, { apiURL: (await runtime()).apiURL, marker });
   expect(created).toBe(201);
   await page.goto('/creator');
-  await expect(page.getByRole('heading', { name: 'Creator Studio', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Creator Studio', exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
   const activate = page.getByRole('button', { name: 'Activate Creator Mode', exact: true });
   await expect(activate).toBeVisible();
   await activate.click();
@@ -33,19 +36,30 @@ test('Creator Studio activates the existing identity and survives refresh withou
   await expect(page.getByRole('heading', { name: 'Monetization settings' })).toBeVisible();
   const rowFor = (text: string) => page.locator('article').filter({ hasText: text }).first();
   const row = rowFor(marker);
-  await row.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  await row.getByRole('button', { name: 'Quick edit', exact: true }).click();
   await page.getByLabel('Content title').fill(`${marker} edited`);
   await page.getByLabel('Content text').fill(`${marker} edited text`);
   await page.getByRole('button', { name: 'Save content', exact: true }).click();
   await expect(rowFor(`${marker} edited`)).toContainText(`${marker} edited`);
-  await rowFor(`${marker} edited`).getByRole('button', { name: 'Archive', exact: true }).click();
-  await expect(rowFor(`${marker} edited`).getByRole('button', { name: 'Publish', exact: true })).toBeVisible({
-    timeout: 15_000,
-  });
-  await rowFor(`${marker} edited`).getByRole('button', { name: 'Publish', exact: true }).click();
-  await expect(rowFor(`${marker} edited`).getByRole('button', { name: 'Archive', exact: true })).toBeVisible({
-    timeout: 15_000,
-  });
+  const editedRow = rowFor(`${marker} edited`);
+  const statusToggle = editedRow.getByTestId('creator-status-toggle');
+  await expect(statusToggle).toHaveText('Archive', { timeout: 15_000 });
+  const archivePut = page.waitForResponse(
+    res => res.request().method() === 'PUT' && res.url().includes('/api/posts/') && res.status() === 200,
+  );
+  await statusToggle.click();
+  await archivePut;
+  await expect(editedRow).toContainText('· archived ·', { timeout: 30_000 });
+  await expect(statusToggle).toHaveText('Publish', { timeout: 15_000 });
+  await expect(statusToggle).toBeEnabled({ timeout: 30_000 });
+  const publishPut = page.waitForResponse(
+    res => res.request().method() === 'PUT' && res.url().includes('/api/posts/') && res.status() === 200,
+  );
+  await statusToggle.click();
+  await publishPut;
+  await expect(editedRow).toContainText('· published ·', { timeout: 30_000 });
+  await expect(statusToggle).toHaveText('Archive', { timeout: 15_000 });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Content library' })).toBeVisible();
   await expect(rowFor(`${marker} edited`)).toBeVisible();

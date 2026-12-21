@@ -49,6 +49,9 @@ test('legacy age flags and owner access cannot bypass unavailable verification; 
   const update = await request(app).put(`/api/posts/${post._id}`).set(auth(owner)).send({ isNSFW: true }); assert.equal(update.status, 403);
   const publicPost = await Post.create({ author: owner._id, type: 'text' });
   const edit = await request(app).put(`/api/posts/${publicPost._id}`).set(auth(owner)).send({ title: 'Edited title', content: 'edited', status: 'archived' }); assert.equal(edit.status, 200); assert.equal(edit.body.data.title, 'Edited title');
+  const republish = await request(app).put(`/api/posts/${publicPost._id}`).set(auth(owner)).send({ status: 'published' });
+  assert.equal(republish.status, 200);
+  assert.equal(republish.body.data.status, 'published');
   const status = await request(app).get('/api/age-verification/status').set(auth(owner)); assert.equal(status.body.verification.age.verified, false);
 });
 test('reports are idempotent; ordinary users cannot enforce; removal is audited and cannot be republished', async () => {

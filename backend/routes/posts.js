@@ -601,7 +601,7 @@ router.put('/:id', protect, async (req, res) => {
       updateFields.scheduleStatus = next.scheduleStatus;
       updateFields.scheduledFor = next.scheduledFor;
       updateFields.isPublished = next.isPublished;
-      if (next.publishNow && post.status !== 'published') {
+      if (next.publishNow && post.status !== 'published' && !post.publishedAt) {
         updateFields.publishedAt = new Date();
       }
     }
@@ -611,7 +611,9 @@ router.put('/:id', protect, async (req, res) => {
       updateFields.dripStyleId = await authorizeDripStyleId(ownerId, req.body.dripStyleId);
     }
 
-    const shouldFinalizePublish = Boolean(updateFields.publishedAt && post.status !== 'published');
+    const shouldFinalizePublish = Boolean(
+      updateFields.publishedAt && post.status !== 'published' && !post.publishedAt,
+    );
     const update = async ({ session, enqueue } = {}) => {
       const updated = await Post.findOneAndUpdate({ _id: req.params.id, moderationState: { $ne: 'removed' } }, updateFields, { new: true, runValidators: true, ...(session ? { session } : {}) }).populate('author', 'username displayName avatar isVerified');
       if (!updated) throw new Error('Content was removed by moderation');

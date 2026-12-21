@@ -65,6 +65,7 @@ const CreatorStudio: React.FC<Props> = ({
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [busyPostId, setBusyPostId] = useState<string | null>(null);
   const [editing, setEditing] = useState<StudioPost | null>(null);
   const [contentFilter, setContentFilter] = useState<'all' | 'draft' | 'published' | 'archived'>('all');
   const [visibilityFilter, setVisibilityFilter] = useState<string>('all');
@@ -173,17 +174,17 @@ const CreatorStudio: React.FC<Props> = ({
     }
   };
 
-  const update = async (post: StudioPost) => {
+  const setPostStatus = async (postId: string, status: 'archived' | 'published') => {
     setBusy(true);
+    setBusyPostId(postId);
     setError('');
     try {
-      await api.put(`/posts/${post._id}`, {
-        status: post.status === 'published' ? 'archived' : 'published',
-      });
+      await api.put(`/posts/${postId}`, { status });
       await load();
     } catch (e: any) {
       setError(e.response?.data?.message || 'Content could not be updated.');
     } finally {
+      setBusyPostId(null);
       setBusy(false);
     }
   };
@@ -235,7 +236,7 @@ const CreatorStudio: React.FC<Props> = ({
     'px-4 py-3 rounded border border-gray-700 text-sm hover:border-[#39FF14] disabled:opacity-50 min-h-[44px]';
 
   return (
-    <div className="creator-studio-shell h-full overflow-y-auto p-3 md:p-8 text-white">
+    <div className="creator-studio-shell h-full overflow-y-auto p-3 md:p-8 text-white" data-testid="creator-studio-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <h1 className="text-2xl font-bold text-[#39FF14]">Creator Studio</h1>
         <p className="text-sm text-gray-400">
@@ -446,6 +447,7 @@ const CreatorStudio: React.FC<Props> = ({
               {filteredPosts.map((post: StudioPost) => (
                 <article
                   key={post._id}
+                  data-post-id={post._id}
                   className="border-t border-gray-800 py-3 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
@@ -472,7 +474,7 @@ const CreatorStudio: React.FC<Props> = ({
                   <button
                     type="button"
                     className={button}
-                    disabled={busy || post.moderationState === 'removed' || post.isNSFW}
+                    disabled={busyPostId === post._id || post.moderationState === 'removed' || post.isNSFW}
                     onClick={() =>
                       setEditing({
                         ...post,
@@ -488,7 +490,7 @@ const CreatorStudio: React.FC<Props> = ({
                     <button
                       type="button"
                       className={button}
-                      disabled={busy || post.moderationState === 'removed' || post.isNSFW}
+                      disabled={busyPostId === post._id || post.moderationState === 'removed' || post.isNSFW}
                       onClick={() => onEditInComposer(post._id)}
                     >
                       Composer
@@ -497,8 +499,14 @@ const CreatorStudio: React.FC<Props> = ({
                   <button
                     type="button"
                     className={button}
-                    disabled={busy || post.moderationState === 'removed' || post.isNSFW}
-                    onClick={() => update(post)}
+                    data-testid="creator-status-toggle"
+                    disabled={busyPostId === post._id || post.moderationState === 'removed' || post.isNSFW}
+                    onClick={() =>
+                      void setPostStatus(
+                        post._id,
+                        post.status === 'published' ? 'archived' : 'published',
+                      )
+                    }
                   >
                     {post.status === 'published' ? 'Archive' : 'Publish'}
                   </button>
