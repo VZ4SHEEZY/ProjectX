@@ -17,9 +17,7 @@ export const ExperienceExploreView: React.FC<Props> = ({
 }) => (
   <OsWindow title="Archive scanner" emoji="🔍" data-testid="experience-explore-window">
     <div className="xp-explore-toolbar">
-      <p className="xp-explore-toolbar__hint">
-        Memories & creators — tap a Drip to reveal 🫧
-      </p>
+      <p className="xp-explore-toolbar__hint">Tap any Drip to reveal 🫧</p>
       <PhosphorButton variant="ghost" href="/factions">
         Factions ⚙️
       </PhosphorButton>

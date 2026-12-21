@@ -1,0 +1,129 @@
+/**
+ * Mobile social surfaces — messages, notifications, factions chrome, drips.
+ * Scoped classes; classic + experience embeds.
+ */
+
+@media (max-width: 767px) {
+  .cd-panel-fullscreen {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .cd-messages-list-row,
+  .cd-notify-row {
+    min-height: 3.5rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .cd-chat-composer {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .cd-chat-composer .cd-send-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .cd-notify-header h2 {
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+  }
+
+  .cd-notify-header .cd-kicker {
+    display: none;
+  }
+
+}
+
+.creator-studio-shell {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+/* Drip tap-to-reveal — clear affordance, light GPU */
+.drip-media-layer {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drip-media-layer:active:not(.drip-media-layer--revealed) {
+  transform: scale(0.985);
+}
+
+.drip-reveal-pill {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(57, 255, 20, 0.65);
+  color: #39ff14;
+  background: rgba(0, 0, 0, 0.72);
+  border-radius: 999px;
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.15);
+  animation: drip-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drip-reveal-pill {
+    animation: none;
+  }
+
+  .drip-media-layer {
+    transition-duration: 0.15s;
+  }
+}
+
+@keyframes drip-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 16px rgba(57, 255, 20, 0.12);
+    border-color: rgba(57, 255, 20, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(57, 255, 20, 0.35);
+    border-color: rgba(57, 255, 20, 0.85);
+  }
+}
+
+/* Outrider — stack on narrow viewports */
+@media (max-width: 1279px) {
+  .outrider-glass-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .outrider-glass-territories {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(86, 247, 255, 0.12);
+  }
+
+  .outrider-glass-territories button {
+    flex: 0 0 auto;
+    min-width: 9rem;
+  }
+
+  .outrider-glass-inspector {
+    border-left: none;
+    border-top: 1px solid rgba(86, 247, 255, 0.12);
+  }
+
+  .outrider-glass-header h2 {
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+  }
+}

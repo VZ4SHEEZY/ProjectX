@@ -5,6 +5,7 @@ import { WagmiProvider } from 'wagmi';
 import App from './App';
 import { wagmiConfig } from './wagmi';
 import './index.css';
+import './styles/mobile-social.css';
 
 const queryClient = new QueryClient();
 

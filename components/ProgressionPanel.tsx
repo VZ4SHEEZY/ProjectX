@@ -77,7 +77,7 @@ export const ProgressionPanel: React.FC<{ userId: string; spotlightDimensionOver
       ? spotlightDimensionOverride
       : strongest[0]?.key)
     : null;
-  return <section data-testid="progression-panel" className="w-full border border-[var(--profile-primary,#39FF14)]/30 bg-black/75 backdrop-blur-md p-4 md:p-5 shadow-[0_0_28px_rgba(57,255,20,0.08)]">
+  return <section data-testid="progression-panel" className="w-full border border-[var(--profile-primary,#39FF14)]/30 bg-black/75 backdrop-blur-md p-3 sm:p-4 md:p-5 shadow-[0_0_28px_rgba(57,255,20,0.08)]">
     {data.dataSource === 'staging_demonstration' && <p data-testid="progression-demo-label" className="mb-3 text-[10px] uppercase tracking-[.22em] text-amber-200/90 border border-amber-400/25 bg-amber-950/30 px-3 py-2">Demonstration checkpoint — seeded progression sample. New activity still flows through the live participation pipeline when workers are enabled.</p>}
     <div className="flex items-start gap-4">
       <div className="shrink-0 h-14 w-14 border border-[var(--profile-primary,#39FF14)]/50 bg-[var(--profile-primary,#39FF14)]/10 flex flex-col items-center justify-center">
@@ -88,7 +88,7 @@ export const ProgressionPanel: React.FC<{ userId: string; spotlightDimensionOver
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2 className="text-base md:text-lg font-black uppercase tracking-wider text-white">{data.tier} · Personal progression</h2>{data.creatorMode && <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-[#ff4fd8]"><Crown size={11}/> Creator dimension</span>}</div>
         <div className="mt-2 h-1.5 overflow-hidden bg-white/10" aria-label={`${Math.round(data.progress * 100)}% toward next level`}><div className="h-full bg-[linear-gradient(90deg,var(--profile-primary,#39FF14),#ff00ff)]" style={{ width: `${data.progress * 100}%` }}/></div>
         <p className="mt-1.5 text-[10px] uppercase tracking-wider text-gray-500">{data.level === 100 ? 'Apex signal reached' : `${data.contributionToNextLevel} progression to level ${data.level + 1}`} · <time dateTime={data.updatedAt} title={updatedAt.toLocaleString()}>{stale ? 'Update pending' : 'Signal current'}</time></p>
-        <p className="mt-2 max-w-2xl text-xs text-gray-400">A record of meaningful creation, social, community, and exploration activity. Spending does not buy progression.</p>
+        <p className="mt-2 max-w-2xl text-xs text-gray-400">Earned through participation — never purchased.</p>
       </div>
     </div>
     <div className="mt-4 grid gap-4 md:grid-cols-[1.25fr_.75fr]">

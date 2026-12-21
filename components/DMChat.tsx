@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Trash2, CheckCheck, Clock } from 'lucide-react';
+import { ArrowLeft, X, Send, Trash2, CheckCheck, Clock } from 'lucide-react';
 import { messageAPI } from '../services/api';
 import { socketService } from '../services/socket';
 
 interface DMChatProps {
   isOpen: boolean;
   onClose: () => void;
+  onBack?: () => void;
   currentUser: {
     name: string;
     avatar: string;
@@ -37,9 +38,10 @@ interface Message {
   createdAt: Date;
 }
 
-const DMChat: React.FC<DMChatProps> = ({ 
-  isOpen, 
-  onClose, 
+const DMChat: React.FC<DMChatProps> = ({
+  isOpen,
+  onClose,
+  onBack,
   currentUser,
   recipientId = 'test-user',
   recipientName = 'User'
@@ -182,17 +184,30 @@ const DMChat: React.FC<DMChatProps> = ({
   return (
     <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-end md:justify-end">
       {/* Chat Box */}
-      <div className="w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-800 bg-[#0a0a0a]/90">
-          <div>
-            <p className="cd-kicker">Encrypted lane</p>
-            <h3 className="text-white font-bold text-sm tracking-wide">{recipientName}</h3>
-            <div className="text-[10px] text-gray-500 mt-0.5">Vanishing · 7-day retention</div>
+      <div
+        data-testid="dm-chat-shell"
+        className="cd-panel-fullscreen w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden"
+      >
+        <div className="flex items-center gap-2 p-3 sm:p-4 border-b border-gray-800 bg-[#0a0a0a]/90">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="btn-touch shrink-0 text-gray-400 hover:text-white"
+              aria-label="Back to conversations"
+            >
+              <ArrowLeft size={22} />
+            </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <h3 className="text-white font-bold text-sm tracking-wide truncate">{recipientName}</h3>
+            <p className="text-[10px] text-gray-500 mt-0.5">Vanishing · 7 days</p>
           </div>
           <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-white transition-colors"
+            type="button"
+            onClick={onBack || onClose}
+            className="btn-touch shrink-0 text-gray-500 hover:text-white transition-colors"
+            aria-label={onBack ? 'Back to conversations' : 'Close chat'}
           >
             <X size={20} />
           </button>
@@ -271,10 +286,7 @@ const DMChat: React.FC<DMChatProps> = ({
         </div>
 
         {/* Input */}
-        <form
-          onSubmit={handleSendMessage}
-          className="border-t border-gray-800 p-4 flex gap-2"
-        >
+        <form onSubmit={handleSendMessage} className="cd-chat-composer border-t border-gray-800 p-3 sm:p-4 flex gap-2">
           <input
             type="text"
             value={inputText}
@@ -286,7 +298,7 @@ const DMChat: React.FC<DMChatProps> = ({
           <button
             type="submit"
             disabled={isSending || !inputText.trim()}
-            className="bg-[#39FF14] text-black p-2 rounded-lg hover:bg-[#32d60b] disabled:opacity-50 transition-colors"
+            className="cd-send-btn bg-[#39FF14] text-black p-2 rounded-lg hover:bg-[#32d60b] disabled:opacity-50 transition-colors btn-touch"
             title="Send message"
           >
             <Send size={18} />

@@ -98,10 +98,8 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
     return (
       <DMChat
         isOpen={true}
-        onClose={() => {
-          setSelectedConversation(null);
-          onClose();
-        }}
+        onBack={() => setSelectedConversation(null)}
+        onClose={onClose}
         currentUser={currentUser}
         recipientId={selectedConversation}
         recipientName={conv?.username || conv?.displayName || 'User'}
@@ -113,17 +111,17 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
   return (
     <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-end md:justify-end">
       {/* Conversation List */}
-      <div className="w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden">
+      <div
+        data-testid="messages-inbox-shell"
+        className="cd-panel-fullscreen w-full md:w-96 h-full md:h-[600px] bg-black border-l md:border border-gray-800 flex flex-col rounded-none md:rounded-xl overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-800 bg-[#0a0a0a]/90">
           <div>
-            <p className="cd-kicker">Direct lane</p>
-            <h2 className="text-white font-bold tracking-wide font-['Orbitron']">Messages</h2>
+            <p className="cd-kicker hidden sm:block">Direct lane</p>
+            <h2 className="text-white font-bold tracking-wide font-['Orbitron']">Messages ✉️</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-white transition-colors"
-          >
+          <button type="button" onClick={onClose} className="btn-touch text-gray-500 hover:text-white transition-colors" aria-label="Close messages">
             <X size={20} />
           </button>
         </div>
@@ -198,7 +196,7 @@ const DMSystem: React.FC<DMSystemProps> = ({ isOpen, onClose, currentUser, initi
                   <button
                     key={conv.userId}
                     onClick={() => handleSelectUser(conv.userId, conv.username)}
-                    className="w-full p-4 flex items-center gap-3 hover:bg-white/5 transition-colors text-left relative"
+                    className="cd-messages-list-row w-full px-4 flex items-center gap-3 hover:bg-white/5 active:bg-white/10 transition-colors text-left relative btn-touch"
                   >
                     <div className="relative">
                       <img

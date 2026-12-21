@@ -445,6 +445,18 @@
   gap: 0.75rem;
 }
 
+.experience-v2 .xp-embed .creator-studio-shell {
+  padding: 0.5rem;
+}
+
+.experience-v2 .xp-embed [data-testid='progression-panel'] {
+  font-size: 0.875rem;
+}
+
+.experience-v2 .drip-reveal-pill {
+  font-family: var(--xp-font-ui);
+}
+
 /* ——— Explore ——— */
 .experience-v2 .xp-explore-toolbar {
   display: flex;

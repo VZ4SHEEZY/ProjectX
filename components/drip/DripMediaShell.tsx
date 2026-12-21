@@ -91,8 +91,8 @@ const DripMediaShell: React.FC<DripMediaShellProps> = ({
       className={`relative w-full h-full overflow-hidden ${className}`}
     >
       <div
-        className={`drip-media-layer absolute inset-0 z-20 transition-opacity duration-500 ease-out ${
-          revealed ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        className={`drip-media-layer absolute inset-0 z-20 ${
+          revealed ? 'opacity-0 pointer-events-none drip-media-layer--revealed' : 'opacity-100'
         }`}
         role={awaitingTap ? 'button' : undefined}
         tabIndex={awaitingTap ? 0 : -1}
@@ -112,13 +112,8 @@ const DripMediaShell: React.FC<DripMediaShellProps> = ({
           animate={isActive && !revealed}
         />
         {awaitingTap && (
-          <div className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 pointer-events-none px-4">
-            <span className="cd-kicker text-[9px] bg-black/60 px-3 py-1 border border-[#39FF14]/35 text-center">
-              Memory drip · tap to open signal
-            </span>
-            <span className="min-h-11 px-5 py-2 text-[10px] font-bold uppercase tracking-widest border border-[#39FF14] text-[#39FF14] bg-black/70 pointer-events-auto">
-              Open transmission
-            </span>
+          <div className="absolute inset-x-0 bottom-[max(2rem,env(safe-area-inset-bottom))] flex justify-center pointer-events-none px-4">
+            <span className="drip-reveal-pill">Tap to reveal 🫧</span>
           </div>
         )}
       </div>

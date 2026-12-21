@@ -165,17 +165,21 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative h-full w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 flex flex-col shadow-[inset_4px_0_24px_rgba(57,255,20,0.04)]">
-        {/* Header */}
-        <div className="sticky top-0 z-10 bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-gray-800 p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Bell size={20} className="text-[#39FF14]" />
-            <div>
+      <div
+        data-testid="notifications-panel-shell"
+        className="cd-panel-fullscreen relative h-full w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 flex flex-col shadow-[inset_4px_0_24px_rgba(57,255,20,0.04)]"
+      >
+        <div className="cd-notify-header sticky top-0 z-10 bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-gray-800 p-3 sm:p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <Bell size={20} className="text-[#39FF14] shrink-0" />
+            <div className="min-w-0">
               <p className="cd-kicker">Signal inbox</p>
-              <h2 className="text-white font-bold tracking-wide font-['Orbitron']">NOTIFICATIONS</h2>
-              {unreadCount > 0 && (
-                <p className="text-[#39FF14] text-xs">{unreadCount} unread</p>
-              )}
+              <h2 className="text-white font-bold tracking-wide font-['Orbitron'] truncate">
+                Notifications 🔔
+                {unreadCount > 0 && (
+                  <span className="ml-2 text-[#39FF14] text-xs font-mono">({unreadCount})</span>
+                )}
+              </h2>
             </div>
           </div>
           <button
@@ -190,7 +194,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllAsRead}
-            className="px-4 py-2 text-xs text-[#39FF14] hover:text-white border-b border-gray-800 flex items-center gap-2 justify-center"
+            className="min-h-11 px-4 py-2 text-xs text-[#39FF14] hover:text-white border-b border-gray-800 flex items-center gap-2 justify-center btn-touch"
           >
             <CheckCheck size={14} />
             Mark all as read
@@ -229,7 +233,7 @@ const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, onClose, 
                   tabIndex={0}
                   onClick={() => handleDestination(notification)}
                   onKeyDown={(event) => { if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); handleDestination(notification); } }}
-                  className={`p-4 hover:bg-white/5 transition-colors group border-l-2 ${
+                  className={`cd-notify-row btn-touch px-4 hover:bg-white/5 active:bg-white/10 transition-colors group border-l-2 ${
                     !notification.read ? 'bg-white/[0.06] border-l-[#39FF14]' : 'border-l-transparent'
                   }`}
                 >
