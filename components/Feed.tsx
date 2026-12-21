@@ -468,16 +468,15 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         </div>
       )}
       {!isExperienceV2 && <ProgressIndicator total={visibleVideos.length} current={activeIndex} />}
-      {/* Navigation Arrows */}
-      <NavigationArrows 
-        onPrev={goToPrev} 
-        onNext={goToNext}
-        canGoPrev={activeIndex > 0}
-        canGoNext={activeIndex < visibleVideos.length - 1 || hasMore}
-      />
-
-      {/* Video Counter */}
-      <VideoCounter current={activeIndex} total={visibleVideos.length} />
+      {!isExperienceV2 && (
+        <NavigationArrows
+          onPrev={goToPrev}
+          onNext={goToNext}
+          canGoPrev={activeIndex > 0}
+          canGoNext={activeIndex < visibleVideos.length - 1 || hasMore}
+        />
+      )}
+      {!isExperienceV2 && <VideoCounter current={activeIndex} total={visibleVideos.length} />}
 
       {/* Snap Scroll Container */}
       <div 
@@ -509,9 +508,18 @@ const Feed: React.FC<FeedProps> = ({ onTipClick, onCommentClick, currentUser, ac
         ))}
       </div>
 
-      {/* Bottom Gradient Fade */}
-      <div className="absolute bottom-0 left-0 w-full h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-20" />
-      <button onClick={() => loadFeed(1, true)} disabled={feedLoading || isRefreshing} className="absolute top-20 right-3 z-40 bg-black/70 border border-white/20 px-3 py-1.5 text-[10px] text-white disabled:opacity-50">{isRefreshing ? 'LOADING…' : 'REFRESH'}</button>
+      {!isExperienceV2 && (
+        <div className="absolute bottom-0 left-0 w-full h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-20" />
+      )}
+      {!isExperienceV2 && (
+        <button
+          onClick={() => loadFeed(1, true)}
+          disabled={feedLoading || isRefreshing}
+          className="absolute top-20 right-3 z-40 bg-black/70 border border-white/20 px-3 py-1.5 text-[10px] text-white disabled:opacity-50"
+        >
+          {isRefreshing ? 'LOADING…' : 'REFRESH'}
+        </button>
+      )}
     </div>
   );
 };

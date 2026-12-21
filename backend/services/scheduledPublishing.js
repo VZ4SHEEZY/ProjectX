@@ -1,6 +1,7 @@
 'use strict';
 
 const Post = require('../models/Post');
+const ContentCollection = require('../models/ContentCollection');
 const User = require('../models/User');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 const { notifyFollowersNewPost, enqueueCreationPublished } = require('./postPublishSideEffects');
@@ -36,6 +37,47 @@ async function publishDueScheduledPost(postId) {
     }
     return { post: updated, author };
   });
+}
+
+async function publishDueScheduledCollection(collectionId) {
+  const now = new Date();
+  return ContentCollection.findOneAndUpdate(
+    {
+      _id: collectionId,
+      scheduleStatus: 'scheduled',
+      scheduledFor: { $lte: now },
+      status: { $ne: 'published' },
+    },
+    {
+      $set: { status: 'published', scheduleStatus: 'none', publishedAt: now },
+      $unset: { scheduledFor: '' },
+    },
+    { new: true },
+  );
+}
+
+async function processDueScheduledCollections({ limit = 25 } = {}) {
+  const now = new Date();
+  const due = await ContentCollection.find({
+    scheduleStatus: 'scheduled',
+    scheduledFor: { $lte: now },
+    status: { $ne: 'published' },
+  })
+    .sort({ scheduledFor: 1 })
+    .limit(limit)
+    .select('_id');
+  let published = 0;
+  for (const row of due) {
+    try {
+      const updated = await publishDueScheduledCollection(row._id);
+      if (updated) published += 1;
+    } catch (error) {
+      observability.recordError('scheduled_collection_publish_failed', error, {
+        collectionId: String(row._id),
+      });
+    }
+  }
+  return { scanned: due.length, published };
 }
 
 async function processDueScheduledPosts({ limit = 25 } = {}) {
@@ -75,6 +117,7 @@ function startScheduledPublishingLoop(options = {}) {
     if (stopped) return;
     try {
       await processDueScheduledPosts();
+      await processDueScheduledCollections();
     } catch (error) {
       observability.recordError('scheduled_publish_tick_failed', error);
     }
@@ -93,6 +136,8 @@ function startScheduledPublishingLoop(options = {}) {
 
 module.exports = {
   publishDueScheduledPost,
+  publishDueScheduledCollection,
   processDueScheduledPosts,
+  processDueScheduledCollections,
   startScheduledPublishingLoop,
 };

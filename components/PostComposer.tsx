@@ -21,6 +21,8 @@ interface PostComposerProps {
   isOpen: boolean;
   onClose: () => void;
   onPublish: (post: PostData) => void;
+  /** When set, composer loads and updates an existing post instead of creating. */
+  editPostId?: string | null;
 }
 
 interface PostData {
@@ -35,7 +37,14 @@ interface PostData {
   scheduledFor?: Date;
 }
 
-const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish }) => {
+const monetizationFromPost = (post: { visibility?: string; monetizationType?: string }) => {
+  const v = post.visibility || post.monetizationType || 'public';
+  if (v === 'subscribers') return 'subscribers' as const;
+  if (v === 'ppv') return 'ppv' as const;
+  return 'free' as const;
+};
+
+const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish, editPostId = null }) => {
   const [postType, setPostType] = useState<PostData['type']>('video');
   const [caption, setCaption] = useState('');
   const [monetization, setMonetization] = useState<PostData['monetization']>('free');
@@ -66,6 +75,36 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
       .then(res => setCollections(res.data?.data || []))
       .catch(() => setCollections([]));
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !editPostId) return;
+    let cancelled = false;
+    void postAPI.getPost(editPostId).then(res => {
+      if (cancelled) return;
+      const post = res.data?.data;
+      if (!post) return;
+      const rawType = String(post.type || 'text');
+      const type: PostData['type'] =
+        rawType === 'live' ? 'video' : (rawType as PostData['type']);
+      setPostType(type);
+      setCaption(post.content || post.description || '');
+      setMonetization(monetizationFromPost(post));
+      setPrice(Number(post.price) || 5);
+      setIsNSFW(Boolean(post.isNSFW));
+      setIsSensitive(Boolean(post.isSensitive));
+      setTags(Array.isArray(post.tags) ? post.tags : []);
+      setDripStyleId(post.dripStyleId || null);
+      setUploadedMediaUrl(post.mediaUrl || null);
+      setUploadedThumbnailUrl(post.thumbnailUrl || null);
+      setPreviewUrl(post.mediaUrl || post.thumbnailUrl || null);
+      setCollectionId(post.collectionId ? String(post.collectionId) : '');
+      if (post.scheduledFor) {
+        setScheduledFor(new Date(post.scheduledFor).toISOString().slice(0, 16));
+      }
+      setStep(type === 'text' ? 'edit' : 'edit');
+    }).catch(() => setUploadError('Could not load post for editing.'));
+    return () => { cancelled = true; };
+  }, [isOpen, editPostId]);
 
   const stepIndex = COMPOSER_STEPS.indexOf(step);
   const goNext = () => {
@@ -140,7 +179,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         status === 'published' && scheduleIso && new Date(scheduleIso).getTime() > Date.now()
           ? 'draft'
           : status;
-      const response = await postAPI.createPost({
+      const payload = {
         type: postType,
         content: caption,
         description: caption,
@@ -156,7 +195,10 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         scheduledFor: scheduleIso,
         collectionId: collectionId || undefined,
         dripStyleId: dripStyleId || undefined,
-      });
+      };
+      const response = editPostId
+        ? await postAPI.updatePost(editPostId, payload)
+        : await postAPI.createPost(payload);
       onPublish(response.data.data);
       if (status === 'published') {
         const { notifyParticipationActivity } = await import('../utils/participationActivity');
@@ -191,7 +233,9 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         <div className="flex items-center justify-between p-4 bg-[#39FF14]/10 border-b-2 border-[#39FF14]/30">
           <div className="flex items-center gap-3">
             <Sparkles className="text-[#39FF14]" size={24} />
-            <h2 className="text-[#39FF14] font-bold text-xl tracking-wider">CREATE POST</h2>
+            <h2 className="text-[#39FF14] font-bold text-xl tracking-wider">
+              {editPostId ? 'EDIT POST' : 'CREATE POST'}
+            </h2>
           </div>
           <button 
             onClick={onClose}

@@ -38,6 +38,14 @@ test('Creator Studio activates the existing identity and survives refresh withou
   await page.getByLabel('Content text').fill(`${marker} edited text`);
   await page.getByRole('button', { name: 'Save content', exact: true }).click();
   await expect(rowFor(`${marker} edited`)).toContainText(`${marker} edited`);
+  await rowFor(`${marker} edited`).getByRole('button', { name: 'Archive', exact: true }).click();
+  await expect(rowFor(`${marker} edited`).getByRole('button', { name: 'Publish', exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
+  await rowFor(`${marker} edited`).getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(rowFor(`${marker} edited`).getByRole('button', { name: 'Archive', exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Content library' })).toBeVisible();
   await expect(rowFor(`${marker} edited`)).toBeVisible();

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "capturedAt": "2026-12-20T10:33:53.468Z",
+  "capturedAt": "2026-12-20T12:12:11.832Z",
   "worlds": [
     {
       "username": "pw_neon_parlor",
@@ -18,7 +18,7 @@
       "username": "pw_binary_ops",
       "status": 200,
       "modules": 6,
-      "layoutStyle": "single"
+      "layoutStyle": null
     }
   ],
   "authProfileOk": true

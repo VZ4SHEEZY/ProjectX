@@ -13,6 +13,7 @@ interface Props {
   onProfileStudio: () => void;
   onTiers: () => void;
   onDiscover: () => void;
+  onEditInComposer?: (postId: string) => void;
 }
 
 type StudioPost = {
@@ -59,6 +60,7 @@ const CreatorStudio: React.FC<Props> = ({
   onProfileStudio,
   onTiers,
   onDiscover,
+  onEditInComposer,
 }) => {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
@@ -233,7 +235,7 @@ const CreatorStudio: React.FC<Props> = ({
     'px-4 py-3 rounded border border-gray-700 text-sm hover:border-[#39FF14] disabled:opacity-50 min-h-[44px]';
 
   return (
-    <div className="h-full overflow-y-auto p-4 md:p-8 text-white">
+    <div className="creator-studio-shell h-full overflow-y-auto p-3 md:p-8 text-white">
       <div className="max-w-5xl mx-auto space-y-6">
         <h1 className="text-2xl font-bold text-[#39FF14]">Creator Studio</h1>
         <p className="text-sm text-gray-400">
@@ -480,8 +482,18 @@ const CreatorStudio: React.FC<Props> = ({
                       } as StudioPost & { scheduleLocal?: string })
                     }
                   >
-                    Edit
+                    Quick edit
                   </button>
+                  {onEditInComposer && (
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={busy || post.moderationState === 'removed' || post.isNSFW}
+                      onClick={() => onEditInComposer(post._id)}
+                    >
+                      Composer
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={button}
@@ -631,6 +643,25 @@ const CreatorStudio: React.FC<Props> = ({
                   onChange={id => setEditingCollection({ ...editingCollection, dripStyleId: id })}
                   mediaFingerprint={editingCollection.coverUrl || editingCollection.title}
                 />
+                <label className="block text-xs text-gray-400">
+                  Schedule collection (optional)
+                  <input
+                    type="datetime-local"
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3"
+                    value={
+                      editingCollection.scheduledFor
+                        ? new Date(editingCollection.scheduledFor).toISOString().slice(0, 16)
+                        : ''
+                    }
+                    onChange={e =>
+                      setEditingCollection({
+                        ...editingCollection,
+                        scheduledFor: e.target.value ? new Date(e.target.value).toISOString() : undefined,
+                        scheduleStatus: e.target.value ? 'scheduled' : 'none',
+                      })
+                    }
+                  />
+                </label>
                 <fieldset className="border border-white/10 rounded p-3 max-h-48 overflow-y-auto">
                   <legend className="text-xs text-gray-400 px-1">Posts in album</legend>
                   {(data?.posts || []).map((post: StudioPost) => {

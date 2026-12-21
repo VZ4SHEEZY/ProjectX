@@ -115,6 +115,7 @@ const App: React.FC = () => {
   const [isAgeVerificationOpen, setIsAgeVerificationOpen] = useState(false);
   const [agePromptDismissed, setAgePromptDismissed] = useState(false);
   const [isPostComposerOpen, setIsPostComposerOpen] = useState(false);
+  const [composerEditPostId, setComposerEditPostId] = useState<string | null>(null);
   const [isSubscriptionTiersOpen, setIsSubscriptionTiersOpen] = useState(false);
   
   // New functional components
@@ -467,7 +468,10 @@ const App: React.FC = () => {
           onTipClick={handleTipClick}
           onCreatorClick={handleViewUserProfile}
           onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
-          onOpenComposer={() => setIsPostComposerOpen(true)}
+          onOpenComposer={(editId?: string) => {
+            setComposerEditPostId(editId || null);
+            setIsPostComposerOpen(true);
+          }}
           onOpenSubscriptionTiers={() => setIsSubscriptionTiersOpen(true)}
           onOpenAdmin={() => window.location.assign('/admin')}
           onUserRefresh={async () => {
@@ -481,7 +485,11 @@ const App: React.FC = () => {
         {isPostComposerOpen && (
           <PostComposer
             isOpen={isPostComposerOpen}
-            onClose={() => setIsPostComposerOpen(false)}
+            editPostId={composerEditPostId}
+            onClose={() => {
+              setComposerEditPostId(null);
+              setIsPostComposerOpen(false);
+            }}
             onPublish={handlePublishPost}
           />
         )}
@@ -801,7 +809,7 @@ const App: React.FC = () => {
           />
         )}
         {currentView === 'creators' && <CreatorDiscovery onProfile={handleViewUserProfile}/>}
-        {currentView === 'creator' && <CreatorStudio user={user} onActivated={async () => { const response = await authAPI.getMe(); const nextUser = mapApiUser(response.data.user); setUser(nextUser); storageSetItem('cdUser', JSON.stringify(nextUser)); }} onCreate={() => setIsPostComposerOpen(true)} onProfileStudio={() => setIsThemeEditorOpen(true)} onTiers={() => setIsSubscriptionTiersOpen(true)} onDiscover={() => navigateTo('creators')} />}
+        {currentView === 'creator' && <CreatorStudio user={user} onActivated={async () => { const response = await authAPI.getMe(); const nextUser = mapApiUser(response.data.user); setUser(nextUser); storageSetItem('cdUser', JSON.stringify(nextUser)); }} onCreate={() => { setComposerEditPostId(null); setIsPostComposerOpen(true); }} onEditInComposer={(id) => { setComposerEditPostId(id); setIsPostComposerOpen(true); }} onProfileStudio={() => setIsThemeEditorOpen(true)} onTiers={() => setIsSubscriptionTiersOpen(true)} onDiscover={() => navigateTo('creators')} />}
         {currentView === 'outrider' && OUTRIDER_ENABLED && <OutriderGlass user={user} />}
         
         {/* PROFILE VIEW - with conditional Creator tab */}
@@ -1054,7 +1062,11 @@ const App: React.FC = () => {
 
       {isPostComposerOpen && <PostComposer
         isOpen={isPostComposerOpen}
-        onClose={() => setIsPostComposerOpen(false)}
+        editPostId={composerEditPostId}
+        onClose={() => {
+          setComposerEditPostId(null);
+          setIsPostComposerOpen(false);
+        }}
         onPublish={handlePublishPost}
       />}
 

@@ -38,6 +38,13 @@ test('resolvePublishState immediate publish', () => {
   assert.equal(state.status, 'published');
 });
 
+test('resolvePublishState preserves archived status', () => {
+  const state = resolvePublishState({ status: 'archived' });
+  assert.equal(state.status, 'archived');
+  assert.equal(state.publishNow, false);
+  assert.equal(state.isPublished, false);
+});
+
 test('scheduled posts deny strangers via canViewPost', async () => {
   const mongoose = require('mongoose');
   const Block = require('../models/Block');

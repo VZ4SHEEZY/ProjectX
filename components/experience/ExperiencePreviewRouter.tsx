@@ -31,7 +31,7 @@ interface ExperiencePreviewRouterProps {
   onCreatorClick: (username: string) => void;
   onOpenProfileStudio: () => void;
   onOpenCreatorStudio?: () => void;
-  onOpenComposer: () => void;
+  onOpenComposer: (editPostId?: string) => void;
   onOpenSubscriptionTiers: () => void;
   onOpenAdmin?: () => void;
   onUserRefresh: () => Promise<void>;

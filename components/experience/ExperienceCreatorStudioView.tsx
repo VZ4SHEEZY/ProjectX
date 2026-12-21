@@ -7,7 +7,7 @@ const CreatorStudio = lazy(() => import('../CreatorStudio'));
 interface Props {
   user: User;
   onUserRefresh: () => Promise<void>;
-  onOpenComposer: () => void;
+  onOpenComposer: (editPostId?: string) => void;
   onOpenProfileStudio: () => void;
   onOpenTiers: () => void;
 }
@@ -23,10 +23,10 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
     <div className="experience-v2" data-testid="experience-preview-creator-studio">
       <OsWindow title="Creator Studio" emoji="📼">
         <p className="text-xs text-gray-400 mb-3">
-          Publishing journey lives in <strong className="text-[#39FF14]">New post</strong> — upload through publish with classification and audience confirmation.
+          <strong className="text-[#39FF14]">New post</strong> for upload → publish · <strong>Composer</strong> on any library row to reopen editing.
         </p>
         <div className="flex flex-wrap gap-2 mb-3 text-xs">
-          <PhosphorButton variant="primary" onClick={onOpenComposer}>
+          <PhosphorButton variant="primary" onClick={() => onOpenComposer()}>
             New post 📤
           </PhosphorButton>
           <PhosphorButton variant="ghost" onClick={onOpenProfileStudio}>
@@ -47,7 +47,8 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
             <CreatorStudio
               user={user}
               onActivated={onUserRefresh}
-              onCreate={onOpenComposer}
+              onCreate={() => onOpenComposer()}
+              onEditInComposer={id => onOpenComposer(id)}
               onProfileStudio={onOpenProfileStudio}
               onTiers={onOpenTiers}
               onDiscover={() => window.location.assign('/experience-preview/explore')}

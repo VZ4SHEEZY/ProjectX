@@ -32,6 +32,15 @@ function resolvePublishState(body) {
       publishNow: false,
     };
   }
+  if (body.status === 'archived') {
+    return {
+      status: 'archived',
+      scheduleStatus: 'none',
+      scheduledFor: null,
+      isPublished: false,
+      publishNow: false,
+    };
+  }
   return {
     status: 'published',
     scheduleStatus: 'none',
