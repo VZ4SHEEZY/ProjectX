@@ -152,6 +152,15 @@ const SortableModule = ({ module, onToggle, onRemove, onRule, onConfig, rules }:
       {module.type === "bio" && textField("text", "About text", 500)}
       {module.type === "media" && <label className="block mt-2 text-[10px] text-gray-500">Gallery items<input type="number" min="1" max="12" value={module.config?.limit || 6} onChange={(event) => onConfig(module._id, "limit", Number(event.target.value))} className="mt-1 w-full bg-gray-950 border border-gray-800 text-xs text-gray-200 p-2 rounded" /></label>}
       {module.type === "creator_summary" && <>{textField("heading", "Creator heading", 100)}{textField("description", "Creator description", 300)}</>}
+      {module.type === "music" && (
+        <>
+          {textField("title", "Track title", 80)}
+          {textField("embedUrl", "Spotify embed URL", 400)}
+          {textField("audioUrl", "Direct HTTPS audio (optional)", 400)}
+          {textField("caption", "Caption", 160)}
+          <p className="text-[10px] text-gray-600 mt-1">Playback starts only when visitors tap — no autoplay.</p>
+        </>
+      )}
       <select
         aria-label={`Access rule for ${entry?.label}`}
         value={module.accessRuleId || ""}
@@ -757,6 +766,17 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                         setTheme({ ...theme, backgroundImage: e.target.value })
                       }
                       placeholder="https://…"
+                      className="mt-1 w-full bg-black border border-gray-700 text-white p-2 rounded"
+                    />
+                  </label>
+                  <label className="block text-xs text-gray-400 mt-2">
+                    Optional muted video backdrop (HTTPS, no audio)
+                    <input
+                      value={(theme as { backgroundVideo?: string }).backgroundVideo || ""}
+                      onChange={(e) =>
+                        setTheme({ ...theme, backgroundVideo: e.target.value } as typeof theme)
+                      }
+                      placeholder="https://…mp4"
                       className="mt-1 w-full bg-black border border-gray-700 text-white p-2 rounded"
                     />
                   </label>

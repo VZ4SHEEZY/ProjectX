@@ -29,7 +29,12 @@ const WORLDS = [
     scanlines: false,
     borderStyle: 'glow',
     bannerSeed: 'pw-neon-parlor',
-    modules: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'creator_summary', 'links'],
+    modules: ['identity', 'bio', 'music', 'faction', 'top_friends', 'posts', 'creator_summary', 'links'],
+    musicConfig: {
+      title: 'Neon Parlor broadcast',
+      embedUrl: 'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT',
+      caption: 'Tap load — no autoplay 🎵',
+    },
     identityConfig: { tagline: 'Phosphor nights · expressive color 🫧' },
     nsfwSyntheticGate: true,
     creatorConfig: { heading: 'Signals from the parlor' },
@@ -188,6 +193,7 @@ async function seedPersonalWorldsShowcase(options = {}) {
     const moduleDocs = spec.modules.map((type, position) => {
       let config = {};
       if (type === 'identity') config = spec.identityConfig || {};
+      if (type === 'music') config = spec.musicConfig || { title: 'Profile soundtrack' };
       if (type === 'creator_summary') config = spec.creatorConfig || {};
       if (type === 'media') config = { limit: 9 };
       const doc = {

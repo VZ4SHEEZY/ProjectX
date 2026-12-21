@@ -9,6 +9,13 @@ const {
   listSubscriptionsForSubscriber,
   upsertSyntheticSubscription,
 } = require('../services/subscriptionEntitlement');
+const {
+  syntheticSubscriptionsEnvironmentGate,
+  logSyntheticSubscriptionMutation,
+} = require('../middleware/syntheticSubscriptionsGate');
+const { hasPlatformRole } = require('../services/platformAuthorization');
+
+router.use(syntheticSubscriptionsEnvironmentGate);
 
 const serializeTier = tier => ({
   id: tier._id.toString(),
@@ -110,9 +117,20 @@ router.post('/synthetic', protect, async (req, res) => {
         expiresAt: new Date(),
         syntheticScenario: 'user_cancelled',
       });
-    } else if (action === 'revoke') {
+    } else     if (action === 'revoke') {
+      if (!await hasPlatformRole(req.user, 'admin')) {
+        return res.status(403).json({
+          success: false,
+          code: 'REVOKE_ADMIN_ONLY',
+          message: 'Revoke is reserved for platform operators',
+        });
+      }
+      const targetSubscriberId = req.body.subscriberId || req.user._id;
+      if (!mongoose.isValidObjectId(targetSubscriberId)) {
+        return res.status(400).json({ success: false, message: 'Valid subscriberId required for revoke' });
+      }
       record = await upsertSyntheticSubscription({
-        subscriberId: req.user._id,
+        subscriberId: targetSubscriberId,
         creatorId,
         status: 'revoked',
         expiresAt: new Date(),
@@ -121,6 +139,13 @@ router.post('/synthetic', protect, async (req, res) => {
     } else {
       return res.status(400).json({ success: false, message: 'Unsupported action' });
     }
+    logSyntheticSubscriptionMutation(req, {
+      action,
+      creatorId,
+      subscriberId: (record?.subscriber || req.user._id).toString(),
+      status: record?.status,
+      syntheticScenario: record?.syntheticScenario,
+    });
     const entitlement = await getSubscriptionEntitlement(req.user._id, creatorId);
     res.json({ success: true, data: { record, entitlement } });
   } catch (error) {

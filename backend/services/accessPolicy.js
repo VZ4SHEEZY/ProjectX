@@ -111,7 +111,7 @@ function publicUserProjection(user, { includePresence = false } = {}) {
   const result = {};
   for (const field of fields) if (source[field] !== undefined) result[field] = source[field];
   if (source.theme) {
-    const safeTheme = ['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','cursorEffect','layoutStyle'];
+    const safeTheme = ['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','backgroundVideo','cursorEffect','layoutStyle'];
     result.theme = Object.fromEntries(safeTheme.filter(key => source.theme[key] !== undefined).map(key => [key, source.theme[key]]));
   }
   if (includePresence && source.showOnlineStatus !== false) {

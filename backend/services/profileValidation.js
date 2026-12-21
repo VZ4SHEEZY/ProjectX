@@ -1,9 +1,10 @@
 const FACTIONS = ['Neon Wraith','Iron Veil','Crimson Static','Void Circuit','Gold Syndicate','Azure Phantom','Toxic Bloom','Scarlet Dominion','Chrome Legion','Phantom Signal','Obsidian Pact','Ember Protocol','Violet Surge','Steel Covenant','Binary Ghost','Copper Throne','Nova Rift','Silver Wraith','Inferno Grid','Quantum Veil','Unaffiliated'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const URL_FIELDS = new Set(['avatar', 'banner', 'website', 'backgroundImage']);
-const THEME_KEYS = new Set(['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','cursorEffect','layoutStyle','borderStyle','borderRadius','spacing','effectIntensity']);
+const URL_FIELDS = new Set(['avatar', 'banner', 'website', 'backgroundImage', 'backgroundVideo']);
+const THEME_KEYS = new Set(['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','backgroundVideo','cursorEffect','layoutStyle','borderStyle','borderRadius','spacing','effectIntensity']);
 const LAYOUT_KEYS = new Set(['leftZone','rightZone','bottomZone','hiddenWidgets','mobileOrder']);
-const MODULES = new Set(['identity','bio','faction','top_friends','posts','media','links','creator_summary','dimension_spotlight']);
+const MODULES = new Set(['identity','bio','faction','top_friends','posts','media','links','music','creator_summary','dimension_spotlight']);
+const RESTRICTED_MEDIA_HOSTS = ['synthetic.cyberdope.test'];
 const THEME_ENUMS = {
   fontFamily: new Set(['mono','sans','serif','display']), fontSize: new Set(['small','medium','large']),
   cursorEffect: new Set(['none','glow','trail']), layoutStyle: new Set(['single','sidebar-left','sidebar-right','masonry']),
@@ -14,7 +15,12 @@ const THEME_ENUMS = {
 const cleanString = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : undefined;
 const safeUrl = value => {
   if (value === '') return '';
-  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : undefined; } catch { return undefined; }
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol)) return undefined;
+    if (RESTRICTED_MEDIA_HOSTS.some(host => url.hostname.includes(host))) return undefined;
+    return url.toString();
+  } catch { return undefined; }
 };
 
 function validateProfileUpdate(body) {
@@ -104,7 +110,9 @@ function validateLayoutUpdate(body) {
 
 const MODULE_CONFIG = {
   identity: { tagline: ['string', 120] }, bio: { text: ['string', 500] }, faction: {}, top_friends: {}, posts: {},
-  media: { limit: ['number', 12] }, links: {},   creator_summary: { heading: ['string', 100], description: ['string', 300] },
+  media: { limit: ['number', 12] }, links: {},
+  music: { title: ['string', 80], embedUrl: ['string', 400], audioUrl: ['string', 400], caption: ['string', 160] },
+  creator_summary: { heading: ['string', 100], description: ['string', 300] },
   dimension_spotlight: {},
 };
 function validateModuleConfig(type, config = {}) {
@@ -114,7 +122,16 @@ function validateModuleConfig(type, config = {}) {
   const update = {};
   for (const [key, value] of Object.entries(config)) {
     const [kind, max] = contract[key];
-    if (kind === 'string') { if (typeof value !== 'string') return { error: `${type}.${key} must be a string` }; update[key] = value.trim().slice(0, max); }
+    if (kind === 'string') {
+      if (typeof value !== 'string') return { error: `${type}.${key} must be a string` };
+      if (type === 'music' && (key === 'embedUrl' || key === 'audioUrl')) {
+        const url = safeUrl(value.trim());
+        if (value.trim() && url === undefined) return { error: `${type}.${key} must be a safe http(s) URL` };
+        if (url) update[key] = url.slice(0, max);
+        continue;
+      }
+      update[key] = value.trim().slice(0, max);
+    }
     if (kind === 'number') { if (!Number.isInteger(value) || value < 1 || value > max) return { error: `${type}.${key} is outside the allowed range` }; update[key] = value; }
   }
   return { update };

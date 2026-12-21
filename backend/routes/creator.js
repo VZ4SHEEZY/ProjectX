@@ -9,6 +9,7 @@ const AccountCapability = require('../models/AccountCapability');
 const { ethers } = require('ethers');
 const tipService = require('../services/tip');
 const { isSubscriptionAuthorityEnabled } = require('../services/subscriptionEntitlement');
+const CreatorSubscription = require('../models/CreatorSubscription');
 const { requireAdmin, logAdminAction } = require('../middleware/admin');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
 
@@ -266,12 +267,30 @@ router.post('/verify-admin', protect, requireAdmin, logAdminAction('creator_veri
 // Owner-only content and real counts, built on existing posts and account records.
 router.get('/studio', protect, async (req, res) => {
   try {
-    const user = req.user;
+    const user = await User.findById(req.user._id).select('isCreator followersCount followingCount subscriptionTiers externalWalletAddress embeddedWalletAddress walletAddress username');
+    if (!user) return res.status(401).json({ error: 'User unavailable' });
     if (tipService.executionRequested) { try { await tipService.verifyConfiguration(); } catch {} }
-    const posts = user.isCreator ? await Post.find({ author: user._id }).select('title content type status visibility isNSFW moderationState createdAt stats likesCount commentsCount').sort({ createdAt: -1 }).limit(100).lean() : [];
+    const posts = user.isCreator ? await Post.find({ author: user._id }).select('title content type status visibility isNSFW moderationState createdAt scheduledFor stats likesCount commentsCount dripStyleId').sort({ createdAt: -1 }).limit(100).lean() : [];
     const counts = user.isCreator ? await Post.aggregate([{ $match: { author: user._id } }, { $group: { _id: '$status', count: { $sum: 1 } } }]) : [];
+    const visibilityCounts = user.isCreator ? await Post.aggregate([{ $match: { author: user._id } }, { $group: { _id: '$visibility', count: { $sum: 1 } } }]) : [];
+    const scheduledCount = user.isCreator ? await Post.countDocuments({ author: user._id, scheduledFor: { $gt: new Date() } }) : 0;
     const syntheticMemberships = isSubscriptionAuthorityEnabled();
-    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: syntheticMemberships, syntheticSubscriptionsOnly: syntheticMemberships, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
+    let patrons = { authorityEnabled: syntheticMemberships, active: 0, byStatus: [] };
+    if (syntheticMemberships && user.isCreator) {
+      const now = new Date();
+      patrons.active = await CreatorSubscription.countDocuments({
+        creator: user._id,
+        status: 'active',
+        $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+      });
+      patrons.byStatus = await CreatorSubscription.aggregate([
+        { $match: { creator: user._id } },
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+      ]);
+    }
+    const tiers = (user.subscriptionTiers || []).map(serializeTier);
+  const earningsSummary = user.isCreator ? await loadEarnings(user._id).catch(() => null) : null;
+    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, patrons, subscriptionTiers: tiers, visibilityCounts, scheduledCount, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), engagement: earningsSummary ? { confirmedTipGross: earningsSummary.stats.totalGrossTips, confirmedTips: earningsSummary.stats.totalTips } : { confirmedTipGross: '0', confirmedTips: 0 }, monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: syntheticMemberships, syntheticSubscriptionsOnly: syntheticMemberships, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
   } catch { res.status(500).json({ error: 'Unable to load Creator Studio' }); }
 });
 

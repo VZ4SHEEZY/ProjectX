@@ -33,7 +33,7 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
             Profile modules 🎨
           </PhosphorButton>
           <PhosphorButton variant="ghost" onClick={onOpenTiers}>
-            Membership drafts 🔒
+            Patron tiers 🔒
           </PhosphorButton>
         </div>
         <div className="xp-embed max-h-[65vh] overflow-y-auto border border-white/10 rounded">

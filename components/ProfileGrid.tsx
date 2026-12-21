@@ -248,6 +248,9 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
     accentColor: '#39FF14'
   });
   const authorizedBackground = useMediaUrl(localTheme.backgroundImage);
+  const authorizedBackgroundVideo = useMediaUrl(
+    (localTheme as ProfileTheme & { backgroundVideo?: string }).backgroundVideo,
+  );
   const [bio, setBio] = useState(user.bio);
   const [showSparkles, setShowSparkles] = useState(true);
   const [v2Modules, setV2Modules] = useState<ProfileV2Module[]>([]);
@@ -433,7 +436,19 @@ const ProfileGrid: React.FC<ProfileGridProps> = ({
         {!localTheme.backgroundImage && (
           <div className="absolute inset-0" style={{ backgroundColor: localTheme.backgroundColor || '#0a0a0a' }} />
         )}
-        {localTheme.backgroundImage && (
+        {authorizedBackgroundVideo && (
+          <video
+            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+            src={authorizedBackgroundVideo}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden
+          />
+        )}
+        {localTheme.backgroundImage && !authorizedBackgroundVideo && (
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700"
             style={{ backgroundImage: `url('${authorizedBackground || ''}')` }}

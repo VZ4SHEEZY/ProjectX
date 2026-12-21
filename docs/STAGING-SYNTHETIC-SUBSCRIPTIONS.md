@@ -9,7 +9,9 @@ Server-authoritative patron entitlements for Creator Economy integration **witho
 | `SYNTHETIC_SUBSCRIPTIONS_ENABLED=true` | Enables `CreatorSubscription` lookups, module/post gates, `/api/subscriptions/*` |
 | `PAYMENT_EXECUTION_ENABLED` | Remains `false` for subscriptions — synthetic routes reject `paymentMethod` when execution is on |
 
-Production (`NODE_ENV=production`) never honors synthetic authority, even if the flag is set.
+Production (`NODE_ENV=production`) returns **404** for all `/api/subscriptions/*` routes and never honors synthetic authority.
+
+Mutations on `POST /api/subscriptions/synthetic` are audit-logged (`synthetic_subscription_mutation`). **`revoke`** is platform-admin only; subscribers may **`cancel`** their own enroll.
 
 ## API
 

@@ -181,13 +181,16 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
           </button>
         </div>
 
+        <p className="md:hidden text-[10px] text-gray-500 px-3 pt-2" aria-live="polite">
+          Step {stepIndex + 1} of {COMPOSER_STEPS.length}: {STEP_LABELS[step]}
+        </p>
         <nav className="flex flex-wrap gap-1 px-3 py-2 border-b border-gray-800 bg-black/40" aria-label="Publishing steps">
           {COMPOSER_STEPS.map((s, i) => (
             <button
               key={s}
               type="button"
               onClick={() => i <= stepIndex && setStep(s)}
-              className={`text-[9px] uppercase tracking-wider px-2 py-1 rounded ${
+              className={`text-[9px] uppercase tracking-wider px-2 py-2 min-h-[36px] rounded ${
                 s === step ? 'bg-[#39FF14]/20 text-[#39FF14]' : i < stepIndex ? 'text-gray-400' : 'text-gray-600'
               }`}
             >
