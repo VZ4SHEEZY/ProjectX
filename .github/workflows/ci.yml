@@ -78,6 +78,8 @@ jobs:
             backend/package-lock.json
       - name: Install deterministic dependencies
         run: npm ci && npm ci --prefix backend
+      - name: Normalize Playwright package permissions
+        run: chmod -R a+rX node_modules/playwright-core node_modules/@playwright node_modules/playwright 2>/dev/null || true
       - name: Install browser
         run: npx playwright install --with-deps chromium
       - name: Verify Playwright install integrity
