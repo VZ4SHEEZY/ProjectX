@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
 import CreatorDashboard from './CreatorDashboard';
 import RewardsGlossaryStrip from './RewardsGlossaryStrip';
+import DripStylePicker from './drip/DripStylePicker';
 import { User } from '../types';
 import { VIEWER_STATE_OPTIONS, type ProfileViewerState } from '../utils/profileViewerState';
 
@@ -25,6 +26,8 @@ type StudioPost = {
   isNSFW?: boolean;
   dripStyleId?: string | null;
   scheduledFor?: string;
+  scheduleStatus?: string;
+  collectionId?: string | null;
 };
 
 const visibilityLabel: Record<string, string> = {
@@ -41,6 +44,9 @@ type StudioCollection = {
   status?: string;
   visibility?: string;
   postIds?: string[];
+  coverUrl?: string;
+  coverThumbnailUrl?: string;
+  description?: string;
   dripStyleId?: string | null;
   scheduledFor?: string;
   scheduleStatus?: string;
@@ -63,16 +69,27 @@ const CreatorStudio: React.FC<Props> = ({
   const [previewLens, setPreviewLens] = useState<ProfileViewerState>('owner');
   const [collectionFilter, setCollectionFilter] = useState<string>('all');
   const [collectionDraft, setCollectionDraft] = useState({ title: '', visibility: 'public' });
+  const [editingCollection, setEditingCollection] = useState<StudioCollection | null>(null);
+  const [collectionPostIds, setCollectionPostIds] = useState<string[]>([]);
 
   const saveContent = async () => {
     if (!editing) return;
     setBusy(true);
     setError('');
     try {
-      await api.put(`/posts/${editing._id}`, {
+      const payload: Record<string, unknown> = {
         title: editing.title || '',
         content: editing.content || '',
-      });
+        visibility: editing.visibility,
+        dripStyleId: editing.dripStyleId ?? null,
+        collectionId: editing.collectionId || null,
+      };
+      const scheduleLocal = (editing as StudioPost & { scheduleLocal?: string }).scheduleLocal;
+      if (scheduleLocal) {
+        payload.scheduledFor = new Date(scheduleLocal).toISOString();
+        payload.status = 'draft';
+      }
+      await api.put(`/posts/${editing._id}`, payload);
       setEditing(null);
       await load();
     } catch (e: any) {
@@ -80,6 +97,51 @@ const CreatorStudio: React.FC<Props> = ({
     } finally {
       setBusy(false);
     }
+  };
+
+  const cancelPostSchedule = async (postId: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.put(`/posts/${postId}`, { scheduleStatus: 'cancelled' });
+      await load();
+    } catch (e: any) {
+      setError(e.response?.data?.message || 'Schedule could not be cancelled.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveCollection = async () => {
+    if (!editingCollection) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.put(`/creator/collections/${editingCollection._id}`, {
+        title: editingCollection.title,
+        description: editingCollection.description || '',
+        visibility: editingCollection.visibility,
+        status: editingCollection.status,
+        coverUrl: editingCollection.coverUrl || '',
+        coverThumbnailUrl: editingCollection.coverThumbnailUrl || '',
+        dripStyleId: editingCollection.dripStyleId ?? null,
+        postIds: collectionPostIds,
+        scheduledFor: editingCollection.scheduledFor,
+        scheduleStatus: editingCollection.scheduleStatus,
+      });
+      setEditingCollection(null);
+      setCollectionPostIds([]);
+      await load();
+    } catch (e: any) {
+      setError(e.response?.data?.message || 'Collection could not be saved.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openCollectionEditor = (col: StudioCollection) => {
+    setEditingCollection({ ...col });
+    setCollectionPostIds((col.postIds || []).map(id => String(id)));
   };
 
   const load = async () => {
@@ -292,13 +354,22 @@ const CreatorStudio: React.FC<Props> = ({
                         ? ` · scheduled ${new Date(col.scheduledFor).toLocaleString()}`
                         : ''}
                     </span>
-                    <button
-                      type="button"
-                      className="text-xs text-[#39FF14]"
-                      onClick={() => setCollectionFilter(col._id)}
-                    >
-                      Filter library
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className="text-xs text-[#39FF14]"
+                        onClick={() => setCollectionFilter(col._id)}
+                      >
+                        Filter
+                      </button>
+                      <button
+                        type="button"
+                        className="text-xs text-cyan-300"
+                        onClick={() => openCollectionEditor(col)}
+                      >
+                        Manage
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -386,11 +457,28 @@ const CreatorStudio: React.FC<Props> = ({
                       {post.moderationState === 'removed' ? ' · Removed by moderation' : ''}
                     </p>
                   </div>
+                  {(post.scheduleStatus === 'scheduled' || post.scheduledFor) && (
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={busy}
+                      onClick={() => cancelPostSchedule(post._id)}
+                    >
+                      Cancel schedule
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={button}
                     disabled={busy || post.moderationState === 'removed' || post.isNSFW}
-                    onClick={() => setEditing({ ...post })}
+                    onClick={() =>
+                      setEditing({
+                        ...post,
+                        scheduleLocal: post.scheduledFor
+                          ? new Date(post.scheduledFor).toISOString().slice(0, 16)
+                          : '',
+                      } as StudioPost & { scheduleLocal?: string })
+                    }
                   >
                     Edit
                   </button>
@@ -407,7 +495,7 @@ const CreatorStudio: React.FC<Props> = ({
             </section>
 
             {editing && (
-              <section className="border border-gray-700 p-5 space-y-3">
+              <section className="border border-gray-700 p-5 space-y-3" data-testid="creator-edit-post-panel">
                 <h2>Edit content</h2>
                 <label className="block">
                   Title
@@ -426,14 +514,160 @@ const CreatorStudio: React.FC<Props> = ({
                     maxLength={5000}
                     value={editing.content || ''}
                     onChange={e => setEditing({ ...editing, content: e.target.value })}
-                    className="block w-full bg-black border border-gray-700 p-3 mt-2"
+                    className="block w-full bg-black border border-gray-700 p-3 mt-2 min-h-[120px]"
                   />
                 </label>
-                <div className="flex gap-3">
+                <label className="block text-xs text-gray-400">
+                  Audience
+                  <select
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3"
+                    value={editing.visibility || 'public'}
+                    onChange={e => setEditing({ ...editing, visibility: e.target.value })}
+                  >
+                    <option value="public">Public</option>
+                    <option value="followers">Followers</option>
+                    <option value="subscribers">Patrons</option>
+                    <option value="ppv">PPV</option>
+                    <option value="faction">Faction</option>
+                  </select>
+                </label>
+                <label className="block text-xs text-gray-400">
+                  Collection
+                  <select
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3"
+                    value={editing.collectionId || ''}
+                    onChange={e =>
+                      setEditing({ ...editing, collectionId: e.target.value || null })
+                    }
+                  >
+                    <option value="">None</option>
+                    {collections.map(col => (
+                      <option key={col._id} value={col._id}>
+                        {col.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <DripStylePicker
+                  value={editing.dripStyleId ?? null}
+                  onChange={id => setEditing({ ...editing, dripStyleId: id })}
+                  mediaFingerprint={editing.content || editing.title || ''}
+                />
+                <label className="block text-xs text-gray-400">
+                  Reschedule (local time)
+                  <input
+                    type="datetime-local"
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3"
+                    value={(editing as StudioPost & { scheduleLocal?: string }).scheduleLocal || ''}
+                    onChange={e =>
+                      setEditing({ ...editing, scheduleLocal: e.target.value } as StudioPost & {
+                        scheduleLocal?: string;
+                      })
+                    }
+                  />
+                </label>
+                <div className="flex flex-wrap gap-3">
                   <button type="button" className={button} disabled={busy} onClick={saveContent}>
                     Save content
                   </button>
                   <button type="button" className={button} disabled={busy} onClick={() => setEditing(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {editingCollection && (
+              <section className="border border-cyan-500/40 p-5 space-y-3" data-testid="creator-edit-collection-panel">
+                <h2>Manage collection</h2>
+                <label className="block">
+                  Title
+                  <input
+                    className="block w-full bg-black border border-gray-700 p-3 mt-2"
+                    value={editingCollection.title}
+                    onChange={e =>
+                      setEditingCollection({ ...editingCollection, title: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="block">
+                  Description
+                  <textarea
+                    className="block w-full bg-black border border-gray-700 p-3 mt-2 min-h-[80px]"
+                    value={editingCollection.description || ''}
+                    onChange={e =>
+                      setEditingCollection({ ...editingCollection, description: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="block text-xs text-gray-400">
+                  Cover image URL
+                  <input
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3 text-sm"
+                    value={editingCollection.coverUrl || ''}
+                    onChange={e =>
+                      setEditingCollection({ ...editingCollection, coverUrl: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="block text-xs text-gray-400">
+                  Visibility
+                  <select
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3"
+                    value={editingCollection.visibility || 'public'}
+                    onChange={e =>
+                      setEditingCollection({ ...editingCollection, visibility: e.target.value })
+                    }
+                  >
+                    <option value="public">Public</option>
+                    <option value="followers">Followers</option>
+                    <option value="subscribers">Patrons</option>
+                    <option value="ppv">PPV</option>
+                    <option value="faction">Faction</option>
+                  </select>
+                </label>
+                <DripStylePicker
+                  value={editingCollection.dripStyleId ?? null}
+                  onChange={id => setEditingCollection({ ...editingCollection, dripStyleId: id })}
+                  mediaFingerprint={editingCollection.coverUrl || editingCollection.title}
+                />
+                <fieldset className="border border-white/10 rounded p-3 max-h-48 overflow-y-auto">
+                  <legend className="text-xs text-gray-400 px-1">Posts in album</legend>
+                  {(data?.posts || []).map((post: StudioPost) => {
+                    if (post.isNSFW || post.moderationState === 'removed') return null;
+                    const id = post._id;
+                    const checked = collectionPostIds.includes(id);
+                    return (
+                      <label key={id} className="flex gap-2 text-sm py-1">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setCollectionPostIds(current =>
+                              checked ? current.filter(x => x !== id) : [...current, id],
+                            )
+                          }
+                        />
+                        <span className="truncate">
+                          {post.title || post.content?.slice(0, 60) || 'Untitled'}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" className={button} disabled={busy} onClick={saveCollection}>
+                    Save collection
+                  </button>
+                  <button
+                    type="button"
+                    className={button}
+                    disabled={busy}
+                    onClick={() => {
+                      setEditingCollection(null);
+                      setCollectionPostIds([]);
+                    }}
+                  >
                     Cancel
                   </button>
                 </div>

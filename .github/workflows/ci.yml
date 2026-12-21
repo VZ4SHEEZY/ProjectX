@@ -80,8 +80,18 @@ jobs:
         run: npm ci && npm ci --prefix backend
       - name: Install browser
         run: npx playwright install --with-deps chromium
+      - name: Verify Playwright install integrity
+        run: npm run test:e2e:verify-install
       - name: Run desktop and mobile journeys against isolated MongoDB
         run: npm run test:e2e
+      - name: Upload isolated e2e log on completion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-e2e-log
+          path: logs/e2e-isolated-latest.log
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Upload failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

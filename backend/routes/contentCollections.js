@@ -140,6 +140,18 @@ router.put('/:id', protect, async (req, res) => {
       update.scheduledFor = undefined;
     }
     const updated = await ContentCollection.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    if (update.postIds) {
+      await Post.updateMany(
+        { author: req.user._id, collectionId: collection._id },
+        { $set: { collectionId: null } },
+      );
+      if (update.postIds.length) {
+        await Post.updateMany(
+          { _id: { $in: update.postIds }, author: req.user._id },
+          { $set: { collectionId: collection._id } },
+        );
+      }
+    }
     res.json({ success: true, data: publicCollectionProjection(updated) });
   } catch (error) {
     res.status(error.status || 500).json({ success: false, message: error.message });

@@ -222,7 +222,10 @@ const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete, initialFactio
   }
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#050505] flex flex-col items-center justify-center overflow-hidden font-mono">
+    <div
+      className="fixed inset-0 z-[200] bg-[#050505] flex flex-col items-center justify-center overflow-hidden font-mono px-4 pb-[env(safe-area-inset-bottom)]"
+      data-testid="faction-reveal-stage"
+    >
 
       {/* Background grid */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_#000000_100%)] z-10" />
@@ -267,12 +270,14 @@ const FactionReveal: React.FC<FactionRevealProps> = ({ onComplete, initialFactio
           </div>
 
           {/* Label */}
-          <h3 className="text-sm text-gray-500 tracking-[0.5em] mb-2 uppercase">Faction Assigned</h3>
+          <h3 className="text-sm text-gray-500 tracking-[0.35em] md:tracking-[0.5em] mb-2 uppercase">
+            🧬 Faction assigned
+          </h3>
 
           {/* Faction name */}
           <h1
             data-testid="faction-reveal-assigned"
-            className="text-4xl md:text-6xl font-bold mb-2 tracking-tighter"
+            className="text-3xl sm:text-4xl md:text-6xl font-bold mb-2 tracking-tighter leading-tight"
             style={{ color: faction.color, textShadow: `0 0 30px ${faction.color}` }}
           >
             {faction.name.toUpperCase()}

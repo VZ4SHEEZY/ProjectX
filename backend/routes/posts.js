@@ -537,6 +537,14 @@ router.post('/', protect, async (req, res) => {
       await notifyFollowersNewPost(req.user, post._id);
     }
 
+    if (collectionId) {
+      const ContentCollection = require('../models/ContentCollection');
+      await ContentCollection.findOneAndUpdate(
+        { _id: collectionId, author: req.user._id },
+        { $addToSet: { postIds: post._id } },
+      );
+    }
+
     res.status(201).json({
       success: true,
       data: publicPostProjection(post)

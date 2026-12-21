@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   X, Video, Image as ImageIcon, Type, Link, Mic, 
   Lock, EyeOff, DollarSign, Users, Clock, Sparkles,
@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import GlitchButton from './GlitchButton';
 import { AIGenerator } from './AIGenerator';
-import { uploadAPI, postAPI } from '../services/api';
+import { uploadAPI, postAPI, creatorAPI } from '../services/api';
 import DripStylePicker from './drip/DripStylePicker';
 import {
   COMPOSER_STEPS,
@@ -55,7 +55,17 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
   const [step, setStep] = useState<ComposerStep>('upload');
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [scheduledFor, setScheduledFor] = useState('');
+  const [collectionId, setCollectionId] = useState('');
+  const [collections, setCollections] = useState<{ _id: string; title: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    void creatorAPI
+      .listCollections()
+      .then(res => setCollections(res.data?.data || []))
+      .catch(() => setCollections([]));
+  }, [isOpen]);
 
   const stepIndex = COMPOSER_STEPS.indexOf(step);
   const goNext = () => {
@@ -118,6 +128,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
     setStep('upload');
     setConfirmPublish(false);
     setScheduledFor('');
+    setCollectionId('');
   };
 
   const submitPost = async (status: 'draft' | 'published') => {
@@ -143,6 +154,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         visibility: audience.visibility,
         status: effectiveStatus,
         scheduledFor: scheduleIso,
+        collectionId: collectionId || undefined,
         dripStyleId: dripStyleId || undefined,
       });
       onPublish(response.data.data);
@@ -378,6 +390,23 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
 
           {step === 'audience' && (
           <div className="space-y-3">
+            {collections.length > 0 && (
+              <label className="block text-xs text-gray-400 font-mono uppercase">
+                Album (optional)
+                <select
+                  className="w-full mt-2 bg-black border border-gray-700 rounded p-2 text-white text-sm"
+                  value={collectionId}
+                  onChange={e => setCollectionId(e.target.value)}
+                >
+                  <option value="">No collection</option>
+                  {collections.map(col => (
+                    <option key={col._id} value={col._id}>
+                      {col.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="text-gray-500 text-xs font-mono uppercase">Monetization</label>
             <div className="grid grid-cols-2 gap-3">
               {[

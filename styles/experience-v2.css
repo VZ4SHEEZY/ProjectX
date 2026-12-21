@@ -192,7 +192,7 @@
 .experience-v2 .xp-main--padded {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
-  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
@@ -208,7 +208,7 @@
   left: 0;
   right: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
   background: linear-gradient(0deg, #050605, var(--xp-gunmetal));
@@ -310,6 +310,20 @@
   background: var(--xp-terminal);
   border-radius: var(--xp-radius-md);
   border: 1px solid rgba(57, 255, 20, 0.12);
+}
+
+@media (max-width: 640px) {
+  .experience-v2 .xp-segment__btn {
+    font-size: 0.65rem;
+    padding: 0.4rem 0.35rem;
+    min-height: 40px;
+  }
+  .experience-v2 .xp-os-body {
+    padding: 0.65rem;
+  }
+  .experience-v2 .xp-header-actions .xp-classic-link {
+    display: none;
+  }
 }
 
 .experience-v2 .xp-segment__btn {
