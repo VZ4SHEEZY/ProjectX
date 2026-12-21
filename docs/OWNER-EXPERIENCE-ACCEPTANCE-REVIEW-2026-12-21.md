@@ -1,6 +1,6 @@
 # Owner experience acceptance review — staging (2026-12-21)
 
-**Branch:** `discover-direct` · **Baseline commit (staging aligned):** `2dd4b5f` → pending push with acceptance wiring + CI fixes in this session  
+**Branch:** `discover-direct` · **Staging FE:** `5953375` · **Staging API:** `2dd4b5f` (FE-only delta; no API code changes in acceptance commit)  
 **Staging FE:** https://cyberdope-staging.vercel.app  
 **Staging API:** https://cyberdope-api-staging.onrender.com  
 **Credentials for QA walks:** permanent **review52** via `~/.local/state/cybot/staging-credentials/review52-20261211.json` (never commit; load with `npm run test:e2e:hosted-staging` / `npm run staging:capture`).  
@@ -146,7 +146,9 @@ Canonical aesthetic: `docs/CYBERDOPE-CREATIVE-DIRECTION.md`.
 | **staging:revision:check** | FE/API = `2dd4b5f`, features OK. |
 | **staging:integrity:verify** | `gaps: []`. |
 | **Fresh screenshots** | 18 + experience-overhaul + personal-worlds PNGs committed with this delivery. |
-| **Isolated E2E re-run** | Pending green on push (release-b-factions fix + exclude `capture-*` from isolated CI). |
+| **Isolated E2E (`5953375`)** | GitHub run [50788740913](https://github.com/VZ4SHEEZY/ProjectX/actions/runs/50788740913) **success**. |
+| **Profile access matrix** | **9/9** hosted (`staging:profile:access-e2e`). |
+| **Rewards / Outrider bundle** | `staging:rewards:verify` **ok** (this session). |
 
 ---
 
