@@ -19,7 +19,7 @@ test('Creator Studio activates the existing identity and survives refresh withou
   await expect(activate).toBeVisible();
   await activate.click();
   await expect(page.getByRole('heading', { name: 'Audience overview' })).toBeVisible();
-  await expect(page.getByText('Reach, impressions and growth analytics are not available.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Reach and impression analytics are not available', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Monetization settings' })).toBeVisible();
   const row = page.locator('article').filter({ hasText: marker }).first();
   await row.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -30,7 +30,7 @@ test('Creator Studio activates the existing identity and survives refresh withou
   await row.getByRole('button', { name: 'Archive', exact: true }).click();
   await expect(row.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
   await row.getByRole('button', { name: 'Publish', exact: true }).click();
-  await page.reload(); await expect(page.getByRole('heading', { name: 'Content management' })).toBeVisible();
+  await page.reload(); await expect(page.getByRole('heading', { name: 'Content library' })).toBeVisible();
   await expect(page.locator('article').filter({ hasText: `${marker} edited` }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto('/profile'); await expect(page.getByTestId('faction-contribution')).toContainText('Unaffiliated · Independent');
