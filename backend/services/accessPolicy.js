@@ -55,12 +55,18 @@ async function canViewPost(viewer, post, owner = post.author) {
   if (owner?.isActive === false) return { allowed: false, reason: 'content_unavailable', context };
   if (context.blocked) return { allowed: false, reason: 'blocked', context };
   if (post.moderationState === 'removed' || post.status !== undefined && post.status !== 'published' && !context.isOwner) return { allowed: false, reason: 'content_unavailable', context };
+  if (post.scheduleStatus === 'scheduled' && post.scheduledFor && new Date(post.scheduledFor).getTime() > Date.now() && !context.isOwner) {
+    return { allowed: false, reason: 'content_unavailable', context };
+  }
   if (post.isNSFW && !context.ageVerified) return { allowed: false, reason: 'age_verification_required', context };
   if (context.isOwner) return { allowed: true, context };
   const profile = await canViewProfile(viewer, owner);
   if (!profile.allowed) return profile;
-  const visibility = ['subscribers', 'ppv', 'faction'].includes(post.visibility) ? post.visibility : (post.monetizationType || post.visibility);
+  const visibility = ['followers', 'subscribers', 'ppv', 'faction'].includes(post.visibility) ? post.visibility : (post.monetizationType || post.visibility);
   if (!visibility || visibility === 'public' || visibility === 'free') return { allowed: true, context };
+  if (visibility === 'followers') {
+    return context.follows ? { allowed: true, context } : { allowed: false, reason: 'followers_required', context };
+  }
   if (visibility === 'faction') {
     const matchesFaction = Boolean(viewer?.faction && post.faction && viewer.faction === post.faction);
     return { allowed: matchesFaction, reason: matchesFaction ? undefined : 'faction_required', context };

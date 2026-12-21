@@ -69,7 +69,14 @@ const postSchema = new mongoose.Schema({
   
   // Scheduling
   scheduledFor: Date,
+  scheduleStatus: {
+    type: String,
+    enum: ['none', 'scheduled', 'cancelled'],
+    default: 'none',
+  },
+  publishedAt: Date,
   isPublished: { type: Boolean, default: true },
+  collectionId: { type: mongoose.Schema.Types.ObjectId, ref: 'ContentCollection', default: null },
   
   // Moderation
   moderationState: { type: String, enum: ['clear', 'removed'], default: 'clear' },
@@ -91,7 +98,7 @@ const postSchema = new mongoose.Schema({
   },
   visibility: {
     type: String,
-    enum: ['public', 'subscribers', 'ppv', 'faction'],
+    enum: ['public', 'followers', 'subscribers', 'ppv', 'faction'],
     default: 'public'
   },
 

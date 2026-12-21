@@ -346,6 +346,16 @@ export const creatorAPI = {
 
   saveSubscriptionTiers: (tiers: SubscriptionTier[]) =>
     api.put('/creator/subscription-tiers', { tiers }),
+
+  listCollections: () => api.get('/creator/collections'),
+
+  createCollection: (data: Record<string, unknown>) =>
+    api.post('/creator/collections', data),
+
+  updateCollection: (id: string, data: Record<string, unknown>) =>
+    api.put(`/creator/collections/${id}`, data),
+
+  deleteCollection: (id: string) => api.delete(`/creator/collections/${id}`),
 };
 
 export interface SubscriptionTier {

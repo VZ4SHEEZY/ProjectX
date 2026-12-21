@@ -29,9 +29,21 @@ type StudioPost = {
 
 const visibilityLabel: Record<string, string> = {
   public: 'Public',
+  followers: 'Followers',
   subscribers: 'Patrons',
   ppv: 'PPV',
   faction: 'Faction',
+};
+
+type StudioCollection = {
+  _id: string;
+  title: string;
+  status?: string;
+  visibility?: string;
+  postIds?: string[];
+  dripStyleId?: string | null;
+  scheduledFor?: string;
+  scheduleStatus?: string;
 };
 
 const CreatorStudio: React.FC<Props> = ({
@@ -49,6 +61,8 @@ const CreatorStudio: React.FC<Props> = ({
   const [contentFilter, setContentFilter] = useState<'all' | 'draft' | 'published' | 'archived'>('all');
   const [visibilityFilter, setVisibilityFilter] = useState<string>('all');
   const [previewLens, setPreviewLens] = useState<ProfileViewerState>('owner');
+  const [collectionFilter, setCollectionFilter] = useState<string>('all');
+  const [collectionDraft, setCollectionDraft] = useState({ title: '', visibility: 'public' });
 
   const saveContent = async () => {
     if (!editing) return;
@@ -110,11 +124,33 @@ const CreatorStudio: React.FC<Props> = ({
     }
   };
 
+  const createCollection = async () => {
+    if (!collectionDraft.title.trim()) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.post('/creator/collections', {
+        title: collectionDraft.title.trim(),
+        visibility: collectionDraft.visibility,
+        status: 'draft',
+      });
+      setCollectionDraft({ title: '', visibility: 'public' });
+      await load();
+    } catch (e: any) {
+      setError(e.response?.data?.message || 'Collection could not be created.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const filteredPosts = useMemo(() => {
     const posts: StudioPost[] = data?.posts || [];
     return posts.filter(post => {
       if (contentFilter !== 'all' && post.status !== contentFilter) return false;
       if (visibilityFilter !== 'all' && post.visibility !== visibilityFilter) return false;
+      if (collectionFilter !== 'all' && (post as StudioPost & { collectionId?: string }).collectionId !== collectionFilter) {
+        return false;
+      }
       if (previewLens === 'subscriber' && post.visibility !== 'subscribers' && post.visibility !== 'public') {
         return false;
       }
@@ -127,7 +163,9 @@ const CreatorStudio: React.FC<Props> = ({
       }
       return true;
     });
-  }, [data?.posts, contentFilter, visibilityFilter, previewLens]);
+  }, [data?.posts, contentFilter, visibilityFilter, previewLens, collectionFilter]);
+
+  const collections: StudioCollection[] = data?.collections || [];
 
   const button =
     'px-4 py-3 rounded border border-gray-700 text-sm hover:border-[#39FF14] disabled:opacity-50 min-h-[44px]';
@@ -214,6 +252,63 @@ const CreatorStudio: React.FC<Props> = ({
               </button>
             </section>
 
+            <section className="border border-gray-800 p-5 space-y-3" data-testid="creator-collections-panel">
+              <h2 className="text-lg font-bold">Collections & albums</h2>
+              <p className="text-xs text-gray-500">
+                Group images and videos under one cover and Drip. Each item keeps its own authorization.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  aria-label="Collection title"
+                  placeholder="Album title"
+                  value={collectionDraft.title}
+                  onChange={e => setCollectionDraft(current => ({ ...current, title: e.target.value }))}
+                  className="flex-1 min-w-[140px] bg-black border border-gray-700 rounded p-2 text-sm"
+                />
+                <select
+                  aria-label="Collection visibility"
+                  value={collectionDraft.visibility}
+                  onChange={e => setCollectionDraft(current => ({ ...current, visibility: e.target.value }))}
+                  className="bg-black border border-gray-700 rounded p-2 text-xs"
+                >
+                  <option value="public">Public</option>
+                  <option value="followers">Followers</option>
+                  <option value="subscribers">Patrons</option>
+                  <option value="ppv">PPV</option>
+                  <option value="faction">Faction</option>
+                </select>
+                <button type="button" className={button} disabled={busy} onClick={createCollection}>
+                  New collection
+                </button>
+              </div>
+              {!collections.length && <p className="text-sm text-gray-400">No collections yet.</p>}
+              <ul className="space-y-2">
+                {collections.map((col: StudioCollection) => (
+                  <li key={col._id} className="text-sm border border-white/10 rounded p-3 flex flex-wrap justify-between gap-2">
+                    <span>
+                      <strong>{col.title}</strong> · {col.status} · {visibilityLabel[col.visibility || 'public'] || col.visibility}
+                      {col.postIds?.length ? ` · ${col.postIds.length} items` : ''}
+                      {col.scheduleStatus === 'scheduled' && col.scheduledFor
+                        ? ` · scheduled ${new Date(col.scheduledFor).toLocaleString()}`
+                        : ''}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-xs text-[#39FF14]"
+                      onClick={() => setCollectionFilter(col._id)}
+                    >
+                      Filter library
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {collectionFilter !== 'all' && (
+                <button type="button" className="text-xs text-gray-400" onClick={() => setCollectionFilter('all')}>
+                  Clear collection filter
+                </button>
+              )}
+            </section>
+
             <section className="border border-gray-800 p-5 space-y-3">
               <h2 className="text-lg font-bold">Content library</h2>
               <div className="flex flex-wrap gap-2 text-xs">
@@ -249,6 +344,7 @@ const CreatorStudio: React.FC<Props> = ({
                   >
                     <option value="all">All audiences</option>
                     <option value="public">Public</option>
+                    <option value="followers">Followers</option>
                     <option value="subscribers">Patrons</option>
                     <option value="ppv">PPV</option>
                     <option value="faction">Faction</option>

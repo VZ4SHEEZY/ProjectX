@@ -14,6 +14,7 @@ import {
 } from '../utils/applyProgressionCosmetics';
 import { FullPageLoader } from './LoadingStates';
 import CreatorPatronPanel from './CreatorPatronPanel';
+import { useMediaUrl } from './SecureMedia';
 
 interface UserProfilePageProps {
   userId: string;
@@ -122,6 +123,16 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
 
   const handleBlock = async () => { if (!currentUser) { onRequireAuth?.(); return; } if (window.confirm(`Block ${user.username}?`)) { await socialAPI.block(user._id); onBack(); } };
 
+  const cosmeticsPrefs = normalizeCosmeticsPrefs(profileLayout?.progressionCosmetics);
+  const resolvedTheme = themeWithProgressionAccent(
+    resolveProfileTheme(user?.faction, profileLayout?.factionStarterTheme || 'full', profileLayout?.theme || user?.theme || {}),
+    cosmeticsPrefs,
+  );
+  const authorizedBackgroundVideo = useMediaUrl(
+    (resolvedTheme as { backgroundVideo?: string }).backgroundVideo,
+  );
+  const authorizedBackground = useMediaUrl(resolvedTheme.backgroundImage);
+
   if (isLoading) {
     return (
       <div className="w-full h-full bg-black flex items-center justify-center">
@@ -140,11 +151,6 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
 
   const isPrivate = user.profilePrivacy === 'private' && !isFollowing && user._id !== currentUser?.id;
 
-  const cosmeticsPrefs = normalizeCosmeticsPrefs(profileLayout?.progressionCosmetics);
-  const resolvedTheme = themeWithProgressionAccent(
-    resolveProfileTheme(user.faction, profileLayout?.factionStarterTheme || 'full', profileLayout?.theme || {}),
-    cosmeticsPrefs,
-  );
   const cosmeticClass = progressionCosmeticClassNames(cosmeticsPrefs);
   const profileOwner = {
     ...user,
@@ -152,8 +158,31 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
   };
   return (
     <div className={`w-full h-full bg-black overflow-y-auto profile-v2-page profile-layout-${resolvedTheme.layoutStyle} profile-border-${resolvedTheme.borderStyle} ${factionVisualClass(user.faction)} ${cosmeticClass} ${resolvedTheme.scanlines?'profile-scanlines':''} ${resolvedTheme.glowEffects?'profile-glow':''}`} style={profileThemeStyle(resolvedTheme)}>
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden>
+        {!resolvedTheme.backgroundImage && !authorizedBackgroundVideo && (
+          <div className="absolute inset-0" style={{ backgroundColor: resolvedTheme.backgroundColor || '#0a0a0a' }} />
+        )}
+        {authorizedBackgroundVideo && (
+          <video
+            className="absolute inset-0 w-full h-full object-cover"
+            src={authorizedBackgroundVideo}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          />
+        )}
+        {resolvedTheme.backgroundImage && !authorizedBackgroundVideo && (
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url('${authorizedBackground || ''}')` }}
+          />
+        )}
+        <div className="absolute inset-0 bg-black/45" />
+      </div>
       {/* Header with back button */}
-      <div className="sticky top-0 z-20 bg-black/80 backdrop-blur border-b border-[#39FF14]/20 p-4 flex items-center gap-3 profile-public-toolbar">
+      <div className="sticky top-0 z-20 bg-black/80 backdrop-blur border-b border-[#39FF14]/20 p-4 flex items-center gap-3 profile-public-toolbar relative">
         <button
           onClick={onBack}
           className="text-white hover:text-[#39FF14] transition-colors"
@@ -171,7 +200,7 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
       </div>
 
       {/* Relationship controls remain outside customizable modules. */}
-      <div className="p-4 border-b border-white/10 bg-black/80">
+      <div className="p-4 border-b border-white/10 bg-black/80 relative z-10">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-4">
           <div className="flex gap-6 mr-auto">
               <div className="text-center">
@@ -234,7 +263,7 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
           </div>
         </div>
       ) : (
-        <div className="max-w-6xl mx-auto p-4 md:p-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
+        <div className="max-w-6xl mx-auto p-4 md:p-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 relative z-10">
           {currentUser && <div className="mb-4"><ProgressionPanel userId={user._id} spotlightDimensionOverride={cosmeticsPrefs.spotlightDimension} /></div>}
           {profileModules.length > 0 ? <ProfileV2Modules modules={profileModules} userId={user._id} owner={profileOwner} posts={userPosts} progressionCosmetics={cosmeticsPrefs} /> : <div className="p-6 border-b border-[#39FF14]/20">
             <h3 className="text-white font-bold text-lg mb-4">Posts ({userPosts.length})</h3>

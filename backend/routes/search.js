@@ -57,7 +57,7 @@ router.get('/', optionalAuth, async (req, res) => {
     // Search posts
     if (type === 'all' || type === 'posts') {
       const postQuery = {
-        status: 'published',
+        ...require('../services/postVisibilityQuery').publishedFeedMongoFilter(),
         $or: [
           { content: { $regex: safeSearch, $options: 'i' } },
           { tags: { $in: [new RegExp(safeSearch, 'i')] } }

@@ -274,6 +274,7 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 5000;
 let stopProgressionWorker = () => {};
 let stopOutriderSchedulerLoop = () => {};
+let stopScheduledPublishingLoop = () => {};
 
 connectDB().then(() => {
   if (process.env.OUTRIDER_ENABLED === 'true' && process.env.OUTRIDER_SCHEDULER_ENABLED === 'true') {
@@ -283,6 +284,12 @@ connectDB().then(() => {
       stopOutriderSchedulerLoop = stop;
       observability.write('info', 'outrider_scheduler_loop_started', { intervalMs: started.intervalMs });
     }
+  }
+  const { startScheduledPublishingLoop } = require('./services/scheduledPublishing');
+  const scheduledLoop = startScheduledPublishingLoop();
+  if (scheduledLoop.started) {
+    stopScheduledPublishingLoop = scheduledLoop.stop;
+    observability.write('info', 'scheduled_publish_loop_started', { intervalMs: scheduledLoop.intervalMs });
   }
   const progressionWorker = resolveApiShadowWorkerStart();
   if (progressionWorker.start) {
@@ -320,6 +327,7 @@ connectDB().then(() => {
 const shutdown = async (signal) => {
   console.log(`${signal} received, shutting down`);
   stopOutriderSchedulerLoop();
+  stopScheduledPublishingLoop();
   await stopProgressionWorker();
   io.close();
   await new Promise((resolve) => httpServer.close(resolve));

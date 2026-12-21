@@ -10,6 +10,9 @@ const { hasVerifiedAge, canViewPost, canViewProfile, publicUserProjection, publi
 const { id, isBlockedEitherWay } = require('../services/relationshipPolicy');
 const { hasPlatformRole, auditPlatformAction } = require('../services/platformAuthorization');
 const { withProgressionOutbox } = require('../progression/runtime/outbox');
+const { publishedFeedMongoFilter } = require('../services/postVisibilityQuery');
+const { notifyFollowersNewPost, enqueueCreationPublished } = require('../services/postPublishSideEffects');
+const { resolvePublishState } = require('../services/postPublishState');
 
 function setPrivateFeedCache(res) {
   res.set('Cache-Control', 'private, max-age=15, stale-while-revalidate=30');
@@ -102,7 +105,7 @@ router.get('/', optionalAuth, async (req, res) => {
       author
     } = req.query;
 
-    const query = { status: 'published' };
+    const query = publishedFeedMongoFilter();
 
     // Filter by author (for user profile posts)
     if (author) {
@@ -172,11 +175,10 @@ router.get('/feed/foryou', protect, async (req, res) => {
 
     // Simple feed: show all published public posts
     const { discoverSurfaceMongoExclusions, prioritizeDiscoverFeedPosts } = require('../services/discoverFeedCuration');
-    let query = {
-      status: 'published',
+    let query = publishedFeedMongoFilter({
       visibility: 'public',
       ...discoverSurfaceMongoExclusions(),
-    };
+    });
 
     // Exclude NSFW for non-verified users
     if (!hasVerifiedAge(req.user)) {
@@ -254,14 +256,13 @@ router.get('/feed/following', protect, async (req, res) => {
 
     const userFaction = req.user.faction;
 
-    const query = {
-      status: 'published',
+    const query = publishedFeedMongoFilter({
       author: { $in: req.user.following },
       $or: [
         { visibility: { $ne: 'faction' } },
         { visibility: 'faction', faction: userFaction }
       ]
-    };
+    });
 
     if (!hasVerifiedAge(req.user)) {
       query.isNSFW = false;
@@ -318,11 +319,10 @@ router.get('/feed/faction', protect, async (req, res) => {
 
     const userFaction = req.user.faction;
 
-    const query = {
-      status: 'published',
+    const query = publishedFeedMongoFilter({
       faction: userFaction,
-      visibility: 'faction'
-    };
+      visibility: 'faction',
+    });
 
     // Exclude NSFW for non-verified users
     if (!hasVerifiedAge(req.user)) {
@@ -378,11 +378,10 @@ router.get('/feed/trending', async (req, res) => {
 
     const since = new Date(Date.now() - (timeRanges[timeframe] || timeRanges['24h']));
 
-    const query = {
-      status: 'published',
+    const query = publishedFeedMongoFilter({
       visibility: 'public',
-      isNSFW: false
-    };
+      isNSFW: false,
+    });
     // Rank real public content. A timeframe is a preference, not an empty-feed
     // trap: if it contains no posts, fall back to the full public catalog.
     let effectiveQuery = { ...query, createdAt: { $gte: since } };
@@ -476,6 +475,9 @@ router.post('/', protect, async (req, res) => {
       dripStyleId,
       monetizationType,
       status: bodyStatus,
+      scheduledFor: bodyScheduledFor,
+      scheduleStatus: bodyScheduleStatus,
+      collectionId,
     } = req.body;
 
     // Validate required fields
@@ -499,6 +501,11 @@ router.post('/', protect, async (req, res) => {
     const { maybeTagQaAutomation } = require('../services/discoverFeedCuration');
     const authorizedDripStyleId = await resolvePostDripStyleId(String(req.user._id), dripStyleId);
     const publishTags = maybeTagQaAutomation(content, tags || []);
+    const publishState = resolvePublishState({
+      status: bodyStatus,
+      scheduledFor: bodyScheduledFor,
+      scheduleStatus: bodyScheduleStatus,
+    });
     const post = await withProgressionOutbox(async ({ session, enqueue }) => {
       const [created] = await Post.create([{
         author: req.user._id, content, type: type || 'text', mediaUrl: storedMediaUrl,
@@ -509,37 +516,25 @@ router.post('/', protect, async (req, res) => {
         monetizationType: monetizationType || 'free',
         price, isNSFW: isNSFW || false,
         isSensitive: isSensitive || false, tags: publishTags, location, duration,
-        status: bodyStatus === 'draft' ? 'draft' : 'published',
+        status: publishState.status,
+        scheduleStatus: publishState.scheduleStatus,
+        scheduledFor: publishState.scheduledFor || undefined,
+        isPublished: publishState.isPublished,
+        publishedAt: publishState.publishNow ? new Date() : undefined,
+        collectionId: collectionId || null,
         faction: req.user.faction
       }], { session });
       await require('../services/managedMedia').bind(storedMediaUrl, req.user._id, created._id, session);
-      await enqueue({
-        principal: 'user', eventType: 'creation.published', activityClass: 'CREATE',
-        actorId: req.user._id, beneficiaryId: req.user._id, occurredAt: created.createdAt,
-        subject: { type: 'user', id: String(req.user._id) }, object: { type: 'post', id: String(created._id) },
-        source: { objectType: 'post', objectId: created._id, transition: 'created', version: '1' }
-      });
+      if (publishState.publishNow) {
+        await enqueueCreationPublished(enqueue, req.user._id, created, session);
+      }
       return created;
     });
 
     await post.populate('author', 'username displayName avatar isVerified');
 
-    // Create notifications for followers
-    const followers = await User.find({
-      following: req.user._id,
-      'notificationSettings.newPost': true
-    });
-
-    const notifications = followers.map(follower => ({
-      recipient: follower._id,
-      sender: req.user._id,
-      type: 'new_post',
-      post: post._id,
-      message: `${req.user.displayName || req.user.username} posted new content`
-    }));
-
-    if (notifications.length > 0) {
-      await Notification.insertMany(notifications);
+    if (publishState.publishNow) {
+      await notifyFollowersNewPost(req.user, post._id);
     }
 
     res.status(201).json({
@@ -581,26 +576,50 @@ router.put('/:id', protect, async (req, res) => {
     if (post.moderationState === 'removed') return res.status(403).json({ success: false, message: 'Moderated content cannot be edited or republished' });
     if ((post.isNSFW || req.body.isNSFW) && !hasVerifiedAge(req.user)) return res.status(403).json({ success: false, message: 'Age verification provider unavailable' });
     const updateFields = {};
-    const allowedFields = ['title', 'description', 'content', 'thumbnail', 'thumbnailUrl', 'visibility', 'price', 'isNSFW', 'isSensitive', 'tags', 'status', 'dripStyleId'];
+    const allowedFields = ['title', 'description', 'content', 'thumbnail', 'thumbnailUrl', 'visibility', 'price', 'isNSFW', 'isSensitive', 'tags', 'status', 'dripStyleId', 'mediaUrl', 'collectionId'];
     
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) {
         updateFields[field] = req.body[field];
       }
     });
+    if (req.body.scheduledFor !== undefined || req.body.scheduleStatus !== undefined || req.body.status !== undefined) {
+      const next = resolvePublishState({
+        status: req.body.status !== undefined ? req.body.status : post.status,
+        scheduledFor: req.body.scheduledFor !== undefined ? req.body.scheduledFor : post.scheduledFor,
+        scheduleStatus: req.body.scheduleStatus,
+      });
+      updateFields.status = next.status;
+      updateFields.scheduleStatus = next.scheduleStatus;
+      updateFields.scheduledFor = next.scheduledFor;
+      updateFields.isPublished = next.isPublished;
+      if (next.publishNow && post.status !== 'published') {
+        updateFields.publishedAt = new Date();
+      }
+    }
     if (req.body.dripStyleId !== undefined) {
       const { authorizeDripStyleId } = require('../services/dripCosmeticsValidation');
       const ownerId = String(post.author);
       updateFields.dripStyleId = await authorizeDripStyleId(ownerId, req.body.dripStyleId);
     }
 
-    const update = async session => {
+    const shouldFinalizePublish = Boolean(updateFields.publishedAt && post.status !== 'published');
+    const update = async ({ session, enqueue } = {}) => {
       const updated = await Post.findOneAndUpdate({ _id: req.params.id, moderationState: { $ne: 'removed' } }, updateFields, { new: true, runValidators: true, ...(session ? { session } : {}) }).populate('author', 'username displayName avatar isVerified');
       if (!updated) throw new Error('Content was removed by moderation');
+      if (shouldFinalizePublish && enqueue) {
+        await enqueueCreationPublished(enqueue, updated.author, updated, session);
+      }
       if (administrativeOverride) await auditPlatformAction(req.user, 'modify_post', { targetType: 'post', targetId: updated._id, fields: Object.keys(updateFields) }, { session });
       return updated;
     };
-    post = administrativeOverride ? await withProgressionOutbox(({ session }) => update(session)) : await update();
+    post = (administrativeOverride || shouldFinalizePublish)
+      ? await withProgressionOutbox(({ session, enqueue }) => update({ session, enqueue }))
+      : await update();
+    if (shouldFinalizePublish) {
+      const author = await User.findById(post.author);
+      if (author) await notifyFollowersNewPost(author, post._id);
+    }
 
     res.json({
       success: true,

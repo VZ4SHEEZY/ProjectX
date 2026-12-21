@@ -54,6 +54,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
   const [dripStyleId, setDripStyleId] = useState<string | null>(null);
   const [step, setStep] = useState<ComposerStep>('upload');
   const [confirmPublish, setConfirmPublish] = useState(false);
+  const [scheduledFor, setScheduledFor] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const stepIndex = COMPOSER_STEPS.indexOf(step);
@@ -116,12 +117,18 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
     setDripStyleId(null);
     setStep('upload');
     setConfirmPublish(false);
+    setScheduledFor('');
   };
 
   const submitPost = async (status: 'draft' | 'published') => {
     setIsPublishing(true);
     try {
       const audience = audienceFromMonetization(monetization);
+      const scheduleIso = scheduledFor ? new Date(scheduledFor).toISOString() : undefined;
+      const effectiveStatus =
+        status === 'published' && scheduleIso && new Date(scheduleIso).getTime() > Date.now()
+          ? 'draft'
+          : status;
       const response = await postAPI.createPost({
         type: postType,
         content: caption,
@@ -134,7 +141,8 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
         isSensitive,
         tags,
         visibility: audience.visibility,
-        status,
+        status: effectiveStatus,
+        scheduledFor: scheduleIso,
         dripStyleId: dripStyleId || undefined,
       });
       onPublish(response.data.data);
@@ -474,6 +482,21 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
           {step === 'publish' && (
             <div className="space-y-3">
               <p className="text-sm text-gray-300">{audienceSummary(monetization, isNSFW)}</p>
+              <label className="block text-xs text-gray-400 uppercase font-mono">
+                Schedule (optional)
+                <input
+                  type="datetime-local"
+                  value={scheduledFor}
+                  onChange={(e) => setScheduledFor(e.target.value)}
+                  className="mt-2 w-full bg-black border border-gray-700 rounded p-2 text-white text-sm"
+                />
+              </label>
+              {scheduledFor && (
+                <p className="text-[11px] text-amber-200 flex items-center gap-1">
+                  <Clock size={12} />
+                  Queued for {new Date(scheduledFor).toLocaleString()} — hidden until publish.
+                </p>
+              )}
               <label className="flex items-start gap-3 p-3 border border-gray-700 rounded-lg cursor-pointer">
                 <input
                   type="checkbox"
@@ -529,7 +552,7 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish 
                 className="px-8 py-2"
               >
                 <Check size={16} className="mr-2" />
-                {isPublishing ? 'Publishing…' : 'Publish'}
+                {isPublishing ? 'Publishing…' : scheduledFor ? 'Schedule' : 'Publish'}
               </GlitchButton>
             )}
           </div>

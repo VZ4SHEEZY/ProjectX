@@ -4,6 +4,7 @@ const { protect, optionalAuth } = require('../middleware/auth');
 const User = require('../models/User');
 const Tip = require('../models/Tip');
 const Post = require('../models/Post');
+const ContentCollection = require('../models/ContentCollection');
 const Creator = require('../models/Creator');
 const AccountCapability = require('../models/AccountCapability');
 const { ethers } = require('ethers');
@@ -264,16 +265,21 @@ router.post('/verify-admin', protect, requireAdmin, logAdminAction('creator_veri
 });
 
 
+router.use('/collections', require('./contentCollections'));
+
 // Owner-only content and real counts, built on existing posts and account records.
 router.get('/studio', protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('isCreator followersCount followingCount subscriptionTiers externalWalletAddress embeddedWalletAddress walletAddress username');
     if (!user) return res.status(401).json({ error: 'User unavailable' });
     if (tipService.executionRequested) { try { await tipService.verifyConfiguration(); } catch {} }
-    const posts = user.isCreator ? await Post.find({ author: user._id }).select('title content type status visibility isNSFW moderationState createdAt scheduledFor stats likesCount commentsCount dripStyleId').sort({ createdAt: -1 }).limit(100).lean() : [];
+    const posts = user.isCreator ? await Post.find({ author: user._id }).select('title content type status visibility isNSFW moderationState createdAt scheduledFor scheduleStatus stats likesCount commentsCount dripStyleId collectionId').sort({ createdAt: -1 }).limit(100).lean() : [];
     const counts = user.isCreator ? await Post.aggregate([{ $match: { author: user._id } }, { $group: { _id: '$status', count: { $sum: 1 } } }]) : [];
     const visibilityCounts = user.isCreator ? await Post.aggregate([{ $match: { author: user._id } }, { $group: { _id: '$visibility', count: { $sum: 1 } } }]) : [];
-    const scheduledCount = user.isCreator ? await Post.countDocuments({ author: user._id, scheduledFor: { $gt: new Date() } }) : 0;
+    const scheduledCount = user.isCreator ? await Post.countDocuments({ author: user._id, scheduleStatus: 'scheduled', scheduledFor: { $gt: new Date() } }) : 0;
+    const collections = user.isCreator
+      ? await ContentCollection.find({ author: user._id }).sort({ updatedAt: -1 }).limit(50).select('title status visibility postIds dripStyleId coverUrl scheduledFor scheduleStatus updatedAt').lean()
+      : [];
     const syntheticMemberships = isSubscriptionAuthorityEnabled();
     let patrons = { authorityEnabled: syntheticMemberships, active: 0, byStatus: [] };
     if (syntheticMemberships && user.isCreator) {
@@ -290,7 +296,7 @@ router.get('/studio', protect, async (req, res) => {
     }
     const tiers = (user.subscriptionTiers || []).map(serializeTier);
   const earningsSummary = user.isCreator ? await loadEarnings(user._id).catch(() => null) : null;
-    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, patrons, subscriptionTiers: tiers, visibilityCounts, scheduledCount, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), engagement: earningsSummary ? { confirmedTipGross: earningsSummary.stats.totalGrossTips, confirmedTips: earningsSummary.stats.totalTips } : { confirmedTipGross: '0', confirmedTips: 0 }, monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: syntheticMemberships, syntheticSubscriptionsOnly: syntheticMemberships, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
+    res.json({ success: true, isCreator: user.isCreator, audience: { followers: user.followersCount || 0, following: user.followingCount || 0 }, patrons, subscriptionTiers: tiers, visibilityCounts, scheduledCount, collections, contentCounts: counts, posts: posts.map(post => post.isNSFW || post.moderationState === 'removed' ? { ...post, content: '', title: post.isNSFW ? 'Restricted content unavailable' : 'Removed by moderation' } : post), engagement: earningsSummary ? { confirmedTipGross: earningsSummary.stats.totalGrossTips, confirmedTips: earningsSummary.stats.totalTips } : { confirmedTipGross: '0', confirmedTips: 0 }, monetization: { ...tipService.getStatus(), realPaymentsEnabled: false, membershipsAvailable: syntheticMemberships, syntheticSubscriptionsOnly: syntheticMemberships, verificationAvailable: false, wallet: user.externalWalletAddress || user.embeddedWalletAddress || user.walletAddress || null } });
   } catch { res.status(500).json({ error: 'Unable to load Creator Studio' }); }
 });
 

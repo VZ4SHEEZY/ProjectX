@@ -25,15 +25,21 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
         <p className="text-xs text-gray-400 mb-3">
           Publishing journey lives in <strong className="text-[#39FF14]">New post</strong> — upload through publish with classification and audience confirmation.
         </p>
-        <div className="flex flex-wrap gap-2 mb-3">
+        <div className="flex flex-wrap gap-2 mb-3 text-xs">
           <PhosphorButton variant="primary" onClick={onOpenComposer}>
             New post 📤
           </PhosphorButton>
           <PhosphorButton variant="ghost" onClick={onOpenProfileStudio}>
-            Profile modules 🎨
+            Profile 🎨
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/profile">
+            World 🌍
+          </PhosphorButton>
+          <PhosphorButton variant="ghost" href="/experience-preview/worlds">
+            Examples ✨
           </PhosphorButton>
           <PhosphorButton variant="ghost" onClick={onOpenTiers}>
-            Patron tiers 🔒
+            Tiers 🔒
           </PhosphorButton>
         </div>
         <div className="xp-embed max-h-[65vh] overflow-y-auto border border-white/10 rounded">
