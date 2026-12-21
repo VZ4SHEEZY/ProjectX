@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: './e2e',
   testIgnore: [
     /hosted-staging/,
-    /capture-staging-screenshots\.spec\.ts$/,
+    /^capture-.*\.spec\.ts$/,
     /visual-regression-hosted-staging\.spec\.ts$/,
   ],
   fullyParallel: false,

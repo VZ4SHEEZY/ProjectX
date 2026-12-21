@@ -28,7 +28,15 @@ test('capture experience preview surfaces', async ({ page }, testInfo) => {
     ['/experience-preview/profile', '03-profile'],
   ] as const) {
     await page.goto(route);
-    await page.getByTestId('experience-preview-shell').waitFor({ timeout: 60_000 });
+    const retry = page.getByRole('button', { name: 'RETRY CONNECTION' });
+    if (await retry.isVisible().catch(() => false)) {
+      await retry.click();
+      await page.waitForTimeout(4_000);
+    }
+    const shell = page.getByTestId('experience-preview-shell');
+    const hub = page.getByTestId('experience-preview-hub');
+    const ready = route === '/experience-preview' ? hub : shell;
+    await ready.waitFor({ timeout: 90_000 });
     await page.waitForTimeout(2000);
     await page.screenshot({ path: shot(`${prefix}${name}.png`), fullPage: false });
   }

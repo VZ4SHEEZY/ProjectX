@@ -4,6 +4,7 @@ import AuthPage from './components/AuthPage';
 import { authAPI, userAPI, messageAPI } from './services/api';
 import { API_BASE_URL, OUTRIDER_ENABLED, DRIPS_MEMORIES_ENABLED } from './config';
 import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
+import { exitClassicToExperienceOr, markExperienceReturnPath } from './utils/experienceReturnPath';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
 import FactionReveal from './components/FactionReveal';
@@ -461,12 +462,18 @@ const App: React.FC = () => {
       <Suspense fallback={<div className="min-h-screen bg-black text-white flex items-center justify-center">Loading preview…</div>}>
         <ExperiencePreviewRouter
           user={user}
+          unreadNotifications={unreadNotifications}
+          onOpenNotifications={() => setIsNotificationsOpen(true)}
           onCommentClick={(postId) => {
             setActivePostId(postId);
             setIsCommentsOpen(true);
           }}
           onTipClick={handleTipClick}
-          onCreatorClick={handleViewUserProfile}
+          onCreatorClick={(username) => {
+            if (!username) return;
+            markExperienceReturnPath();
+            window.location.assign(`/users/${encodeURIComponent(username)}`);
+          }}
           onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
           onOpenComposer={(editId?: string) => {
             setComposerEditPostId(editId || null);
@@ -481,6 +488,36 @@ const App: React.FC = () => {
             storageSetItem('cdUser', JSON.stringify(nextUser));
           }}
         />
+        {isNotificationsOpen && (
+          <NotificationPanel
+            isOpen={isNotificationsOpen}
+            onClose={() => setIsNotificationsOpen(false)}
+            onUserClick={(username) => {
+              handleViewUserProfile(username);
+              setIsNotificationsOpen(false);
+            }}
+            onFactionClick={(key) => {
+              markExperienceReturnPath();
+              window.location.assign(key ? `/factions/${encodeURIComponent(key)}` : '/factions');
+              setIsNotificationsOpen(false);
+            }}
+            onPostClick={(postId) => {
+              setActivePostId(postId);
+              setIsCommentsOpen(true);
+              setIsNotificationsOpen(false);
+            }}
+            onMessagesClick={(senderId) => {
+              markExperienceReturnPath();
+              if (senderId) setMessageRecipientId(senderId);
+              window.location.assign('/messages');
+              setIsNotificationsOpen(false);
+            }}
+            onProgressionClick={() => {
+              window.location.assign('/experience-preview/profile');
+              setIsNotificationsOpen(false);
+            }}
+          />
+        )}
         {isThemeEditorOpen && <ThemeEditor isOpen={isThemeEditorOpen} onClose={() => setIsThemeEditorOpen(false)} />}
         {isPostComposerOpen && (
           <PostComposer
@@ -803,7 +840,7 @@ const App: React.FC = () => {
         {currentView === 'messages' && (
           <DMSystem
             isOpen={true}
-            onClose={() => navigateTo('feed')}
+            onClose={() => exitClassicToExperienceOr(() => navigateTo('feed'))}
             currentUser={{ _id: user.id, name: user.username, avatar: user.avatar }}
             initialRecipientId={messageRecipientId}
           />

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Clapperboard, Compass, Home, Mail, Plus, User } from 'lucide-react';
+import { Bell, Clapperboard, Compass, Home, Mail, Plus, User } from 'lucide-react';
+import { markExperienceReturnPath } from '../../utils/experienceReturnPath';
 import { MatrixLogo, PhosphorButton, SystemStatusBar } from './retro';
 
 export type ExperiencePage = 'hub' | 'discover' | 'explore' | 'profile';
@@ -13,9 +14,18 @@ const NAV: { page: ExperiencePage; href: string; label: string; icon: React.Elem
 interface ExperienceShellProps {
   active: ExperiencePage;
   children: React.ReactNode;
+  unreadNotifications?: number;
+  onOpenNotifications?: () => void;
 }
 
-export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, children }) => (
+const markClassicNav = () => markExperienceReturnPath();
+
+export const ExperienceShell: React.FC<ExperienceShellProps> = ({
+  active,
+  children,
+  unreadNotifications = 0,
+  onOpenNotifications,
+}) => (
   <div className="experience-v2" data-testid="experience-preview-shell">
     <SystemStatusBar mood="phosphor online" />
     <header className="xp-header">
@@ -26,13 +36,13 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, childr
             {label}
           </a>
         ))}
-        <a href="/messages" className="xp-nav-aux">
+        <a href="/messages" className="xp-nav-aux" onClick={markClassicNav}>
           Messages ✉️
         </a>
-        <a href="/factions" className="xp-nav-aux">
+        <a href="/factions" className="xp-nav-aux" onClick={markClassicNav}>
           Factions
         </a>
-        <a href="/outrider" className="xp-nav-aux">
+        <a href="/outrider" className="xp-nav-aux" onClick={markClassicNav}>
           Outrider
         </a>
         <a href="/experience-preview/creator" className="xp-nav-aux">
@@ -40,6 +50,20 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, childr
         </a>
       </nav>
       <div className="xp-header-actions">
+        {onOpenNotifications && (
+          <button
+            type="button"
+            className="xp-notify-btn"
+            title="Notifications"
+            aria-label="Notifications"
+            onClick={onOpenNotifications}
+          >
+            <Bell size={18} strokeWidth={1.75} />
+            {unreadNotifications > 0 && (
+              <span className="xp-notify-badge">{unreadNotifications > 9 ? '9+' : unreadNotifications}</span>
+            )}
+          </button>
+        )}
         <PhosphorButton variant="tactile" href="/feed" className="xp-create-btn" aria-label="Create post">
           <Plus size={18} strokeWidth={2.5} />
           <span className="hidden sm:inline">Create</span>
@@ -57,7 +81,7 @@ export const ExperienceShell: React.FC<ExperienceShellProps> = ({ active, childr
           <span>{label}</span>
         </a>
       ))}
-      <a href="/messages">
+      <a href="/messages" onClick={markClassicNav}>
         <Mail size={22} strokeWidth={1.75} />
         <span>Inbox</span>
       </a>

@@ -178,6 +178,41 @@
   margin-left: auto;
 }
 
+.experience-v2 .xp-notify-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  color: var(--xp-cyan);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.experience-v2 .xp-notify-btn:hover {
+  color: var(--xp-terminal);
+  background: var(--xp-phosphor-dim);
+  border-color: var(--xp-phosphor);
+}
+
+.experience-v2 .xp-notify-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.2rem;
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+  color: #050505;
+  background: #ff4444;
+  border-radius: 999px;
+}
+
 .experience-v2 .xp-classic-link {
   font-size: 0.7rem;
   font-family: var(--xp-font-mono);

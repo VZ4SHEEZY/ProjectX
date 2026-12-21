@@ -16,7 +16,7 @@ test('Unaffiliated users discover all 20 canonical factions and retain an intent
   await page.getByRole('button',{name:'FACTION',exact:true}).click();
   await expect(page.getByText('INDEPENDENT BY CHOICE',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'EXPLORE FACTIONS'}).click();
-  await expect(page.getByRole('heading',{name:'CyberDope Factions'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Factions',level:1})).toBeVisible();
   await expect(page.getByText('Independent by choice')).toBeVisible();
   await expect(page.getByTestId('faction-directory').getByRole('button')).toHaveCount(20);
   await page.goto(`/users/${data.certification.unaffiliated.username}`);
@@ -46,7 +46,7 @@ test('Following feed and friendship action remain distinct concepts',async({moni
 
 test('Outrider route remains compatible with its staging gate',async({monitoredPage:page})=>{
   await login(page); await page.goto('/outrider');
-  await expect(page.getByRole('heading',{name:'OUTRIDER',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Outrider 👁️',exact:true})).toBeVisible();
 });
 
 

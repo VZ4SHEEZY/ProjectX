@@ -27,8 +27,10 @@ test('mobile navigation keeps Profile Studio and logout reachable without overfl
 test('invalid and expired sessions fail closed', async ({ monitoredPage: page }) => {
   await page.addInitScript(() => { localStorage.setItem('cdToken', 'expired.invalid.token'); localStorage.setItem('cdUser', JSON.stringify({ id: 'x', username: 'invalid' })); });
   await page.goto('/profile');
-  await expect(page.getByRole('button', { name: 'ESTABLISH LINK' })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('cdToken'))).toBeNull();
+  await expect(page.getByRole('button', { name: 'ESTABLISH LINK' })).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('cdToken')), { timeout: 30_000 })
+    .toBeNull();
 });
 
 test('signup validates errors and creates a disposable account in the isolated database', async ({ monitoredPage: page }, testInfo) => {

@@ -35,10 +35,16 @@ interface ExperiencePreviewRouterProps {
   onOpenSubscriptionTiers: () => void;
   onOpenAdmin?: () => void;
   onUserRefresh: () => Promise<void>;
+  unreadNotifications?: number;
+  onOpenNotifications?: () => void;
 }
 
 export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = props => {
   const [page, setPage] = useState<PreviewRoute>(parseExperiencePage);
+  const shellChrome = {
+    unreadNotifications: props.unreadNotifications ?? 0,
+    onOpenNotifications: props.onOpenNotifications,
+  };
 
   useEffect(() => {
     const onPop = () => setPage(parseExperiencePage());
@@ -53,7 +59,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'discover') {
     return (
-      <ExperienceShell active="discover">
+      <ExperienceShell active="discover" {...shellChrome}>
         <ExperienceDiscoverView
           user={props.user}
           onTipClick={props.onTipClick}
@@ -66,7 +72,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'explore') {
     return (
-      <ExperienceShell active="explore">
+      <ExperienceShell active="explore" {...shellChrome}>
         <ExperienceExploreView
           user={props.user}
           onCreatorClick={props.onCreatorClick}
@@ -78,7 +84,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'profile') {
     return (
-      <ExperienceShell active="profile">
+      <ExperienceShell active="profile" {...shellChrome}>
         <ExperiencePersonalWorldView
           user={props.user}
           onOpenProfileStudio={props.onOpenProfileStudio}
@@ -95,7 +101,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'worlds') {
     return (
-      <ExperienceShell active="profile">
+      <ExperienceShell active="profile" {...shellChrome}>
         <ExperienceWorldsShowcase />
       </ExperienceShell>
     );
@@ -103,7 +109,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'creator') {
     return (
-      <ExperienceShell active="profile">
+      <ExperienceShell active="profile" {...shellChrome}>
         <ExperienceCreatorStudioView
           user={props.user}
           onUserRefresh={props.onUserRefresh}
