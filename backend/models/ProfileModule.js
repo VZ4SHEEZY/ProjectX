@@ -2,7 +2,11 @@ const mongoose = require('mongoose');
 
 const profileModuleSchema = new mongoose.Schema({
   profile: { type: mongoose.Schema.Types.ObjectId, ref: 'Profile', required: true },
-  type: { type: String, enum: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'media', 'links', 'creator_summary'], required: true },
+  type: {
+    type: String,
+    enum: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'media', 'links', 'music', 'creator_summary', 'dimension_spotlight'],
+    required: true,
+  },
   position: { type: Number, min: 0, required: true },
   enabled: { type: Boolean, default: true },
   config: { type: mongoose.Schema.Types.Mixed, default: {} },
