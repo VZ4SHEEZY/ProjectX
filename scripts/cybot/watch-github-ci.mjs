@@ -2,6 +2,7 @@
 /** Poll GitHub Actions for a commit SHA; emit monitor tokens to stdout only. */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { selectGitHubWorkflowRuns, evaluateGitHubRuns } from './deployment-state.mjs';
 
 const [shaPrefix, branch = 'discover-direct'] = process.argv.slice(2);
 if (!shaPrefix) {
@@ -27,8 +28,7 @@ const owner = 'VZ4SHEEZY';
 const repo = 'ProjectX';
 const deadline = Date.now() + maxHours * 3600_000;
 
-async function fetchRun() {
-  const url = `https://api.github.com/repos/${owner}/${repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=20`;
+async function githubJson(url) {
   const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -37,48 +37,56 @@ async function fetchRun() {
     },
   });
   if (!res.ok) throw new Error(`github_http_${res.status}`);
-  const body = await res.json();
-  return (body.workflow_runs || []).find(r => String(r.head_sha || '').startsWith(shaPrefix));
+  return res.json();
 }
 
-async function fetchJobs(runId) {
-  const url = `https://api.github.com/repos/${owner}/${repo}/actions/runs/${runId}/jobs?per_page=20`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-  });
-  if (!res.ok) throw new Error(`github_jobs_${res.status}`);
-  const body = await res.json();
-  return body.jobs || [];
+async function fetchRuns() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const url = `https://api.github.com/repos/${owner}/${repo}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=100&page=${page}`;
+    const body = await githubJson(url);
+    all.push(...(body.workflow_runs || []));
+    if ((body.workflow_runs || []).length < 100) break;
+  }
+  return selectGitHubWorkflowRuns(all, shaPrefix, branch);
+}
+
+async function fetchAttempt(runId, attempt) {
+  const base = `https://api.github.com/repos/${owner}/${repo}/actions/runs/${runId}/attempts/${attempt}`;
+  const [run, jobsBody] = await Promise.all([
+    githubJson(base),
+    githubJson(`${base}/jobs?per_page=100`),
+  ]);
+  return { run, jobs: jobsBody.jobs || [] };
 }
 
 while (Date.now() < deadline) {
   try {
-    const run = await fetchRun();
-    if (!run) {
+    const runs = await fetchRuns();
+    if (!runs.length) {
       await debug('waiting_for_run');
     } else {
-      const jobs = await fetchJobs(run.id);
-      const summary = jobs.map(j => `${j.name}:${j.status}/${j.conclusion || '-'}`).join(',');
-      await debug(`run=${run.id} status=${run.status} conclusion=${run.conclusion} jobs=${summary}`);
-      if (run.status === 'completed') {
-        const failed = jobs.filter(j => j.conclusion === 'failure' || j.conclusion === 'cancelled');
-        if (run.conclusion === 'success' && failed.length === 0) {
-          console.log(`DONE: ci ${shaPrefix} run=${run.id} url=${run.html_url}`);
-          process.exit(0);
+      const runRecords = [];
+      for (const selectedRun of runs) {
+        const attempts = Math.max(1, Number(selectedRun.run_attempt || 1));
+        const records = [];
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+          const { run, jobs } = await fetchAttempt(selectedRun.id, attempt);
+          const failedJobs = jobs.filter(j => ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+          records.push({ attempt, status: run.status, conclusion: run.conclusion, failedJobs: failedJobs.length });
         }
-        console.log(`FAILED: ci ${shaPrefix} run=${run.id} conclusion=${run.conclusion} failed_jobs=${failed.map(j => j.name).join('|')} url=${run.html_url}`);
-        process.exit(1);
+        runRecords.push({ run: selectedRun, attempts: records });
       }
-      if (run.status === 'in_progress' || run.status === 'queued') {
-        // heartbeat for operators (optional wakeup)
-        const e2e = jobs.find(j => /playwright|e2e/i.test(j.name));
-        if (e2e?.status === 'in_progress') {
-          console.log(`ACTION_REQUIRED: ci ${shaPrefix} e2e_in_progress run=${run.id}`);
-        }
+      const summary = evaluateGitHubRuns(runRecords);
+      const states = summary.history.map(h => `${h.workflow}:run${h.runNumber}:attempts=${h.attempts.map(a => `${a.number}-${a.status}-${a.conclusion}`).join('|')}`);
+      await debug(`workflow_states=${states.join(';')}`);
+      if (summary.state === 'success') {
+        console.log(`DONE: ci ${shaPrefix} workflows=${states.join(';')}`);
+        process.exit(0);
+      }
+      if (summary.state === 'failed') {
+        console.log(`FAILED: ci ${shaPrefix} workflows=${states.join(';')}`);
+        process.exit(1);
       }
     }
   } catch (err) {

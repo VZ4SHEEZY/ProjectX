@@ -5,6 +5,7 @@
  * cyberdope-staging production-target promotes.
  */
 import { readFile } from 'node:fs/promises';
+import { selectVercelDeployments, classifyVercelDeployment } from './deployment-state.mjs';
 
 const [shaPrefix, branch = 'discover-direct'] = process.argv.slice(2);
 if (!shaPrefix) {
@@ -25,23 +26,21 @@ async function latestForBranch() {
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(`vercel_http_${res.status}`);
   const body = await res.json();
-  return (body.deployments || []).filter(
-    d => String(d.meta?.githubCommitSha || '').startsWith(shaPrefix)
-      && (d.meta?.githubCommitRef === branch || !d.meta?.githubCommitRef),
-  );
+  return selectVercelDeployments(body.deployments || [], shaPrefix, branch);
 }
 
 while (Date.now() < deadline) {
   try {
     const matches = await latestForBranch();
-    const ready = matches.find(d => d.readyState === 'READY');
-    const err = matches.find(d => d.readyState === 'ERROR' || d.readyState === 'CANCELED');
-    if (ready) {
-      console.log(`DONE: vercel_preview ${shaPrefix} branch=${branch} url=https://${ready.url}`);
+    const latest = matches[0] || null;
+    const state = classifyVercelDeployment(latest);
+    const attempts = matches.map(d => `${d.uid}:${d.readyState}`).join('|') || 'none';
+    if (state === 'ready') {
+      console.log(`DONE: vercel_preview ${shaPrefix} branch=${branch} latest=${latest.uid}:READY attempts=${attempts}`);
       process.exit(0);
     }
-    if (err && !matches.some(d => d.readyState === 'BUILDING' || d.readyState === 'QUEUED')) {
-      console.log(`FAILED: vercel_preview ${shaPrefix} branch=${branch} error=${err.errorMessage || err.readyState}`);
+    if (state === 'failed') {
+      console.log(`FAILED: vercel_preview ${shaPrefix} branch=${branch} latest=${latest.uid}:${latest.readyState} attempts=${attempts}`);
       process.exit(1);
     }
   } catch (e) {
