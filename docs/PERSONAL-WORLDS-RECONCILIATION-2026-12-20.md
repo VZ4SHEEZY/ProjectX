@@ -89,4 +89,4 @@
 | Session 2: seed accounts, worlds API, composer wizard, security tests, deploy | ~6 |
 | **Total** | **~13** |
 
-**Revised remaining (profile + studio epic):** 18–32h (multi-account viewer E2E, profile save persistence E2E, music/video module, schedule publish, classic promote).
+**Revised remaining (profile + studio epic):** **12–20h** after **`146dc97`→next** slice (2026-12-26): experience nav + atmosphere presets + composer journey (**~3.6h**); advanced Studio modules (featured, achievements, collections showcase), grid placement, visualIdentity overrides, live audience preview, collections API gate, Creator analytics panel, Drip glass/mercury polish (**~4–6h** this package). Still open: server-driven preview parity, classic route promotion (owner), profile persistence E2E across devices, crop/trim in composer, full collection drip preview on profile.

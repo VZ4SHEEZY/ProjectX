@@ -29,7 +29,18 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { profileAPI, progressionAPI } from "../services/api";
+import { postAPI, profileAPI, progressionAPI } from "../services/api";
+import {
+  VIEWER_STATE_OPTIONS,
+  previewModulesForViewer,
+  type ProfileViewerState,
+} from "../utils/profileViewerState";
+import {
+  profileVisualClassFrom,
+  type VisualIdentityOverride,
+  sanitizeVisualIdentityOverride,
+} from "../utils/profileVisualIdentity";
+import { getFactionVisualIdentity } from "../profileV2Themes";
 import { DRIPS_MEMORIES_ENABLED, USER_FACING_PROGRESSION_ENABLED } from "../config";
 import DripStylePicker from "./drip/DripStylePicker";
 import {
@@ -54,7 +65,6 @@ import RewardsGlossaryStrip from "./RewardsGlossaryStrip";
 import {
   FactionInfluence,
   ProfileThemeTokens,
-  factionVisualClass,
   getFactionStarterTheme,
   profileThemeStyle,
   resolveProfileTheme,
@@ -105,7 +115,7 @@ const designControlLabels:Record<string,string>={fontFamily:'Typography',layoutS
 const designValueLabels:Record<string,string>={mono:'Mono',sans:'Modern Sans',serif:'Editorial Serif',display:'Display','single':'Single Column','sidebar-left':'Left Sidebar','sidebar-right':'Right Sidebar','masonry':'Gallery Grid',compact:'Compact',comfortable:'Comfortable',spacious:'Spacious',minimal:'Minimal',solid:'Solid',double:'Double Line',glow:'Glow',none:'None',small:'Subtle',medium:'Medium',large:'Round',off:'Off',low:'Low'};
 const effectLabels:Record<string,string>={animations:'Motion',glowEffects:'Glow',scanlines:'Scanlines'};
 
-const SortableModule = ({ module, onToggle, onRemove, onRule, onConfig, rules }: any) => {
+const SortableModule = ({ module, onToggle, onRemove, onRule, onConfig, rules, previewPosts = [] }: any) => {
   const {
     attributes,
     listeners,
@@ -169,6 +179,70 @@ const SortableModule = ({ module, onToggle, onRemove, onRule, onConfig, rules }:
           <p className="text-[10px] text-gray-600 mt-1">Playback starts only when visitors tap — no autoplay.</p>
         </>
       )}
+      {module.type === "featured_posts" && textField("heading", "Section heading", 80)}
+      {module.type === "featured_posts" && previewPosts.length > 0 && (
+        <fieldset className="mt-2 max-h-36 overflow-y-auto border border-gray-800 rounded p-2">
+          <legend className="text-[10px] text-gray-500 px-1">Pinned posts (max 6)</legend>
+          {previewPosts.slice(0, 24).map((post: { _id: string; title?: string; content?: string }) => {
+            const ids: string[] = Array.isArray(module.config?.postIds) ? module.config.postIds : [];
+            const checked = ids.includes(post._id);
+            return (
+              <label key={post._id} className="flex gap-2 text-[10px] py-0.5 text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => {
+                    const next = checked ? ids.filter((id: string) => id !== post._id) : [...ids, post._id].slice(0, 6);
+                    onConfig(module._id, "postIds", next);
+                  }}
+                />
+                <span className="truncate">{post.title || post.content?.slice(0, 48) || post._id}</span>
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
+      {module.type === "collections_showcase" && (
+        <>
+          {textField("heading", "Albums heading", 80)}
+          <label className="block mt-2 text-[10px] text-gray-500">
+            Layout
+            <select
+              value={module.config?.layout || "grid"}
+              onChange={(e) => onConfig(module._id, "layout", e.target.value)}
+              className="mt-1 w-full bg-gray-950 border border-gray-800 text-xs text-gray-200 p-2 rounded"
+            >
+              <option value="grid">Grid</option>
+              <option value="strip">Horizontal strip</option>
+            </select>
+          </label>
+        </>
+      )}
+      {module.type === "achievements" && (
+        <label className="flex items-center gap-2 mt-2 text-[10px] text-gray-400">
+          <input
+            type="checkbox"
+            checked={module.config?.showLocked !== false}
+            onChange={(e) => onConfig(module._id, "showLocked", e.target.checked)}
+          />
+          Show locked milestones as goals
+        </label>
+      )}
+      <label className="block mt-2 text-[10px] text-gray-500">
+        Grid placement
+        <select
+          aria-label={`Placement for ${entry?.label}`}
+          value={module.config?.placement || "auto"}
+          onChange={(e) => onConfig(module._id, "placement", e.target.value)}
+          className="mt-1 w-full bg-gray-950 border border-gray-800 text-xs text-gray-200 p-2 rounded"
+        >
+          <option value="auto">Auto (layout default)</option>
+          <option value="full">Full width</option>
+          <option value="feature">Feature (wide)</option>
+          <option value="half">Half column</option>
+          <option value="sidebar">Sidebar (narrow)</option>
+        </select>
+      </label>
       <select
         aria-label={`Access rule for ${entry?.label}`}
         value={module.accessRuleId || ""}
@@ -344,6 +418,9 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
   );
   const [progressionUnlocks, setProgressionUnlocks] = useState<ProgressionUnlock[]>([]);
   const [defaultDripStyleId, setDefaultDripStyleId] = useState<string | null>(null);
+  const [visualIdentity, setVisualIdentity] = useState<VisualIdentityOverride | null>(null);
+  const [viewerPreview, setViewerPreview] = useState<ProfileViewerState>("owner");
+  const [previewPosts, setPreviewPosts] = useState<Array<Record<string, unknown>>>([]);
   const [participationHint, setParticipationHint] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -376,6 +453,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
           ...getFactionStarterTheme(faction),
           ...(data.layout?.theme || {}),
         });
+        setVisualIdentity(sanitizeVisualIdentityOverride(data.layout?.visualIdentity));
         setModules(
           (data.modules || []).map((m: any) => ({
             ...m,
@@ -411,6 +489,15 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
             })
             .catch(() => setParticipationHint(null));
         }
+        const authorId = data.owner?._id || data.profile?.user;
+        if (authorId) {
+          void postAPI
+            .getPosts({ author: String(authorId), limit: 48 })
+            .then((res) => setPreviewPosts(res.data?.data || []))
+            .catch(() => setPreviewPosts([]));
+        } else {
+          setPreviewPosts([]);
+        }
       })
       .catch(() => setStatus("Could not load Profile V2."))
       .finally(() => setLoading(false));
@@ -431,9 +518,17 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
     [progressionCosmetics, progressionUnlocks],
   );
   const unlocked = useMemo(() => unlockIdSet(progressionUnlocks), [progressionUnlocks]);
-  const previewModules = modules
-    .filter((m) => m.enabled)
-    .map((m) => ({ ...m, config: m.config || {} }));
+  const previewModules = useMemo(() => {
+    const enabled = modules
+      .filter((m) => m.enabled)
+      .map((m) => ({ ...m, config: m.config || {} }));
+    return previewModulesForViewer(enabled as ProfileV2Module[], viewerPreview);
+  }, [modules, viewerPreview]);
+  const previewVisualClass = useMemo(
+    () => profileVisualClassFrom(owner.faction, visualIdentity),
+    [owner.faction, visualIdentity],
+  );
+  const factionVisual = getFactionVisualIdentity(owner.faction);
   const save = async () => {
     setSaving(true);
     setStatus("");
@@ -466,6 +561,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
           theme,
           factionStarterTheme: influence,
           progressionCosmetics,
+          visualIdentity: visualIdentity || null,
           ...(DRIPS_MEMORIES_ENABLED
             ? { dripCosmetics: { defaultDripStyleId: defaultDripStyleId || null } }
             : {}),
@@ -700,6 +796,42 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
                       {personalWorldAtmosphereClass(atmosphereFromThemeTokens(theme)).replace("personal-world--", "")}
                     </p>
                   </fieldset>
+                  <fieldset data-testid="theme-editor-visual-identity">
+                    <legend className="text-xs text-gray-400 mb-2">Faction skin overrides</legend>
+                    <p className="text-[10px] text-gray-500 mb-2">
+                      Default: {factionVisual.label}. Override pattern, surface, or silhouette without changing faction membership.
+                    </p>
+                    {(
+                      [
+                        ["motif", ["grid", "stripes", "circuit", "stars", "noise", "rings", "weave", "rays", "dots", "shards"]],
+                        ["surface", ["glass", "metal", "paper", "void"]],
+                        ["silhouette", ["square", "cut", "soft", "ornate"]],
+                        ["rhythm", ["tight", "balanced", "cinematic"]],
+                      ] as const
+                    ).map(([key, options]) => (
+                      <label key={key} className="block text-[10px] text-gray-500 mt-2 capitalize">
+                        {key}
+                        <select
+                          value={(visualIdentity as Record<string, string>)?.[key] || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setVisualIdentity((current) => {
+                              const next = { ...(current || {}) };
+                              if (!value) delete (next as Record<string, string>)[key];
+                              else (next as Record<string, string>)[key] = value;
+                              return Object.keys(next).length ? next : null;
+                            });
+                          }}
+                          className="mt-1 w-full bg-gray-950 border border-gray-800 text-xs text-gray-200 p-2 rounded"
+                        >
+                          <option value="">Faction default</option>
+                          {options.map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </fieldset>
                   <fieldset>
                     <legend className="text-xs text-gray-400 mb-2">
                       Faction influence
@@ -857,6 +989,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
                             key={module._id}
                             module={module}
                             rules={rules}
+                            previewPosts={previewPosts}
                             onToggle={(id: string) =>
                               setModules((items) =>
                                 items.map((m) =>
@@ -947,28 +1080,56 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }
         </aside>
         <main className="profile-studio-preview overflow-auto bg-[#030303] p-3 md:p-8">
           <div
-            className={`${device === "mobile" ? "max-w-[390px]" : "max-w-6xl"} ${factionVisualClass(owner.faction)} profile-layout-${resolved.layoutStyle} profile-border-${resolved.borderStyle} ${previewCosmeticClass} mx-auto transition-all profile-v2-page min-h-full p-3 md:p-6`}
+            className={`${device === "mobile" ? "max-w-[390px]" : "max-w-6xl"} ${previewVisualClass} profile-layout-${resolved.layoutStyle} profile-border-${resolved.borderStyle} ${previewCosmeticClass} ${resolved.scanlines ? "profile-scanlines" : ""} ${resolved.glowEffects ? "profile-glow" : ""} mx-auto transition-all profile-v2-page min-h-full p-3 md:p-6 relative`}
             style={profileThemeStyle(resolved)}
           >
+            {resolved.backgroundVideo && (
+              <video
+                className="pointer-events-none fixed inset-0 w-full h-full object-cover opacity-25 z-0"
+                src={resolved.backgroundVideo}
+                muted
+                loop
+                playsInline
+                autoPlay
+                aria-hidden
+              />
+            )}
             <div
-              className="mb-4 flex justify-between text-[10px] uppercase tracking-widest"
+              className="mb-4 flex flex-wrap gap-2 justify-between items-center text-[10px] uppercase tracking-widest relative z-[1]"
               style={{ color: "var(--profile-primary)" }}
             >
               <span>
                 {owner.faction} · {influence} influence
               </span>
-              <span>
-                <Eye size={12} className="inline" /> Live {device} preview
-              </span>
+              <label className="flex items-center gap-1 normal-case">
+                <span className="sr-only">Preview audience</span>
+                <Eye size={12} aria-hidden />
+                <select
+                  aria-label="Preview audience"
+                  value={viewerPreview}
+                  onChange={(e) => setViewerPreview(e.target.value as ProfileViewerState)}
+                  className="bg-black border border-gray-700 text-[10px] text-gray-200 rounded px-1 py-0.5"
+                  data-testid="profile-studio-viewer-preview"
+                >
+                  {VIEWER_STATE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.emoji} {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span>{device} preview</span>
             </div>
+            <div className="relative z-[1]">
             <ProfileV2Modules
               modules={previewModules as ProfileV2Module[]}
               userId={String(profile.user || owner._id || "preview")}
               owner={previewOwner}
-              posts={[]}
+              posts={previewPosts}
               preview
               progressionCosmetics={progressionCosmetics}
             />
+            </div>
           </div>
         </main>
       </div>

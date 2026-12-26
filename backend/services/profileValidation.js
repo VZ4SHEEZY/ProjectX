@@ -3,7 +3,15 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const URL_FIELDS = new Set(['avatar', 'banner', 'website', 'backgroundImage', 'backgroundVideo']);
 const THEME_KEYS = new Set(['primaryColor','secondaryColor','accentColor','backgroundColor','fontFamily','fontSize','animations','glowEffects','scanlines','backgroundImage','backgroundVideo','cursorEffect','layoutStyle','borderStyle','borderRadius','spacing','effectIntensity']);
 const LAYOUT_KEYS = new Set(['leftZone','rightZone','bottomZone','hiddenWidgets','mobileOrder']);
-const MODULES = new Set(['identity','bio','faction','top_friends','posts','media','links','music','creator_summary','dimension_spotlight']);
+const MODULES = new Set([
+  'identity','bio','faction','top_friends','posts','media','links','music','creator_summary','dimension_spotlight',
+  'featured_posts','achievements','collections_showcase',
+]);
+const MODULE_PLACEMENTS = new Set(['auto','full','half','sidebar','feature']);
+const VISUAL_MOTIFS = new Set(['grid','stripes','circuit','stars','noise','rings','weave','rays','dots','shards']);
+const VISUAL_SURFACES = new Set(['glass','metal','paper','void']);
+const VISUAL_SILHOUETTES = new Set(['square','cut','soft','ornate']);
+const VISUAL_RHYTHMS = new Set(['tight','balanced','cinematic']);
 const RESTRICTED_MEDIA_HOSTS = ['synthetic.cyberdope.test'];
 const THEME_ENUMS = {
   fontFamily: new Set(['mono','sans','serif','display']), fontSize: new Set(['small','medium','large']),
@@ -78,7 +86,7 @@ function validateProfileUpdate(body) {
 
 function validateLayoutUpdate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'Layout update must be an object' };
-  const allowed = new Set(['theme','factionStarterTheme','progressionCosmetics','dripCosmetics']);
+  const allowed = new Set(['theme','factionStarterTheme','progressionCosmetics','dripCosmetics','visualIdentity']);
   const unknown = Object.keys(body).filter(key => !allowed.has(key));
   if (unknown.length) return { error: `Unsupported layout fields: ${unknown.join(', ')}` };
   if (body.factionStarterTheme !== undefined && !['full','partial','off'].includes(body.factionStarterTheme)) return { error: 'Invalid faction influence' };
@@ -98,12 +106,34 @@ function validateLayoutUpdate(body) {
     if (dripValidation.error) return dripValidation;
     dripCosmetics = dripValidation.update;
   }
+  let visualIdentity;
+  if (body.visualIdentity !== undefined) {
+    if (body.visualIdentity === null) visualIdentity = null;
+    else if (!body.visualIdentity || typeof body.visualIdentity !== 'object' || Array.isArray(body.visualIdentity)) {
+      return { error: 'visualIdentity must be an object or null' };
+    } else {
+      visualIdentity = {};
+      for (const [key, allowed] of [
+        ['motif', VISUAL_MOTIFS],
+        ['surface', VISUAL_SURFACES],
+        ['silhouette', VISUAL_SILHOUETTES],
+        ['rhythm', VISUAL_RHYTHMS],
+      ]) {
+        if (body.visualIdentity[key] === undefined) continue;
+        const text = cleanString(body.visualIdentity[key], 20);
+        if (!text || !allowed.has(text)) return { error: `Invalid visualIdentity.${key}` };
+        visualIdentity[key] = text;
+      }
+      if (!Object.keys(visualIdentity).length) visualIdentity = null;
+    }
+  }
   return {
     update: {
       ...(body.theme !== undefined ? { theme: validated.update.theme } : {}),
       ...(body.factionStarterTheme !== undefined ? { factionStarterTheme: body.factionStarterTheme } : {}),
       ...(progressionCosmetics !== undefined ? { progressionCosmetics } : {}),
       ...(dripCosmetics !== undefined ? { dripCosmetics } : {}),
+      ...(body.visualIdentity !== undefined ? { visualIdentity } : {}),
     },
   };
 }
@@ -114,13 +144,29 @@ const MODULE_CONFIG = {
   music: { title: ['string', 80], embedUrl: ['string', 400], audioUrl: ['string', 400], caption: ['string', 160] },
   creator_summary: { heading: ['string', 100], description: ['string', 300] },
   dimension_spotlight: {},
+  featured_posts: { heading: ['string', 80] },
+  achievements: { showLocked: ['boolean', 1] },
+  collections_showcase: { heading: ['string', 80], layout: ['string', 12], max: ['number', 6] },
 };
 function validateModuleConfig(type, config = {}) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return { error: 'Module config must be an object' };
   const contract = MODULE_CONFIG[type];
-  if (!contract || Object.keys(config).some(key => !contract[key])) return { error: `Unsupported ${type} module configuration` };
+  if (!contract) return { error: `Unknown module type ${type}` };
   const update = {};
+  if (config.placement !== undefined) {
+    const placement = cleanString(config.placement, 12);
+    if (!placement || !MODULE_PLACEMENTS.has(placement)) return { error: 'Invalid module placement' };
+    update.placement = placement;
+  }
+  if (type === 'featured_posts' && config.postIds !== undefined) {
+    if (!Array.isArray(config.postIds) || config.postIds.length > 6) return { error: 'featured_posts.postIds must be an array of at most 6 ids' };
+  if (config.postIds.some(id => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id.trim()))) return { error: 'featured_posts.postIds must be post ObjectIds' };
+    update.postIds = [...new Set(config.postIds.map(id => id.trim()))];
+  }
+  if (config.postIds !== undefined && type !== 'featured_posts') return { error: `postIds not allowed on ${type}` };
   for (const [key, value] of Object.entries(config)) {
+    if (key === 'placement' || key === 'postIds') continue;
+    if (!contract[key]) return { error: `Unsupported ${type} module configuration key ${key}` };
     const [kind, max] = contract[key];
     if (kind === 'string') {
       if (typeof value !== 'string') return { error: `${type}.${key} must be a string` };
@@ -132,8 +178,16 @@ function validateModuleConfig(type, config = {}) {
       }
       update[key] = value.trim().slice(0, max);
     }
+    if (kind === 'boolean') { if (typeof value !== 'boolean') return { error: `${type}.${key} must be boolean` }; update[key] = value; }
     if (kind === 'number') { if (!Number.isInteger(value) || value < 1 || value > max) return { error: `${type}.${key} is outside the allowed range` }; update[key] = value; }
+    if (kind === 'string' && key === 'layout' && type === 'collections_showcase') {
+      if (!['grid', 'strip'].includes(value)) return { error: 'collections_showcase.layout must be grid or strip' };
+      update[key] = value;
+    }
   }
+  if (type === 'collections_showcase' && update.layout === undefined && config.layout === undefined) update.layout = 'grid';
+  if (type === 'collections_showcase' && update.max === undefined && config.max === undefined) update.max = 4;
+  if (type === 'achievements' && update.showLocked === undefined && config.showLocked === undefined) update.showLocked = true;
   return { update };
 }
 

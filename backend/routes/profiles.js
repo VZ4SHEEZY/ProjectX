@@ -10,7 +10,8 @@ const AccountCapability = require('../models/AccountCapability');
 const { validateProfileUpdate, validateLayoutUpdate, validateModuleConfig, MODULES } = require('../services/profileValidation');
 const { authorizeProgressionCosmetics } = require('../services/progressionCosmeticsValidation');
 const { authorizeDripCosmetics } = require('../services/dripCosmeticsValidation');
-const { canViewProfile, buildContext, evaluateAccessExpression, validateAccessExpression, publicUserProjection } = require('../services/accessPolicy');
+const ContentCollection = require('../models/ContentCollection');
+const { canViewProfile, canViewCollection, buildContext, evaluateAccessExpression, validateAccessExpression, publicUserProjection } = require('../services/accessPolicy');
 
 const router = express.Router();
 
@@ -85,7 +86,8 @@ router.put('/me/modules', protect, async (req, res) => {
   if (!Array.isArray(modules) || modules.length > 20 || modules.some((item, index) => !item || !MODULES.has(item.type) || item.position !== index || typeof item.enabled !== 'boolean' || (item.accessRuleId && !mongoose.isValidObjectId(item.accessRuleId)) || (item.config && (typeof item.config !== 'object' || Array.isArray(item.config) || JSON.stringify(item.config).length > 4000)))) return res.status(400).json({ success: false, message: 'Invalid module contract' });
   const configs = modules.map(item => validateModuleConfig(item.type, item.config || {}));
   if (configs.some(item => item.error)) return res.status(400).json({ success: false, message: configs.find(item => item.error).error });
-  if (modules.some(item => item.type === 'creator_summary') && !req.user.isCreator && !await AccountCapability.exists({ user: req.user._id, capability: 'creator_mode', state: 'enabled' })) return res.status(403).json({ success: false, message: 'Creator module requires Creator Mode' });
+  const creatorModuleTypes = new Set(['creator_summary', 'collections_showcase']);
+  if (modules.some(item => creatorModuleTypes.has(item.type)) && !req.user.isCreator && !await AccountCapability.exists({ user: req.user._id, capability: 'creator_mode', state: 'enabled' })) return res.status(403).json({ success: false, message: 'Creator module requires Creator Mode' });
   const profile = await Profile.findOne({ user: req.user._id });
   if (!profile) return res.status(409).json({ success: false, message: 'Create the normalized profile first' });
   const ruleIds = modules.map(item => item.accessRuleId).filter(Boolean);
@@ -94,6 +96,43 @@ router.put('/me/modules', protect, async (req, res) => {
   await ProfileModule.deleteMany({ profile: profile._id });
   if (modules.length) await ProfileModule.insertMany(modules.map((item, index) => ({ profile: profile._id, type: item.type, position: item.position, enabled: item.enabled, config: configs[index].update, accessRule: item.accessRuleId || null, schemaVersion: 1 })));
   res.json({ success: true });
+});
+
+router.get('/:identifier/collections', optionalAuth, async (req, res) => {
+  const identityQuery = mongoose.isValidObjectId(req.params.identifier)
+    ? { _id: req.params.identifier }
+    : { username: req.params.identifier.toLowerCase() };
+  const owner = await User.findOne({ ...identityQuery, isActive: { $ne: false } });
+  if (!owner) return res.status(404).json({ success: false, message: 'Profile not found' });
+  const shell = await canViewProfile(req.user, owner);
+  if (!shell.allowed) {
+    return res.status(shell.reason === 'blocked' ? 404 : 403).json({
+      success: false,
+      code: shell.reason === 'blocked' ? 'PROFILE_NOT_FOUND' : 'PROFILE_RESTRICTED',
+      message: shell.reason === 'blocked' ? 'Profile not found' : 'Profile access is restricted',
+    });
+  }
+  const rows = await ContentCollection.find({ author: owner._id, status: { $in: ['published', 'draft'] } })
+    .sort('-updatedAt')
+    .limit(24)
+    .lean();
+  const visible = [];
+  for (const col of rows) {
+    const gate = await canViewCollection(req.user, col, owner);
+    if (!gate.allowed) continue;
+    visible.push({
+      _id: col._id,
+      title: col.title,
+      description: gate.context?.isOwner ? col.description : String(col.description || '').slice(0, 280),
+      coverUrl: col.coverUrl || col.coverThumbnailUrl || '',
+      coverThumbnailUrl: col.coverThumbnailUrl || col.coverUrl || '',
+      dripStyleId: col.dripStyleId || null,
+      visibility: col.visibility,
+      status: col.status,
+      postCount: Array.isArray(col.postIds) ? col.postIds.length : 0,
+    });
+  }
+  res.json({ success: true, data: visible });
 });
 
 router.get('/:identifier', optionalAuth, async (req, res) => {

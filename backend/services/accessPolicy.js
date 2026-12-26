@@ -79,6 +79,50 @@ async function canViewPost(viewer, post, owner = post.author) {
   return { allowed: false, reason: 'subscription_required', context };
 }
 
+async function canViewCollection(viewer, collection, owner) {
+  if (typeof owner === 'string' || owner?.constructor?.name === 'ObjectId') {
+    owner = await require('../models/User').findById(owner).select('profilePrivacy isPrivate isActive faction');
+  }
+  if (!owner || !id(owner)) return { allowed: false, reason: 'content_unavailable' };
+  const context = await buildContext(viewer, owner);
+  if (collection.status !== 'published' && !context.isOwner) {
+    return { allowed: false, reason: 'content_unavailable', context };
+  }
+  if (
+    collection.scheduleStatus === 'scheduled' &&
+    collection.scheduledFor &&
+    new Date(collection.scheduledFor).getTime() > Date.now() &&
+    !context.isOwner
+  ) {
+    return { allowed: false, reason: 'content_unavailable', context };
+  }
+  if (context.isOwner) return { allowed: true, context };
+  const profile = await canViewProfile(viewer, owner);
+  if (!profile.allowed) return profile;
+  const visibility = collection.visibility || 'public';
+  if (visibility === 'public') return { allowed: true, context };
+  if (visibility === 'followers') {
+    return context.follows
+      ? { allowed: true, context }
+      : { allowed: false, reason: 'followers_required', context };
+  }
+  if (visibility === 'faction') {
+    const matchesFaction = Boolean(viewer?.faction && owner?.faction && viewer.faction === owner.faction);
+    return {
+      allowed: matchesFaction,
+      reason: matchesFaction ? undefined : 'faction_required',
+      context,
+    };
+  }
+  if (visibility === 'subscribers' || visibility === 'subscription') {
+    return context.subscribed
+      ? { allowed: true, context }
+      : { allowed: false, reason: 'subscription_required', context };
+  }
+  if (visibility === 'ppv') return { allowed: false, reason: 'purchase_required', context };
+  return { allowed: false, reason: 'content_unavailable', context };
+}
+
 const PREDICATES = new Set(['everyone','authenticated','followers','friends','same_faction','age_verified','subscribers','creator_tier','owner']);
 function validateAccessExpression(node, depth = 0, count = { value: 0 }) {
   if (!node || typeof node !== 'object' || Array.isArray(node) || depth > 4 || ++count.value > 20) return false;
@@ -136,4 +180,4 @@ function publicPostProjection(post) {
   return result;
 }
 
-module.exports = { publicPostProjection, hasVerifiedAge, buildContext, canViewProfile, canViewPost, validateAccessExpression, evaluateAccessExpression, evaluateAccessRules, publicUserProjection, privateVerificationProjection };
+module.exports = { publicPostProjection, hasVerifiedAge, buildContext, canViewProfile, canViewPost, canViewCollection, validateAccessExpression, evaluateAccessExpression, evaluateAccessRules, publicUserProjection, privateVerificationProjection };

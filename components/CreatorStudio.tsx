@@ -280,6 +280,37 @@ const CreatorStudio: React.FC<Props> = ({
               </button>
             </div>
 
+            <section className="border border-gray-800 p-5 space-y-3" data-testid="creator-analytics-panel">
+              <h2 className="text-lg font-bold">Studio pulse</h2>
+              <p className="text-xs text-gray-500">
+                Live counts from your account — not revenue analytics. Testnet tips are experimental only.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                <div className="border border-white/10 rounded p-3">
+                  <p className="text-gray-500 text-[10px] uppercase">Followers</p>
+                  <p className="text-xl font-bold text-[#39FF14]">{data.audience.followers}</p>
+                </div>
+                <div className="border border-white/10 rounded p-3">
+                  <p className="text-gray-500 text-[10px] uppercase">Following</p>
+                  <p className="text-xl font-bold">{data.audience.following}</p>
+                </div>
+                <div className="border border-white/10 rounded p-3">
+                  <p className="text-gray-500 text-[10px] uppercase">Drafts</p>
+                  <p className="text-xl font-bold">{data.contentCounts?.draft ?? 0}</p>
+                </div>
+                <div className="border border-white/10 rounded p-3">
+                  <p className="text-gray-500 text-[10px] uppercase">Scheduled</p>
+                  <p className="text-xl font-bold">{data.scheduledCount ?? 0}</p>
+                </div>
+              </div>
+              {data.engagement && (
+                <p className="text-xs text-cyan-200/90">
+                  Confirmed Sepolia test tips: <strong>{data.engagement.confirmedTips}</strong> (
+                  {data.engagement.confirmedTipGross} gross) — not cash revenue.
+                </p>
+              )}
+            </section>
+
             <section className="border border-gray-800 p-5 space-y-3" data-testid="creator-audience-panel">
               <h2 className="text-lg font-bold">Audience overview</h2>
               <p>
@@ -670,6 +701,41 @@ const CreatorStudio: React.FC<Props> = ({
                     }
                   />
                 </label>
+                <label className="block text-xs text-gray-400">
+                  Cover from library post
+                  <select
+                    className="block w-full mt-2 bg-black border border-gray-700 p-3 text-sm"
+                    value=""
+                    onChange={e => {
+                      const postId = e.target.value;
+                      if (!postId) return;
+                      const post = (data?.posts || []).find((p: StudioPost) => p._id === postId) as StudioPost & {
+                        thumbnailUrl?: string;
+                        mediaUrl?: string;
+                      };
+                      const cover = post?.thumbnailUrl || post?.mediaUrl;
+                      if (cover) {
+                        setEditingCollection({
+                          ...editingCollection,
+                          coverUrl: cover,
+                          coverThumbnailUrl: post?.thumbnailUrl || cover,
+                        });
+                      }
+                    }}
+                  >
+                    <option value="">Select a post thumbnail…</option>
+                    {(data?.posts || []).map((post: StudioPost & { thumbnailUrl?: string; mediaUrl?: string }) => {
+                      if (post.isNSFW || post.moderationState === 'removed') return null;
+                      const thumb = post.thumbnailUrl || post.mediaUrl;
+                      if (!thumb) return null;
+                      return (
+                        <option key={post._id} value={post._id}>
+                          {post.title || post.content?.slice(0, 40) || 'Untitled'}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
                 <fieldset className="border border-white/10 rounded p-3 max-h-48 overflow-y-auto">
                   <legend className="text-xs text-gray-400 px-1">Posts in album</legend>
                   {(data?.posts || []).map((post: StudioPost) => {
@@ -695,6 +761,39 @@ const CreatorStudio: React.FC<Props> = ({
                   })}
                 </fieldset>
                 <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className={button}
+                    disabled={busy}
+                    onClick={async () => {
+                      if (!editingCollection) return;
+                      setBusy(true);
+                      setError('');
+                      try {
+                        await api.put(`/creator/collections/${editingCollection._id}`, {
+                          title: editingCollection.title,
+                          description: editingCollection.description || '',
+                          visibility: editingCollection.visibility,
+                          status: 'published',
+                          coverUrl: editingCollection.coverUrl || '',
+                          coverThumbnailUrl: editingCollection.coverThumbnailUrl || '',
+                          dripStyleId: editingCollection.dripStyleId ?? null,
+                          postIds: collectionPostIds,
+                          scheduledFor: editingCollection.scheduledFor,
+                          scheduleStatus: editingCollection.scheduleStatus,
+                        });
+                        setEditingCollection(null);
+                        setCollectionPostIds([]);
+                        await load();
+                      } catch (e: any) {
+                        setError(e.response?.data?.message || 'Collection could not be published.');
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Save & publish album
+                  </button>
                   <button type="button" className={button} disabled={busy} onClick={saveCollection}>
                     Save collection
                   </button>

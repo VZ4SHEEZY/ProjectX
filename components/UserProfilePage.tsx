@@ -4,7 +4,8 @@ import { User } from '../types';
 import { userAPI, postAPI, profileAPI, socialAPI } from '../services/api';
 import VideoModal from './VideoModal';
 import ProfileV2Modules, { ProfileV2Module } from './ProfileV2Modules';
-import { factionVisualClass, profileThemeStyle, resolveProfileTheme } from '../profileV2Themes';
+import { profileThemeStyle, resolveProfileTheme } from '../profileV2Themes';
+import { profileVisualClassFrom, sanitizeVisualIdentityOverride } from '../utils/profileVisualIdentity';
 import ProgressionPanel from './ProgressionPanel';
 import {
   badgeFromStoredLayout,
@@ -152,12 +153,16 @@ const UserProfilePage: React.FC<UserProfilePageProps> = ({ userId, username, cur
   const isPrivate = user.profilePrivacy === 'private' && !isFollowing && user._id !== currentUser?.id;
 
   const cosmeticClass = progressionCosmeticClassNames(cosmeticsPrefs);
+  const visualClass = profileVisualClassFrom(
+    user.faction,
+    sanitizeVisualIdentityOverride(profileLayout?.visualIdentity),
+  );
   const profileOwner = {
     ...user,
     progressionBadge: badgeFromStoredLayout(profileLayout),
   };
   return (
-    <div className={`w-full h-full bg-black overflow-y-auto profile-v2-page profile-layout-${resolvedTheme.layoutStyle} profile-border-${resolvedTheme.borderStyle} ${factionVisualClass(user.faction)} ${cosmeticClass} ${resolvedTheme.scanlines?'profile-scanlines':''} ${resolvedTheme.glowEffects?'profile-glow':''}`} style={profileThemeStyle(resolvedTheme)}>
+    <div className={`w-full h-full bg-black overflow-y-auto profile-v2-page profile-layout-${resolvedTheme.layoutStyle} profile-border-${resolvedTheme.borderStyle} ${visualClass} ${cosmeticClass} ${resolvedTheme.scanlines?'profile-scanlines':''} ${resolvedTheme.glowEffects?'profile-glow':''}`} style={profileThemeStyle(resolvedTheme)}>
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden>
         {!resolvedTheme.backgroundImage && !authorizedBackgroundVideo && (
           <div className="absolute inset-0" style={{ backgroundColor: resolvedTheme.backgroundColor || '#0a0a0a' }} />

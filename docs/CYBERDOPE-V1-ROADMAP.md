@@ -69,7 +69,8 @@ Every **user-facing package** must include UX acceptance criteria, desktop + mob
 | Pull-to-refresh, client feed cache | ❌ | S–M | V2 |
 | Video upload (Cloudinary / GridFS) | ⚠️ | M | Yes — **staging credentials unset** (see §7) |
 | Post composer (text/image) | ✅ | — | Yes |
-| Drafts / scheduling | ❌ | M | V2 |
+| Drafts / scheduling | ⚠️ Creator Studio + composer (staging) | M polish | V1 staging |
+| Personal Worlds / Profile Studio | ⚠️ Modules, placement, visualIdentity, collections API (`discover-direct` 2026-12-26) | M | V1 staging preview |
 | Stories | ⚠️ UI + routes | M | V2 demo optional |
 | Live stream | 🔴 Backend 410 | — | V2 |
 

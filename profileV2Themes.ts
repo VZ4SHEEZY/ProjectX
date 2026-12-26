@@ -3,7 +3,7 @@ export type FactionInfluence = 'full' | 'partial' | 'off';
 export interface ProfileThemeTokens {
   primaryColor: string; secondaryColor: string; accentColor: string; backgroundColor: string;
   fontFamily: 'mono' | 'sans' | 'serif' | 'display'; fontSize: 'small' | 'medium' | 'large';
-  animations: boolean; glowEffects: boolean; scanlines: boolean; backgroundImage: string;
+  animations: boolean; glowEffects: boolean; scanlines: boolean; backgroundImage: string; backgroundVideo?: string;
   cursorEffect: 'none' | 'glow' | 'trail'; layoutStyle: 'single' | 'sidebar-left' | 'sidebar-right' | 'masonry';
   borderStyle: 'minimal' | 'solid' | 'double' | 'glow'; borderRadius: 'none' | 'small' | 'medium' | 'large';
   spacing: 'compact' | 'comfortable' | 'spacious'; effectIntensity: 'off' | 'low' | 'medium';

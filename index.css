@@ -688,6 +688,14 @@ input:focus-visible {
 .profile-v2-page:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background:var(--profile-pattern);background-size:var(--profile-pattern-size,32px 32px)}
 .profile-v2-page .profile-v2-modules{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--profile-gap,1rem);align-items:start}
 .profile-v2-page .profile-v2-modules>*{grid-column:span 6;border-color:color-mix(in srgb,var(--profile-primary) 35%,transparent);border-radius:var(--profile-radius,.35rem);min-width:0}
+.profile-v2-page .profile-module-slot{grid-column:span 6;min-width:0}
+.profile-v2-page .profile-module-slot[data-module-placement="full"]{grid-column:1/-1}
+.profile-v2-page .profile-module-slot[data-module-placement="half"]{grid-column:span 6}
+.profile-v2-page .profile-module-slot[data-module-placement="sidebar"]{grid-column:span 4}
+.profile-v2-page .profile-module-slot[data-module-placement="feature"]{grid-column:span 8}
+.profile-v2-page.profile-layout-masonry .profile-module-slot[data-module-placement="sidebar"]{grid-column:span 4}
+.profile-v2-page.profile-layout-masonry .profile-module-slot[data-module-placement="feature"]{grid-column:span 8}
+.profile-v2-page.profile-layout-single .profile-module-slot[data-module-placement]{grid-column:1/-1}
 .profile-v2-page .profile-v2-modules>[data-module="identity"],.profile-v2-page .profile-v2-modules>[data-module="bio"],.profile-v2-page .profile-v2-modules>[data-module="top_friends"],.profile-v2-page .profile-v2-modules>[data-module="posts"],.profile-v2-page .profile-v2-modules>[data-module="creator_summary"]{grid-column:1/-1}
 .profile-v2-page .profile-v2-card{box-shadow:0 0 28px color-mix(in srgb,var(--profile-primary) 8%,transparent);position:relative}
 .profile-v2-page.profile-layout-single .profile-v2-modules>*{grid-column:1/-1}

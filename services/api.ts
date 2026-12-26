@@ -150,6 +150,7 @@ export const socialAPI = {
 
 export const profileAPI = {
   getPublic: (identifier: string) => api.get(`/profiles/${identifier}`),
+  getPublicCollections: (identifier: string) => api.get(`/profiles/${encodeURIComponent(identifier)}/collections`),
   getMine: () => api.get('/profiles/me'),
   updateMine: (profile: Record<string, unknown>, layout?: Record<string, unknown>) => api.put('/profiles/me', { profile, layout }),
   saveModules: (modules: unknown[]) => api.put('/profiles/me/modules', { modules }),

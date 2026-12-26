@@ -183,8 +183,15 @@ export function drawOrganicFrame(
   ctx.fillRect(0, 0, width, height);
 
   if (visualId === 'liquid_glass') {
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.18;
     ctx.fillStyle = palette.glow;
+    ctx.fillRect(0, 0, width, height);
+    const caustic = ctx.createLinearGradient(0, 0, width, height);
+    caustic.addColorStop(0, 'rgba(255,255,255,0)');
+    caustic.addColorStop(0.35 + Math.sin(time * 0.7) * 0.08, 'rgba(255,255,255,0.12)');
+    caustic.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = caustic;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = 1;
   }
@@ -196,10 +203,11 @@ export function drawOrganicFrame(
   drawMetaballs(ctx, width, height, scene, time);
 
   if (visualId === 'liquid_mercury') {
-    const band = ctx.createLinearGradient(0, 0, width, height);
-    band.addColorStop(0, 'rgba(255,255,255,0.12)');
-    band.addColorStop(0.5, 'rgba(255,255,255,0)');
-    band.addColorStop(1, 'rgba(200,220,255,0.08)');
+    const sweep = (time * 0.35) % 1;
+    const band = ctx.createLinearGradient(width * sweep, 0, width * (sweep + 0.65), height);
+    band.addColorStop(0, 'rgba(255,255,255,0.14)');
+    band.addColorStop(0.4, 'rgba(220,235,255,0.22)');
+    band.addColorStop(1, 'rgba(140,160,180,0.06)');
     ctx.fillStyle = band;
     ctx.fillRect(0, 0, width, height);
   }

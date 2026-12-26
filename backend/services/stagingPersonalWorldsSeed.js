@@ -29,7 +29,8 @@ const WORLDS = [
     scanlines: false,
     borderStyle: 'glow',
     bannerSeed: 'pw-neon-parlor',
-    modules: ['identity', 'bio', 'music', 'faction', 'top_friends', 'posts', 'creator_summary', 'links'],
+    visualIdentity: { motif: 'shards', surface: 'glass', silhouette: 'cut', rhythm: 'cinematic' },
+    modules: ['identity', 'bio', 'music', 'faction', 'top_friends', 'featured_posts', 'achievements', 'posts', 'creator_summary', 'links'],
     musicConfig: {
       title: 'Neon Parlor broadcast',
       embedUrl: 'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT',
@@ -52,7 +53,8 @@ const WORLDS = [
     glowEffects: true,
     borderStyle: 'double',
     bannerSeed: 'pw-gold-archive',
-    modules: ['identity', 'bio', 'faction', 'top_friends', 'media', 'creator_summary', 'posts'],
+    visualIdentity: { motif: 'rays', surface: 'paper', silhouette: 'ornate', rhythm: 'cinematic' },
+    modules: ['identity', 'bio', 'faction', 'top_friends', 'media', 'collections_showcase', 'achievements', 'creator_summary', 'posts'],
     identityConfig: { tagline: 'Serif luxury · subscriber shrine 👑' },
     creatorConfig: { heading: 'Patron gallery' },
     subscriberCreatorModule: true,
@@ -72,7 +74,8 @@ const WORLDS = [
     scanlines: true,
     borderStyle: 'minimal',
     bannerSeed: 'pw-binary-ops',
-    modules: ['identity', 'bio', 'faction', 'top_friends', 'posts', 'links'],
+    visualIdentity: { motif: 'circuit', surface: 'void', silhouette: 'square', rhythm: 'tight' },
+    modules: ['identity', 'bio', 'faction', 'top_friends', 'achievements', 'posts', 'links'],
     identityConfig: { tagline: 'Scanlines & monospace · CyberDope matrix 🖥️' },
   },
 ];
@@ -163,7 +166,13 @@ async function seedPersonalWorldsShowcase(options = {}) {
     };
     await ProfileLayout.findOneAndUpdate(
       { profile: profile._id },
-      { $set: { factionStarterTheme: 'full', theme } },
+      {
+        $set: {
+          factionStarterTheme: 'full',
+          theme,
+          ...(spec.visualIdentity ? { visualIdentity: spec.visualIdentity } : {}),
+        },
+      },
       { upsert: true },
     );
     const membershipExists = await FactionMembership.exists({
@@ -193,9 +202,12 @@ async function seedPersonalWorldsShowcase(options = {}) {
     const moduleDocs = spec.modules.map((type, position) => {
       let config = {};
       if (type === 'identity') config = spec.identityConfig || {};
-      if (type === 'music') config = spec.musicConfig || { title: 'Profile soundtrack' };
       if (type === 'creator_summary') config = spec.creatorConfig || {};
-      if (type === 'media') config = { limit: 9 };
+      if (type === 'media') config = { limit: 9, placement: 'feature' };
+      if (type === 'music') config = { ...(spec.musicConfig || { title: 'Profile soundtrack' }), placement: 'sidebar' };
+      if (type === 'featured_posts') config = { heading: 'Neon picks', placement: 'full' };
+      if (type === 'achievements') config = { showLocked: true, placement: 'half' };
+      if (type === 'collections_showcase') config = { heading: 'Archive albums', layout: 'grid', max: 4, placement: 'full' };
       const doc = {
         profile: profile._id,
         type,
