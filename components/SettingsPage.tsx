@@ -122,6 +122,9 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'privacy', label: 'Privacy', icon: Shield },
+    { id: 'wallet', label: 'Wallet', icon: Wallet },
+    { id: 'appearance', label: 'Appearance', icon: Palette },
+    { id: 'advanced', label: 'Advanced', icon: Globe },
   ];
 
   const handleAvatarUpload = async (file?: File) => {
@@ -161,8 +164,10 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
             </div>
             <h2 className="text-white font-bold text-xl">Settings</h2>
           </div>
-          <button 
+          <button
+            type="button"
             onClick={onClose}
+            aria-label="Close settings"
             className="text-gray-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
           >
             <X size={20} />
@@ -170,12 +175,14 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
         </div>
 
         {/* Content */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
           {/* Sidebar */}
-          <div className="w-64 border-r border-gray-800 hidden md:block overflow-y-auto">
+          <div className="w-64 shrink-0 border-r border-gray-800 hidden md:block overflow-y-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                data-testid={`settings-tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id as SettingsTab)}
                 className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
                   activeTab === tab.id 
@@ -190,10 +197,12 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
           </div>
 
           {/* Mobile Tab Selector */}
-          <div className="md:hidden w-full border-b border-gray-800 overflow-x-auto flex">
+          <div className="md:hidden shrink-0 w-full border-b border-gray-800 overflow-x-auto flex">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                data-testid={`settings-tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id as SettingsTab)}
                 className={`flex items-center gap-2 px-4 py-3 whitespace-nowrap text-sm font-medium transition-colors ${
                   activeTab === tab.id 

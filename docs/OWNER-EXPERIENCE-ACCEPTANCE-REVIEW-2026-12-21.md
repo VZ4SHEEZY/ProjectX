@@ -1,6 +1,6 @@
 # Owner experience acceptance review — staging (2026-12-21)
 
-**Branch:** `discover-direct` · **Staging FE:** `5953375` · **Staging API:** `2dd4b5f` (FE-only delta; no API code changes in acceptance commit)  
+**Branch:** `discover-direct` · **Staging FE:** `0c690b7`+ (opt-in mobile nav RC) · **Staging API:** `2dd4b5f` (FE-only deltas; no API code changes in this arc)  
 **Staging FE:** https://cyberdope-staging.vercel.app  
 **Staging API:** https://cyberdope-api-staging.onrender.com  
 **Credentials for QA walks:** permanent **review52** via `~/.local/state/cybot/staging-credentials/review52-20261211.json` (never commit; load with `npm run test:e2e:hosted-staging` / `npm run staging:capture`).  
@@ -16,6 +16,7 @@
 | **Experience Discover** | [/experience-preview/discover](https://cyberdope-staging.vercel.app/experience-preview/discover) | Media-first feed, phosphor chrome |
 | **Experience Explore** | [/experience-preview/explore](https://cyberdope-staging.vercel.app/experience-preview/explore) | Broadcast / archive channel |
 | **Personal World (preview)** | [/experience-preview/profile](https://cyberdope-staging.vercel.app/experience-preview/profile) | MySpace-style modules + terminal skin option |
+| **Mobile opt-in bridge** | Settings → **Appearance** → **Experience OS nav (mobile)** | Classic `/feed` stays default; bottom **WORLD** + menu **CREATOR STUDIO** route into preview when toggled on |
 | **Creator (preview)** | [/experience-preview/creator](https://cyberdope-staging.vercel.app/experience-preview/creator) | Studio embedded in preview shell |
 | **Worlds showcase** | [/experience-preview/worlds](https://cyberdope-staging.vercel.app/experience-preview/worlds) | Example Personal Worlds |
 | **Organic Drip lab** | [/experience-preview/drip-lab](https://cyberdope-staging.vercel.app/experience-preview/drip-lab) | Procedural Drips (preview-only) |
