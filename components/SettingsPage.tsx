@@ -10,6 +10,10 @@ import GlitchButton from './GlitchButton';
 import { authAPI, uploadAPI, userAPI, profileAPI } from '../services/api';
 import { User as UserType } from '../types';
 import TopFriendsEditor from './TopFriendsEditor';
+import {
+  isExperiencePreviewMobileNavEnabled,
+  setExperiencePreviewMobileNavEnabled,
+} from '../utils/experiencePreviewOptIn';
 
 interface SettingsPageProps {
   isOpen: boolean;
@@ -56,6 +60,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
   const [darkMode, setDarkMode] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
+  const [experienceMobileNav, setExperienceMobileNav] = useState(() => isExperiencePreviewMobileNavEnabled());
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [avatar, setAvatar] = useState(currentUser.avatar || '');
@@ -493,6 +498,37 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUse
                     <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
                       reducedMotion ? 'left-7' : 'left-1'
                     }`} />
+                  </button>
+                </div>
+
+                <div
+                  className="flex items-center justify-between p-4 bg-black/50 border border-[#39FF14]/25 rounded-lg md:hidden"
+                  data-testid="experience-preview-opt-in-row"
+                >
+                  <div>
+                    <p className="text-white font-medium">Experience OS nav (mobile)</p>
+                    <p className="text-gray-500 text-sm">
+                      Opt in to open Personal World and Creator Studio in the phosphor preview shell. Classic feed stays default.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="experience-preview-opt-in-toggle"
+                    aria-pressed={experienceMobileNav}
+                    onClick={() => {
+                      const next = !experienceMobileNav;
+                      setExperienceMobileNav(next);
+                      setExperiencePreviewMobileNavEnabled(next);
+                    }}
+                    className={`w-12 h-6 shrink-0 rounded-full transition-colors relative ${
+                      experienceMobileNav ? 'bg-[#39FF14]' : 'bg-gray-700'
+                    }`}
+                  >
+                    <div
+                      className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
+                        experienceMobileNav ? 'left-7' : 'left-1'
+                      }`}
+                    />
                   </button>
                 </div>
               </div>

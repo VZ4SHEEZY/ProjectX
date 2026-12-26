@@ -5,6 +5,10 @@ import { authAPI, userAPI, messageAPI } from './services/api';
 import { API_BASE_URL, OUTRIDER_ENABLED, DRIPS_MEMORIES_ENABLED } from './config';
 import { storageGetItem, storageSetItem, storageRemoveItem } from './utils/safeStorage';
 import { exitClassicToExperienceOr, markExperienceReturnPath } from './utils/experienceReturnPath';
+import {
+  isExperiencePreviewMobileNavEnabled,
+  onExperiencePreviewMobileNavChange,
+} from './utils/experiencePreviewOptIn';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
 import FactionReveal from './components/FactionReveal';
@@ -143,6 +147,25 @@ const App: React.FC = () => {
   // Admin modal state (inside component)
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [showNSFWPrompt, setShowNSFWPrompt] = useState(false);
+  const [experienceMobileNavOptIn, setExperienceMobileNavOptIn] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setExperienceMobileNavOptIn(isExperiencePreviewMobileNavEnabled());
+    sync();
+    return onExperiencePreviewMobileNavChange(sync);
+  }, []);
+
+  const openMobilePersonalSurface = () => {
+    setIsMobileMenuOpen(false);
+    if (experienceMobileNavOptIn) window.location.assign('/experience-preview/profile');
+    else navigateTo('profile');
+  };
+
+  const openMobileCreatorSurface = () => {
+    setIsMobileMenuOpen(false);
+    if (experienceMobileNavOptIn) window.location.assign('/experience-preview/creator');
+    else navigateTo('creator');
+  };
 
   // Initial loading + session restore (validates token against real API)
   useEffect(() => {
@@ -733,8 +756,8 @@ const App: React.FC = () => {
             <MobileMenuItem active={currentView === 'explore'} onClick={() => navigateTo('explore')} icon={Compass} label="EXPLORE" />
             <MobileMenuItem active={currentView === 'factions'} onClick={() => navigateTo('factions')} icon={Flag} label="FACTIONS" />
             <MobileMenuItem active={currentView === 'messages'} onClick={() => navigateTo('messages')} icon={Mail} label="MESSAGES" />
-            <MobileMenuItem active={currentView === 'profile'} onClick={() => navigateTo('profile')} icon={UserIcon} label="PROFILE" />
-            <MobileMenuItem active={currentView === 'creator'} onClick={() => navigateTo('creator')} icon={Crown} label="CREATOR STUDIO" />
+            <MobileMenuItem active={currentView === 'profile'} onClick={openMobilePersonalSurface} icon={UserIcon} label={experienceMobileNavOptIn ? 'PERSONAL WORLD' : 'PROFILE'} />
+            <MobileMenuItem active={currentView === 'creator'} onClick={openMobileCreatorSurface} icon={Crown} label="CREATOR STUDIO" />
             {OUTRIDER_ENABLED && <MobileMenuItem active={currentView === 'outrider'} onClick={() => navigateTo('outrider')} icon={Eye} label="OUTRIDER" />}
             <MobileMenuItem onClick={() => { setIsStoriesOpen(true); setIsMobileMenuOpen(false); }} icon={Image} label="STORIES" />
             <MobileMenuItem onClick={() => { setIsGroupsOpen(true); setIsMobileMenuOpen(false); }} icon={Users} label="COMMUNITIES" />
@@ -959,10 +982,10 @@ const App: React.FC = () => {
 
         {/* PROFILE */}
         <MobileNavButton 
-          active={currentView === 'profile'}
-          onClick={() => navigateTo('profile')}
+          active={currentView === 'profile' && !experienceMobileNavOptIn}
+          onClick={openMobilePersonalSurface}
           icon={UserIcon}
-          label="PROFILE"
+          label={experienceMobileNavOptIn ? 'WORLD' : 'PROFILE'}
         />
 
       </nav>}
