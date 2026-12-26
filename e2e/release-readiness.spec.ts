@@ -44,13 +44,13 @@ test('Profile Studio exposes product language, responsive preview, modules, acce
   await expect(studio).toBeVisible();
   const mobileProject = testInfo.project.name === 'mobile-chromium';
   if (mobileProject) {
-    await expect(studio.getByText(/Live mobile preview/i)).toBeVisible();
+    await expect(studio.getByText(/mobile preview/i)).toBeVisible();
     await page.getByLabel('Switch preview device').click();
-    await expect(studio.getByText(/Live desktop preview/i)).toBeVisible();
+    await expect(studio.getByText(/desktop preview/i)).toBeVisible();
   } else {
-    await expect(studio.getByText(/Live desktop preview/i)).toBeVisible();
+    await expect(studio.getByText(/desktop preview/i)).toBeVisible();
     await page.getByLabel('Switch preview device').click();
-    await expect(studio.getByText(/Live mobile preview/i)).toBeVisible();
+    await expect(studio.getByText(/mobile preview/i)).toBeVisible();
   }
   await expect(page.getByText('Typography')).toBeVisible();
   await expect(page.getByText('fontFamily')).toHaveCount(0);

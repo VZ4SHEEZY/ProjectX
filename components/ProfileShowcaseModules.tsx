@@ -3,6 +3,61 @@ import { Award, FolderOpen, Star } from 'lucide-react';
 import { SecureImage } from './SecureMedia';
 import { profileAPI, progressionAPI } from '../services/api';
 import { PROGRESSION_UNLOCK_CATALOG } from '../utils/progressionUnlockCatalog';
+import { DRIPS_MEMORIES_ENABLED } from '../config';
+import { deriveDripDescriptor } from '../utils/drip/deriveDripDescriptor.js';
+import DripView from './drip/DripView';
+
+type PublicCollection = {
+  _id: string;
+  title: string;
+  description?: string;
+  coverUrl?: string;
+  coverThumbnailUrl?: string;
+  dripStyleId?: string | null;
+  postCount?: number;
+};
+
+const factionKeyFromOwner = (owner: Record<string, unknown>) => {
+  const name = String(owner.faction || '');
+  if (!name || name === 'Unaffiliated') return null;
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+};
+
+const CollectionCoverArt: React.FC<{
+  collection: PublicCollection;
+  factionKey?: string | null;
+  alt: string;
+}> = ({ collection, factionKey, alt }) => {
+  const cover = collection.coverThumbnailUrl || collection.coverUrl || '';
+  const descriptor = useMemo(
+    () =>
+      deriveDripDescriptor({
+        contentId: collection._id,
+        mediaFingerprint: cover,
+        styleId: collection.dripStyleId,
+        factionKey,
+      }),
+    [collection._id, collection.dripStyleId, cover, factionKey],
+  );
+  const showDrip = DRIPS_MEMORIES_ENABLED && Boolean(collection.dripStyleId && cover);
+
+  if (showDrip) {
+    return (
+      <DripView
+        descriptor={descriptor}
+        mediaUrl={cover}
+        compact
+        organic
+        className="absolute inset-0 w-full h-full"
+        data-testid="profile-collection-drip-cover"
+      />
+    );
+  }
+
+  if (!cover) return null;
+
+  return <SecureImage src={cover} alt={alt} className="w-full h-full object-cover" />;
+};
 
 const shell = 'profile-v2-card border bg-black/70 backdrop-blur-md';
 
@@ -108,16 +163,6 @@ export const AchievementsModule: React.FC<{
   );
 };
 
-type PublicCollection = {
-  _id: string;
-  title: string;
-  description?: string;
-  coverUrl?: string;
-  coverThumbnailUrl?: string;
-  dripStyleId?: string | null;
-  postCount?: number;
-};
-
 export const CollectionsShowcaseModule: React.FC<{
   owner: Record<string, unknown>;
   config?: Record<string, unknown>;
@@ -125,6 +170,7 @@ export const CollectionsShowcaseModule: React.FC<{
 }> = ({ owner, config, preview }) => {
   const [collections, setCollections] = useState<PublicCollection[]>([]);
   const username = String(owner.username || '');
+  const factionKey = factionKeyFromOwner(owner);
 
   useEffect(() => {
     if (!username || preview) return;
@@ -153,14 +199,8 @@ export const CollectionsShowcaseModule: React.FC<{
         <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
           {visible.map(col => (
             <div key={col._id} className="min-w-[140px] w-[140px] shrink-0">
-              <div className="aspect-square border border-white/10 overflow-hidden bg-black/50">
-                {(col.coverThumbnailUrl || col.coverUrl) && (
-                  <SecureImage
-                    src={col.coverThumbnailUrl || col.coverUrl || ''}
-                    alt={col.title}
-                    className="w-full h-full object-cover"
-                  />
-                )}
+              <div className="relative aspect-square border border-white/10 overflow-hidden bg-black/50">
+                <CollectionCoverArt collection={col} factionKey={factionKey} alt={col.title} />
               </div>
               <p className="text-[10px] mt-1 truncate">{col.title}</p>
             </div>
@@ -170,14 +210,8 @@ export const CollectionsShowcaseModule: React.FC<{
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4">
           {visible.map(col => (
             <article key={col._id} className="border border-white/10 overflow-hidden">
-              <div className="aspect-square bg-black/50">
-                {(col.coverThumbnailUrl || col.coverUrl) && (
-                  <SecureImage
-                    src={col.coverThumbnailUrl || col.coverUrl || ''}
-                    alt={col.title}
-                    className="w-full h-full object-cover"
-                  />
-                )}
+              <div className="relative aspect-square bg-black/50">
+                <CollectionCoverArt collection={col} factionKey={factionKey} alt={col.title} />
               </div>
               <div className="p-2">
                 <p className="text-xs font-bold truncate">{col.title}</p>

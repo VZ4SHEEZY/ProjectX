@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "capturedAt": "2026-12-26T10:07:04.661Z",
+  "stagingApi": "https://cyberdope-api-staging.onrender.com",
+  "dripsOnStaging": true,
+  "dripsOffBaselineNote": "Production FE keeps VITE_DRIPS_MEMORIES_ENABLED=false; compare user-visible shell via loopback build or production /feed (no drip overlay).",
+  "apiForYouMedianMs": 603,
+  "apiForYouSamplesMs": [
+    602,
+    583,
+    1307,
+    603,
+    701
+  ],
+  "priorCapture": "docs/staging-performance/feed-performance-2026-12-19.json",
+  "hostedFeTimingSpec": "e2e/hosted-staging-feed-ux-performance.spec.ts"
+}
