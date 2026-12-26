@@ -1,6 +1,7 @@
 import React from 'react';
+import type { ComposerStep } from '../postComposer/publishWizard';
 
-const STEPS = [
+const STEPS: { id: ComposerStep; label: string; emoji: string }[] = [
   { id: 'upload', label: 'Create / upload', emoji: '📤' },
   { id: 'edit', label: 'Edit', emoji: '✂️' },
   { id: 'drip', label: 'Customize Drip', emoji: '🫧' },
@@ -11,8 +12,8 @@ const STEPS = [
 ] as const;
 
 interface Props {
-  activeStep?: (typeof STEPS)[number]['id'];
-  onStepClick?: (id: (typeof STEPS)[number]['id']) => void;
+  activeStep?: ComposerStep;
+  onStepClick?: (id: ComposerStep) => void;
   onOpenComposer?: () => void;
 }
 

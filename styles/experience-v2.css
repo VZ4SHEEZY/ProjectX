@@ -230,6 +230,43 @@
   padding-bottom: calc(5rem + env(safe-area-inset-bottom));
 }
 
+.experience-v2 .xp-page-stage {
+  animation: xp-page-enter 0.35s var(--xp-ease) both;
+}
+
+@keyframes xp-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.experience-v2 .xp-opt-in-hint {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--xp-text-muted);
+}
+
+.experience-v2 .xp-opt-in-hint__link {
+  color: var(--xp-phosphor);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-v2 .xp-page-stage {
+    animation: none;
+  }
+}
+
 @media (min-width: 768px) {
   .experience-v2 .xp-main--padded {
     padding: calc(var(--xp-status-h) + var(--xp-header-h) + 0.75rem) 1rem 1.5rem;
@@ -490,6 +527,14 @@
 
 .experience-v2 .drip-reveal-pill {
   font-family: var(--xp-font-ui);
+}
+
+.experience-v2 .xp-mobile-feed [data-testid='drip-media-shell'] {
+  contain: layout style paint;
+}
+
+.experience-v2 .xp-feed-stage {
+  min-height: min(72dvh, 640px);
 }
 
 /* ——— Explore ——— */

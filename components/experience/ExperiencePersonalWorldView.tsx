@@ -17,6 +17,7 @@ const ProfileGrid = lazy(() => import('../ProfileGrid'));
 interface Props {
   user: User;
   onOpenProfileStudio: () => void;
+  onOpenProfileStudioModules?: () => void;
   onOpenCreatorStudio: () => void;
   onOpenAdmin?: () => void;
   onTip?: (id: string) => void;
@@ -32,6 +33,7 @@ const PwMarquee: React.FC<{ text: string }> = ({ text }) => (
 export const ExperiencePersonalWorldView: React.FC<Props> = ({
   user,
   onOpenProfileStudio,
+  onOpenProfileStudioModules,
   onOpenCreatorStudio,
   onOpenAdmin,
   onTip,
@@ -50,6 +52,16 @@ export const ExperiencePersonalWorldView: React.FC<Props> = ({
           <PhosphorButton variant="primary" onClick={onOpenProfileStudio}>
             Customize 🎨
           </PhosphorButton>
+          {onOpenProfileStudioModules && (
+            <PhosphorButton
+              variant="ghost"
+              className="md:hidden"
+              data-testid="personal-world-layout-mobile"
+              onClick={onOpenProfileStudioModules}
+            >
+              Layout 📐
+            </PhosphorButton>
+          )}
           <PhosphorButton variant="ghost" onClick={onOpenCreatorStudio}>
             Creator 📼
           </PhosphorButton>

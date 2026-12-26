@@ -9,6 +9,7 @@ import {
   isExperiencePreviewMobileNavEnabled,
   onExperiencePreviewMobileNavChange,
 } from './utils/experiencePreviewOptIn';
+import type { ComposerStep } from './components/postComposer/publishWizard';
 
 import FirstRunProfileSetup from './components/FirstRunProfileSetup';
 import FactionReveal from './components/FactionReveal';
@@ -129,7 +130,15 @@ const App: React.FC = () => {
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const [activePostId, setActivePostId] = useState('');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<
+    'profile' | 'notifications' | 'privacy' | 'wallet' | 'appearance' | 'advanced' | undefined
+  >(undefined);
   const [isThemeEditorOpen, setIsThemeEditorOpen] = useState(false);
+  const [themeEditorInitialTab, setThemeEditorInitialTab] = useState<
+    'design' | 'rewards' | 'modules' | 'access' | 'friends' | 'social' | undefined
+  >(undefined);
+  const [composerInitialStep, setComposerInitialStep] = useState<ComposerStep>('upload');
+  const [composerJourneyStep, setComposerJourneyStep] = useState<ComposerStep>('upload');
   
   // New Feature States
   const [isStoriesOpen, setIsStoriesOpen] = useState(false);
@@ -487,6 +496,11 @@ const App: React.FC = () => {
           user={user}
           unreadNotifications={unreadNotifications}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
+          onOpenSettings={() => {
+            setSettingsInitialTab('appearance');
+            setIsSettingsOpen(true);
+          }}
+          composerStep={composerJourneyStep}
           onCommentClick={(postId) => {
             setActivePostId(postId);
             setIsCommentsOpen(true);
@@ -497,9 +511,19 @@ const App: React.FC = () => {
             markExperienceReturnPath();
             window.location.assign(`/users/${encodeURIComponent(username)}`);
           }}
-          onOpenProfileStudio={() => setIsThemeEditorOpen(true)}
-          onOpenComposer={(editId?: string) => {
+          onOpenProfileStudio={() => {
+            setThemeEditorInitialTab(undefined);
+            setIsThemeEditorOpen(true);
+          }}
+          onOpenProfileStudioModules={() => {
+            setThemeEditorInitialTab('modules');
+            setIsThemeEditorOpen(true);
+          }}
+          onOpenComposer={(editId?: string, step?: ComposerStep) => {
             setComposerEditPostId(editId || null);
+            const nextStep = step || 'upload';
+            setComposerInitialStep(nextStep);
+            setComposerJourneyStep(nextStep);
             setIsPostComposerOpen(true);
           }}
           onOpenSubscriptionTiers={() => setIsSubscriptionTiersOpen(true)}
@@ -541,14 +565,46 @@ const App: React.FC = () => {
             }}
           />
         )}
-        {isThemeEditorOpen && <ThemeEditor isOpen={isThemeEditorOpen} onClose={() => setIsThemeEditorOpen(false)} />}
+        {isSettingsOpen && (
+          <SettingsPage
+            isOpen={isSettingsOpen}
+            initialTab={settingsInitialTab}
+            onClose={() => {
+              setIsSettingsOpen(false);
+              setSettingsInitialTab(undefined);
+            }}
+            currentUser={{
+              name: user.username,
+              email: '',
+              avatar: user.avatar,
+              bio: user.bio,
+              isAgeVerified: user.isAgeVerified,
+            }}
+            onVerify={handleVerificationUpdate}
+            onCreatorModeToggle={handleCreatorModeToggle}
+            onProfileUpdate={handleProfileUpdate}
+          />
+        )}
+        {isThemeEditorOpen && (
+          <ThemeEditor
+            isOpen={isThemeEditorOpen}
+            initialTab={themeEditorInitialTab}
+            onClose={() => {
+              setIsThemeEditorOpen(false);
+              setThemeEditorInitialTab(undefined);
+            }}
+          />
+        )}
         {isPostComposerOpen && (
           <PostComposer
             isOpen={isPostComposerOpen}
             editPostId={composerEditPostId}
+            initialStep={composerInitialStep}
+            onStepChange={setComposerJourneyStep}
             onClose={() => {
               setComposerEditPostId(null);
               setIsPostComposerOpen(false);
+              setComposerInitialStep('upload');
             }}
             onPublish={handlePublishPost}
           />
@@ -1055,7 +1111,11 @@ const App: React.FC = () => {
       {/* Settings */}
       {isSettingsOpen && <SettingsPage
         isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
+        initialTab={settingsInitialTab}
+        onClose={() => {
+          setIsSettingsOpen(false);
+          setSettingsInitialTab(undefined);
+        }}
         currentUser={{ 
           name: user.username, 
           email: '',
@@ -1071,7 +1131,11 @@ const App: React.FC = () => {
       {/* Theme Editor */}
       {isThemeEditorOpen && <ThemeEditor
         isOpen={isThemeEditorOpen}
-        onClose={() => setIsThemeEditorOpen(false)}
+        initialTab={themeEditorInitialTab}
+        onClose={() => {
+          setIsThemeEditorOpen(false);
+          setThemeEditorInitialTab(undefined);
+        }}
       />}
 
       {/* Legacy Modals */}

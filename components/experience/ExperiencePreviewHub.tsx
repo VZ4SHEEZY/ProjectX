@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ExperienceShell } from './ExperienceShell';
 import { MatrixLogo, PhosphorButton } from './retro';
+import {
+  isExperiencePreviewMobileNavEnabled,
+  onExperiencePreviewMobileNavChange,
+} from '../../utils/experiencePreviewOptIn';
 
-export const ExperiencePreviewHub: React.FC = () => (
-  <ExperienceShell active="hub">
+interface HubProps {
+  onOpenSettings?: () => void;
+}
+
+export const ExperiencePreviewHub: React.FC<HubProps> = ({ onOpenSettings }) => {
+  const [mobileNavOn, setMobileNavOn] = useState(() => isExperiencePreviewMobileNavEnabled());
+
+  useEffect(() => onExperiencePreviewMobileNavChange(() => setMobileNavOn(isExperiencePreviewMobileNavEnabled())), []);
+
+  return (
+  <ExperienceShell active="hub" onOpenSettings={onOpenSettings}>
     <div className="xp-hub" data-testid="experience-preview-hub">
       <div className="xp-card">
         <MatrixLogo href="/experience-preview" className="xp-display text-lg mb-3 block" />
@@ -15,6 +28,14 @@ export const ExperiencePreviewHub: React.FC = () => (
           1984 Mac clarity × Matrix phosphor × Blade Runner depth × dieselpunk steel. Emoji welcome
           👋 — classic UI stays at <a href="/feed">/feed</a> until you approve.
         </p>
+        {!mobileNavOn && onOpenSettings && (
+          <p className="xp-opt-in-hint md:hidden" data-testid="experience-preview-opt-in-hint">
+            Prefer this shell on mobile?{' '}
+            <button type="button" className="xp-opt-in-hint__link" onClick={onOpenSettings}>
+              Enable in Settings → Appearance
+            </button>
+          </p>
+        )}
       </div>
 
       <div className="xp-card">
@@ -53,4 +74,5 @@ export const ExperiencePreviewHub: React.FC = () => (
       </div>
     </div>
   </ExperienceShell>
-);
+  );
+};

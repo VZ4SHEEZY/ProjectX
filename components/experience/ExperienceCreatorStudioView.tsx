@@ -1,15 +1,19 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { OsWindow, PhosphorButton } from './retro';
 import type { User } from '../../types';
+import { CreatorPublishJourney } from './CreatorPublishJourney';
+import type { ComposerStep } from '../postComposer/publishWizard';
 
 const CreatorStudio = lazy(() => import('../CreatorStudio'));
 
 interface Props {
   user: User;
   onUserRefresh: () => Promise<void>;
-  onOpenComposer: (editPostId?: string) => void;
+  onOpenComposer: (editPostId?: string, step?: ComposerStep) => void;
   onOpenProfileStudio: () => void;
   onOpenTiers: () => void;
+  composerStep?: ComposerStep;
+  onJourneyStep?: (step: ComposerStep) => void;
 }
 
 export const ExperienceCreatorStudioView: React.FC<Props> = ({
@@ -18,12 +22,23 @@ export const ExperienceCreatorStudioView: React.FC<Props> = ({
   onOpenComposer,
   onOpenProfileStudio,
   onOpenTiers,
+  composerStep = 'upload',
+  onJourneyStep,
 }) => {
   return (
     <div className="experience-v2" data-testid="experience-preview-creator-studio">
       <OsWindow title="Creator Studio" emoji="📼">
-        <p className="text-xs text-gray-400 mb-3">
-          <strong className="text-[#39FF14]">New post</strong> for upload → publish · <strong>Composer</strong> on any library row to reopen editing.
+        <CreatorPublishJourney
+          activeStep={composerStep}
+          onStepClick={id => {
+            const step = id as ComposerStep;
+            onJourneyStep?.(step);
+            onOpenComposer(undefined, step);
+          }}
+          onOpenComposer={() => onOpenComposer(undefined, 'upload')}
+        />
+        <p className="text-xs text-gray-400 mb-3 mt-3">
+          <strong className="text-[#39FF14]">New post</strong> opens the composer · tap any journey step to jump · <strong>Composer</strong> on a library row reopens that post.
         </p>
         <div className="flex flex-wrap gap-2 mb-3 text-xs">
           <PhosphorButton variant="primary" onClick={() => onOpenComposer()}>

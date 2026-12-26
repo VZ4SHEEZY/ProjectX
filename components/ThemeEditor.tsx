@@ -59,10 +59,18 @@ import {
   profileThemeStyle,
   resolveProfileTheme,
 } from "../profileV2Themes";
+import { PERSONAL_WORLD_STUDIO_PRESETS } from "../utils/personalWorldStudioPresets";
+import {
+  atmosphereFromThemeTokens,
+  personalWorldAtmosphereClass,
+} from "../utils/personalWorldAtmosphere";
+
+type StudioTab = 'design' | 'rewards' | 'modules' | 'access' | 'friends' | 'social';
 
 interface ThemeEditorProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: StudioTab;
 }
 type RuleNode =
   | { op: "predicate"; type: string; creatorTierId?: string }
@@ -314,7 +322,7 @@ const RuleEditor = ({ rule, onChange, onDelete }: any) => {
   );
 };
 
-const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
+const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose, initialTab }) => {
   const [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
     [status, setStatus] = useState("");
@@ -348,6 +356,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
     if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
       setDevice('mobile');
     }
+    if (initialTab) setTab(initialTab);
     setLoading(true);
     profileAPI
       .getMine()
@@ -405,7 +414,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
       })
       .catch(() => setStatus("Could not load Profile V2."))
       .finally(() => setLoading(false));
-  }, [isOpen]);
+  }, [isOpen, initialTab]);
   const resolved = useMemo(() => {
     const base = resolveProfileTheme(owner.faction, influence, theme);
     return themeWithProgressionAccent(base, progressionCosmetics, progressionUnlocks);
@@ -663,6 +672,34 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
               )}
               {tab === "design" && (
                 <div className="space-y-5">
+                  <fieldset data-testid="theme-editor-atmosphere-presets">
+                    <legend className="text-xs text-gray-400 mb-2">World atmosphere presets</legend>
+                    <p className="text-[10px] text-gray-500 mb-2">
+                      One tap sets layout, type, and effects — tune colors below so every profile stays distinct.
+                    </p>
+                    <div className="grid gap-2">
+                      {PERSONAL_WORLD_STUDIO_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className="text-left border border-gray-800 hover:border-[#39FF14]/40 rounded p-2 text-xs text-gray-200"
+                          onClick={() =>
+                            setTheme((current) => ({
+                              ...current,
+                              ...preset.tokens,
+                            }))
+                          }
+                        >
+                          <span className="font-bold text-white">{preset.label}</span>
+                          <span className="block text-[10px] text-gray-500">{preset.hint}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-[#39FF14]/80 mt-2">
+                      Preview mood:{" "}
+                      {personalWorldAtmosphereClass(atmosphereFromThemeTokens(theme)).replace("personal-world--", "")}
+                    </p>
+                  </fieldset>
                   <fieldset>
                     <legend className="text-xs text-gray-400 mb-2">
                       Faction influence
@@ -780,10 +817,22 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ isOpen, onClose }) => {
                       className="mt-1 w-full bg-black border border-gray-700 text-white p-2 rounded"
                     />
                   </label>
+                  {(theme as { backgroundVideo?: string }).backgroundVideo && (
+                    <button
+                      type="button"
+                      className="mt-2 text-[10px] text-amber-300 underline"
+                      onClick={() => setTheme({ ...theme, backgroundVideo: "" } as typeof theme)}
+                    >
+                      Clear video backdrop
+                    </button>
+                  )}
                 </div>
               )}
               {tab === "modules" && (
                 <div>
+                  <p className="text-[10px] text-gray-500 mb-3 md:hidden" data-testid="modules-mobile-hint">
+                    Drag handles reorder modules · visibility toggles hide without deleting · subscriber rules stay server-enforced.
+                  </p>
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}

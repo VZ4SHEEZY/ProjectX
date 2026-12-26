@@ -16,13 +16,14 @@
 | **Experience Discover** | [/experience-preview/discover](https://cyberdope-staging.vercel.app/experience-preview/discover) | Media-first feed, phosphor chrome |
 | **Experience Explore** | [/experience-preview/explore](https://cyberdope-staging.vercel.app/experience-preview/explore) | Broadcast / archive channel |
 | **Personal World (preview)** | [/experience-preview/profile](https://cyberdope-staging.vercel.app/experience-preview/profile) | MySpace-style modules + terminal skin option |
-| **Mobile opt-in bridge** | Settings → **Appearance** → **Experience OS nav (mobile)** | Classic `/feed` stays default; bottom **WORLD** + menu **CREATOR STUDIO** route into preview when toggled on |
+| **Mobile opt-in bridge** | Hub hint (mobile) → Settings ⚙️ → **Appearance** → **Experience OS nav (mobile)** | Classic `/feed` stays default; bottom **WORLD** + menu **CREATOR STUDIO** route into preview when toggled on |
 | **Creator (preview)** | [/experience-preview/creator](https://cyberdope-staging.vercel.app/experience-preview/creator) | Studio embedded in preview shell |
 | **Worlds showcase** | [/experience-preview/worlds](https://cyberdope-staging.vercel.app/experience-preview/worlds) | Example Personal Worlds |
 | **Organic Drip lab** | [/experience-preview/drip-lab](https://cyberdope-staging.vercel.app/experience-preview/drip-lab) | Procedural Drips (preview-only) |
 | **Classic feed** | [/feed](https://cyberdope-staging.vercel.app/feed) | Default production-style routes |
 | **Messages** | [/messages](https://cyberdope-staging.vercel.app/messages) | Full-screen mobile inbox; back returns to preview when entered from preview |
-| **Notifications** | Bell on classic header **and** experience-preview header (this session) | Same `NotificationPanel` behavior |
+| **Notifications** | Bell on classic header **and** experience-preview header | Same `NotificationPanel` behavior |
+| **Settings (preview)** | Gear on experience-preview header | Opens Settings overlay (Appearance opt-in without leaving preview) |
 | **Factions** | [/factions](https://cyberdope-staging.vercel.app/factions) | Civilization preview; combat off |
 | **Outrider** | [/outrider](https://cyberdope-staging.vercel.app/outrider) | Observer glass; staging quiet gate |
 | **Rewards / progression** | [/profile](https://cyberdope-staging.vercel.app/profile) | Participation ledger, cosmetics |

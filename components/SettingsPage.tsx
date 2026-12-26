@@ -15,9 +15,12 @@ import {
   setExperiencePreviewMobileNavEnabled,
 } from '../utils/experiencePreviewOptIn';
 
+type SettingsTab = 'profile' | 'notifications' | 'privacy' | 'wallet' | 'appearance' | 'advanced';
+
 interface SettingsPageProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: SettingsTab;
   currentUser: {
     name: string;
     email?: string;
@@ -30,11 +33,13 @@ interface SettingsPageProps {
   onProfileUpdate?: (updates: Partial<UserType>) => void;
 }
 
-type SettingsTab = 'profile' | 'notifications' | 'privacy' | 'wallet' | 'appearance' | 'advanced';
-
-const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUser, onVerify, onProfileUpdate }) => {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+const SettingsPage: React.FC<SettingsPageProps> = ({ isOpen, onClose, currentUser, onVerify, onProfileUpdate, initialTab }) => {
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab || 'profile');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && initialTab) setActiveTab(initialTab);
+  }, [isOpen, initialTab]);
   
   // Profile settings
   const [displayName, setDisplayName] = useState(currentUser.name);

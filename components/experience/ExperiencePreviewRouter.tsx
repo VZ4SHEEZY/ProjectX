@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import '../../styles/experience-v2.css';
 import '../../styles/personal-worlds.css';
 import { ExperienceShell, ExperiencePage } from './ExperienceShell';
+import type { ComposerStep } from '../postComposer/publishWizard';
 import { ExperiencePreviewHub } from './ExperiencePreviewHub';
 import { ExperienceDiscoverView } from './ExperienceDiscoverView';
 import { ExperienceExploreView } from './ExperienceExploreView';
@@ -30,13 +31,16 @@ interface ExperiencePreviewRouterProps {
   onTipClick: (creatorId: string) => void;
   onCreatorClick: (username: string) => void;
   onOpenProfileStudio: () => void;
+  onOpenProfileStudioModules?: () => void;
   onOpenCreatorStudio?: () => void;
-  onOpenComposer: (editPostId?: string) => void;
+  onOpenComposer: (editPostId?: string, step?: ComposerStep) => void;
   onOpenSubscriptionTiers: () => void;
   onOpenAdmin?: () => void;
   onUserRefresh: () => Promise<void>;
   unreadNotifications?: number;
   onOpenNotifications?: () => void;
+  onOpenSettings?: () => void;
+  composerStep?: ComposerStep;
 }
 
 export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = props => {
@@ -44,6 +48,8 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
   const shellChrome = {
     unreadNotifications: props.unreadNotifications ?? 0,
     onOpenNotifications: props.onOpenNotifications,
+    onOpenSettings: props.onOpenSettings,
+    onCreate: () => props.onOpenComposer(),
   };
 
   useEffect(() => {
@@ -54,7 +60,11 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   const path = typeof window !== 'undefined' ? window.location.pathname : '';
   if (page === 'hub' && (path === '/experience-preview' || path === '/experience-preview/')) {
-    return <ExperiencePreviewHub />;
+    return (
+      <ExperiencePreviewHub
+        onOpenSettings={props.onOpenSettings}
+      />
+    );
   }
 
   if (page === 'discover') {
@@ -88,6 +98,7 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
         <ExperiencePersonalWorldView
           user={props.user}
           onOpenProfileStudio={props.onOpenProfileStudio}
+          onOpenProfileStudioModules={props.onOpenProfileStudioModules}
           onOpenCreatorStudio={() => {
             if (props.onOpenCreatorStudio) props.onOpenCreatorStudio();
             else window.location.assign('/experience-preview/creator');
@@ -109,13 +120,15 @@ export const ExperiencePreviewRouter: React.FC<ExperiencePreviewRouterProps> = p
 
   if (page === 'creator') {
     return (
-      <ExperienceShell active="profile" {...shellChrome}>
+      <ExperienceShell active="creator" {...shellChrome}>
         <ExperienceCreatorStudioView
           user={props.user}
           onUserRefresh={props.onUserRefresh}
           onOpenComposer={props.onOpenComposer}
           onOpenProfileStudio={props.onOpenProfileStudio}
           onOpenTiers={props.onOpenSubscriptionTiers}
+          composerStep={props.composerStep}
+          onJourneyStep={(step) => props.onOpenComposer(undefined, step)}
         />
       </ExperienceShell>
     );

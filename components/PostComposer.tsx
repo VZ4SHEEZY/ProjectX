@@ -23,6 +23,8 @@ interface PostComposerProps {
   onPublish: (post: PostData) => void;
   /** When set, composer loads and updates an existing post instead of creating. */
   editPostId?: string | null;
+  initialStep?: ComposerStep;
+  onStepChange?: (step: ComposerStep) => void;
 }
 
 interface PostData {
@@ -44,7 +46,14 @@ const monetizationFromPost = (post: { visibility?: string; monetizationType?: st
   return 'free' as const;
 };
 
-const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish, editPostId = null }) => {
+const PostComposer: React.FC<PostComposerProps> = ({
+  isOpen,
+  onClose,
+  onPublish,
+  editPostId = null,
+  initialStep = 'upload',
+  onStepChange,
+}) => {
   const [postType, setPostType] = useState<PostData['type']>('video');
   const [caption, setCaption] = useState('');
   const [monetization, setMonetization] = useState<PostData['monetization']>('free');
@@ -67,6 +76,15 @@ const PostComposer: React.FC<PostComposerProps> = ({ isOpen, onClose, onPublish,
   const [collectionId, setCollectionId] = useState('');
   const [collections, setCollections] = useState<{ _id: string; title: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!editPostId) setStep(initialStep);
+  }, [isOpen, initialStep, editPostId]);
+
+  useEffect(() => {
+    if (isOpen) onStepChange?.(step);
+  }, [step, isOpen, onStepChange]);
 
   useEffect(() => {
     if (!isOpen) return;

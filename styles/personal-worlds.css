@@ -102,6 +102,10 @@
   }
 }
 
+.pw-toolbar .xp-phosphor-btn {
+  min-height: 40px;
+}
+
 .pw-journey {
   display: grid;
   gap: 0.5rem;
